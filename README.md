@@ -39,7 +39,7 @@ O agente combina três camadas de IA: **machine learning** (rede neural que esti
 - **Como o agente aprende:** `conhecimento/experiencias.jsonl` guarda o que cada análise encontrou e o que foi resolvido ou persistiu na coleta seguinte. `conhecimento/feedback.jsonl` guarda as avaliações 👍/👎 e os comentários feitos nos cards. Nas próximas análises, o agente busca as experiências e o feedback das mesmas causas e os envia à IA, que adapta os textos (por exemplo, não repete um passo que alguém disse que não se aplica). É aprendizado por memória e retorno do usuário; o modelo de linguagem em si não é retreinado.
 - **Configuração:** no app, **IA generativa…** → chave da API da Anthropic (console.anthropic.com) e modelo (`claude-sonnet-5-5` recomendado; `claude-haiku-5-5` mais barato; `claude-opus-5-5` mais completo). A chave fica só no computador, em `config/ia.json` (fora do Git); a variável `ANTHROPIC_API_KEY` também funciona.
 - **Sem chave ou sem internet:** a análise funciona normalmente com os textos das regras.
-- **Custo e cache:** uma análise faz cerca de 1 chamada a cada 6 causas, mais 1 do resumo. Reanalisar sem mudanças usa o cache (`output/.cache/genai`) e não chama a API.
+- **Custo e cache:** uma análise faz cerca de 1 chamada a cada 6 causas, mais 1 do resumo, e custa cerca de R$ 0,70 com o Sonnet 5.5. Reanalisar sem mudanças usa o cache (`output/.cache/genai`) e não chama a API. Estimativa mensal e anual por cenário em [docs/custos_ia.md](docs/custos_ia.md).
 - **Privacidade:** vai para a API um resumo estruturado da análise (causas, contagens, nomes de ativos e trechos do relatório ABB). Os arquivos originais não são enviados.
 
 ## As 7 páginas
