@@ -10,3 +10,4 @@ app-javafx/target/
 .idea/
 *.iml
 .vscode/
+.tools/
