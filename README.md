@@ -2,9 +2,9 @@
 
 Programa desktop que recebe o **fingerprint** de cada coleta do **MCS Analyzer** (ABB System 800xA) — o **Excel** com os dados (“todos os KPIs”) e o **Word** com o contexto (“Performance Detailed”) — e transforma centenas de verificações técnicas em **poucas áreas de atenção acionáveis**.
 
-Fluxo automático a cada envio: **análise preditiva** (rede neural de risco por computador) → **insights** escritos por **IA generativa local** (**Qwen3 8B** pelo Ollama, no próprio computador) para cada causa e contexto → **dashboard** (7 páginas) → **roadmap de ações** (o que fazer agora, depois e como).
+Fluxo automático a cada envio: **análise preditiva** (rede neural de risco por computador) → **insights** gerados por regras que analisam as evidências de cada causa → **dashboard** (7 páginas) → **roadmap de ações** (o que fazer agora, depois e como).
 
-O agente combina três camadas de IA: **machine learning** (rede neural que estima o risco de cada ativo), **sistema especialista** (regras que agrupam KPIs por causa, detectam causa comum e priorizam) e **IA generativa** (textos individuais por causa, resumo executivo e passos adaptados ao cliente), com **memória de experiências e feedback** que alimenta as próximas análises.
+O agente combina **machine learning** (rede neural que estima o risco de cada ativo) com um **sistema especialista** (regras que agrupam KPIs por causa, detectam causa comum, priorizam e leem as evidências de cada causa). Tudo roda no próprio computador, na hora e sem custo de uso: não há IA generativa nem serviço externo.
 
 - **Motor em Python:** análise de dados, agente e modelo.
 - **Interface em JavaFX:** robustez para o software final.
@@ -33,19 +33,6 @@ O agente combina três camadas de IA: **machine learning** (rede neural que esti
 | Analisar equipamentos obsoletos | `obsolescence.py`: Windows fora do homologado ou sem suporte, data de fim de suporte, último patch e controladores AC 800M com upgrade de hardware disponível. |
 | Modelo **preditivo** (não preventivo) | `model.py`: rede neural MLP que estima o risco de cada computador e aponta o **risco se formando** (previsto bem acima do atual). |
 
-## IA generativa e aprendizado
-
-- **O que a IA escreve:** para cada causa do roadmap, um insight específico do cliente (com números e ativos), por que importa, ação imediata, passo a passo adaptado (servidores/clientes/controladores, parada, recomendação da ABB), risco de não agir e o nível de confiança. Também o **resumo executivo** da Visão geral e a introdução do roadmap. Os textos aparecem com o selo **✦ IA generativa**.
-- **Quem decide o quê:** o sistema especialista continua decidindo o que é problema, a gravidade, a prioridade e a fase. A IA redige e contextualiza, e recebe instruções para usar só os fatos fornecidos.
-- **Como o agente aprende:** `conhecimento/experiencias.jsonl` guarda o que cada análise encontrou e o que foi resolvido ou persistiu na coleta seguinte. `conhecimento/feedback.jsonl` guarda as avaliações 👍/👎 e os comentários feitos nos cards. Nas próximas análises, o agente busca as experiências e o feedback das mesmas causas e os envia à IA, que adapta os textos (por exemplo, não repete um passo que alguém disse que não se aplica). É aprendizado por memória e retorno do usuário; o modelo de linguagem em si não é retreinado.
-- **Modelo:** **Qwen3 8B** rodando no próprio computador pelo [Ollama](https://ollama.com). Nada sai da máquina, não há custo por uso e funciona sem internet depois da instalação. Para tirar o melhor de um modelo de 8B, o agente manda lotes pequenos (3 causas por chamada), pede a resposta em JSON, desliga o modo de raciocínio do Qwen3 (`/no_think`) e corrige respostas fora do formato.
-- **Instalação:** automática. Na primeira vez, o `executar.bat` instala o Ollama e baixa o `qwen3:8b` (~5 GB). Também dá para rodar só o `instalar_ia_local.bat` ou, à mão, instalar o Ollama e rodar `ollama pull qwen3:8b`.
-- **Configuração (opcional):** no app, **IA generativa…** liga/desliga a IA, troca o modelo (ex.: `qwen3:14b`, depois de `ollama pull`) e o endereço do Ollama. Fica em `config/ia.json` (fora do Git). Por variável de ambiente: `AGENTE_LLM_MODEL` e `OLLAMA_HOST`.
-- **Velocidade:** com GPU NVIDIA de 8 GB ou mais, uma análise leva poucos minutos. Se a GPU não for suportada (por exemplo, driver antigo), o agente repete automaticamente só no processador: funciona, mas é bem mais lento. Atualizar o driver da NVIDIA costuma resolver.
-- **Sem Ollama ou sem o modelo:** a análise funciona normalmente com os textos das regras, e a Visão geral avisa o motivo.
-- **Cache:** reanalisar sem mudanças usa o cache (`output/.cache/genai`) e não chama o modelo de novo.
-- **Custo:** nenhum por uso; só o hardware e a energia. Detalhes em [docs/custos_ia.md](docs/custos_ia.md).
-
 ## Análise das evidências
 
 Além da contagem ("9 de 9 computadores…"), o agente lê os detalhes de cada KPI e escreve o que eles mostram. É lógica sobre os dados já coletados: roda na hora, sem custo e sem IA, e cada frase tem uma regra auditável por trás (`engine/agente800xa/findings.py`).
@@ -62,7 +49,7 @@ As regras não dependem de nomes de máquinas, de áreas nem do tamanho da plant
 
 ## As 7 páginas
 
-1. **Visão geral:** resumo executivo da IA, índice de saúde, contexto do relatório, análise preditiva, tendência, concentração por tema e por ativo, causas comuns e informações do modelo. As prioridades ficam só no Roadmap.
+1. **Visão geral:** índice de saúde, contexto do relatório, análise preditiva, tendência, concentração por tema e por ativo, causas comuns e informações do modelo. As prioridades ficam só no Roadmap.
 2. **Saúde do sistema:** saúde por tema; problemas de recursos, Windows, rede, 800xA e controladores; tabela de computadores com risco previsto; tabela dos AC 800M.
 3. **Vulnerabilidades e riscos operacionais:** falhas de segurança por tipo, ativos mais expostos, causa comum, licenças, backup, redundância, sincronização de horário e domínio.
 4. **Atualizações tecnológicas:** patches, Windows Update, versão do Windows, rollups do 800xA, software de terceiros e tabela de obsolescência.
@@ -89,13 +76,12 @@ Pré-requisito: só **Windows 10/11 com internet na primeira vez**. O `executar.
 | O quê | Como | Tamanho |
 |---|---|---|
 | Python 3.12 (se não houver 3.10+) | winget ou instalador do python.org, só para o usuário | ~25 MB |
-| Ollama + modelo Qwen3 8B (IA local) | winget ou instalador do ollama.com; `ollama pull qwen3:8b` | ~5,5 GB |
 | Java 21 e Maven | portáteis, na pasta `.tools` (o PATH do sistema não muda) | ~200 MB |
 | Bibliotecas do Python e JavaFX | pip e Maven | ~300 MB |
 
-Nas próximas vezes ele só confere, inicia o Ollama se estiver fechado e abre o app. Para pular a IA local de propósito (o app usa só os textos das regras), defina `AGENTE_SEM_IA_LOCAL=1`.
+Nas próximas vezes ele só confere e abre o app.
 
-**Windows:** dê dois cliques em `executar.bat`. Na primeira vez ele prepara tudo (pode levar de 10 a 30 minutos, quase todo o tempo é o download do modelo) e abre o app **vazio**, já com a IA local ligada.
+**Windows:** dê dois cliques em `executar.bat`. Na primeira vez ele prepara tudo (alguns minutos, dependendo da internet) e abre o app **vazio**.
 
 **Usar o app:**
 1. Clique em **Enviar arquivos…** (ou arraste os arquivos para a janela).
@@ -140,8 +126,6 @@ engine/agente800xa/
   context.py       leitura do relatório Word (planta, nós, achados e recomendações da ABB)
   library.py       biblioteca de coletas: guarda Excel + Word por cliente/data, sem sobrescrever
   roadmap.py       roadmap de ações em 4 fases
-  genai.py         IA generativa local (Qwen3 8B via Ollama): textos por causa, resumo executivo, cache
-  memory.py        memória de experiências e feedback do usuário
   playbook.py      como fazer cada ação: passos, responsável, janela/parada
   catalog.py       temas, causas, textos simples, ações, criticidade e esforço
   findings.py      análise das evidências: regras que cruzam horários, contagens, fontes de tempo e versões

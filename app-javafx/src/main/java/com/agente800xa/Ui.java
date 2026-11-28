@@ -37,10 +37,6 @@ public final class Ui {
 
     static final Locale BR = Locale.forLanguageTag("pt-BR");
 
-    /** Recebe o feedback do usuário: (id da causa, "up"/"down", comentário, texto avaliado). Definido pelo App. */
-    public interface Feedback { void send(String cause, String rating, String comment, String text); }
-    public static Feedback feedback;
-
     public static String fmt(double v, int dec) {
         if (Double.isNaN(v)) return "—";
         return String.format(BR, "%,." + dec + "f", v);
@@ -128,14 +124,10 @@ public final class Ui {
             head.getChildren().add(qw);
         }
 
-        Map<String, Object> ai = obj(g, "ai");
-        boolean hasAi = !ai.isEmpty();
-        if (hasAi) head.getChildren().add(aiChip(str(ai, "confianca")));
-        VBox box = new VBox(6, head, text(hasAi ? str(ai, "insight") : str(g, "insight")));
-        String impact = hasAi ? str(ai, "por_que_importa") : str(g, "impact");
+        VBox box = new VBox(6, head, text(str(g, "insight")));
+        String impact = str(g, "impact");
         if (!impact.isEmpty()) box.getChildren().add(muted("Por que importa: " + impact));
-        if (hasAi && !str(ai, "risco_se_nao_agir").isEmpty()) box.getChildren().add(muted("Se nada for feito: " + str(ai, "risco_se_nao_agir")));
-        Label act = new Label("O que fazer: " + (hasAi ? str(ai, "acao_imediata") : str(g, "action")));
+        Label act = new Label("O que fazer: " + str(g, "action"));
         act.getStyleClass().add("action");
         act.setWrapText(true);
         box.getChildren().add(act);
@@ -155,43 +147,8 @@ public final class Ui {
             foot.getChildren().addAll(sp, go);
         }
         box.getChildren().addAll(foot, details(g));
-        if (hasAi) box.getChildren().add(feedbackRow(str(g, "id"), str(ai, "insight")));
         box.getStyleClass().addAll("insight", levelClass(level));
         return box;
-    }
-
-    public static Label aiChip(String confidence) {
-        Label l = new Label("✦ IA generativa" + (confidence == null || confidence.isEmpty() ? "" : " · confiança " + confidence));
-        l.getStyleClass().addAll("chip", "chip-ai");
-        Tooltip.install(l, new Tooltip("Texto escrito pela IA generativa (Qwen3 local, via Ollama) a partir dos dados desta coleta, do relatório ABB e do histórico."));
-        return l;
-    }
-
-    /** Botões de avaliação: o agente usa o feedback nas próximas análises. */
-    public static HBox feedbackRow(String causeId, String text) {
-        Label q = muted("Este texto ajudou?");
-        Button up = new Button("👍 Útil");
-        Button down = new Button("👎 Não ajudou");
-        Label done = muted("");
-        up.getStyleClass().add("fb-button");
-        down.getStyleClass().add("fb-button");
-        HBox row = new HBox(8, q, up, down, done);
-        row.setAlignment(Pos.CENTER_LEFT);
-        Consumer<String> send = rating -> {
-            javafx.scene.control.TextInputDialog d = new javafx.scene.control.TextInputDialog();
-            d.setTitle("Feedback para o agente");
-            d.setHeaderText(rating.equals("up") ? "O que foi útil? (opcional)" : "O que estava errado ou faltou? (opcional)");
-            d.setContentText("Comentário:");
-            String c = d.showAndWait().orElse(null);
-            if (c == null) return;
-            if (feedback != null) feedback.send(causeId, rating, c, text);
-            up.setDisable(true);
-            down.setDisable(true);
-            done.setText("Obrigado! O agente vai considerar isso nas próximas análises.");
-        };
-        up.setOnAction(e -> send.accept("up"));
-        down.setOnAction(e -> send.accept("down"));
-        return row;
     }
 
     /** Painel recolhido com a parte técnica (para o especialista ABB). */
