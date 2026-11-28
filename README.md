@@ -43,33 +43,41 @@ Programa desktop que lê as exportações de KPIs do **MCS Analyzer** (ABB Syste
 
 ## Como rodar
 
-Pré-requisitos: **Python 3.10+**, **Java 21** e **Maven**.
+Pré-requisito: **Python 3.10+**. No Windows, o `executar.bat` baixa Java 21 e Maven portáteis se não estiverem instalados.
 
-**Windows:** dê dois cliques em `executar.bat`. Só o Python precisa estar instalado: se faltar Java 21 ou Maven, o script baixa versões portáteis para a pasta `.tools` do projeto, sem instalar nada no Windows. Depois instala as dependências, gera a análise e abre a interface.
+**Windows:** dê dois cliques em `executar.bat`. Ele instala as bibliotecas do Python e abre o app **vazio**.
 
-Manualmente (Linux/macOS, ou no Windows a partir da pasta do projeto):
+**Usar o app:**
+1. Clique em **Enviar arquivos…** (ou arraste os arquivos para a janela).
+2. Escolha uma ou mais planilhas `.xlsx` exportadas do MCS Analyzer (relatório “todos os KPIs”).
+3. O app mostra “Analisando…” enquanto o motor roda e, ao terminar, abre a Visão geral. Troque de cliente no topo.
+4. Para ver tendência, envie mais de uma coleta do mesmo cliente com datas diferentes.
+
+![Tela inicial](docs/screenshots/00_inicio.png)
+
+Manualmente (Linux/macOS, ou Windows com Java 21 e Maven instalados):
 
 ```bash
-# 1) motor (gera output/*.json; treina o modelo na primeira vez)
-cd engine
-pip install -r requirements.txt
-python -m agente800xa analyze --input ../data/800xA/brutos --out ../output
-
-# 2) interface
-cd ../app-javafx
+pip install -r engine/requirements.txt
+cd app-javafx
 mvn javafx:run
 ```
 
-- A pasta `output/` já vem com a análise dos 3 clientes, então a interface abre direto.
-- Para analisar novas coletas, use **Importar coletas…** e escolha a pasta com os `.xlsx`. O app chama o motor Python sozinho.
+Motor sem interface (gera `output/analysis_<cliente>.json`):
+
+```bash
+cd engine
+python -m agente800xa analyze --input "caminho/Cliente X - todos os KPIs.xlsx" --out ../output
+```
+
+- Na primeira análise o modelo é treinado com os arquivos enviados + a base de referência em `data/800xA/brutos` (~10 s).
 - Se o Python não estiver no PATH, defina `AGENTE_PYTHON` com o caminho do executável.
-- Para tendência: coloque na pasta de entrada mais de uma exportação do **mesmo cliente** (com datas de coleta diferentes). O nome do cliente vem do arquivo (`Cliente_<Nome>_...xlsx`).
 - Testes do motor: `cd engine && python -m pytest -q tests`. Inclui um teste que simula uma segunda coleta para validar a tendência.
 
 ## Arquitetura
 
 ```
-data/800xA/brutos/*.xlsx ──► engine (Python)                                  ──► output/*.json ──► app-javafx (JavaFX)
+planilhas .xlsx enviadas ──► engine (Python)                                  ──► output/*.json ──► app-javafx (JavaFX)
                               ingest → catalog/agrupamento → modelo (MLP)
                               → obsolescência → tendência → insights
 ```
@@ -92,7 +100,7 @@ src/EDA_800xA/     análise exploratória que fundamentou as escolhas (gráficos
 
 - **Alvo:** score de saúde = 2 × KPIs de performance em erro + KPIs em aviso. Ficam de fora os KPIs calculados a partir das próprias entradas, para evitar vazamento.
 - **Rede:** MLP 16-8 com regularização L2 forte e as 8 features mais informativas, selecionadas dentro do pipeline.
-- **Desempenho:** com 89 computadores, a validação cruzada dá MAE ≈ 1,3 contra 1,7 de prever a média.
+- **Desempenho:** com 89 computadores, a validação cruzada dá MAE entre 1,1 e 1,3 contra 1,7 de prever a média.
 - **Como é usado:** a máquina com risco previsto ≥ 1,5 ponto acima do atual é marcada como **risco se formando**. Nós sem 800xA (controladores de domínio) ficam fora do modelo.
 - **Limitação:** cada cliente tem uma só coleta, então hoje o modelo estima o risco atual. Com coletas periódicas, o mesmo pipeline pode ter como alvo "problemas na próxima coleta" (previsão no tempo, como o RUL do turbofan). A EDA em `src/EDA_800xA` e `plots/` documenta a escolha das variáveis e os limites (efeito cliente forte).
 

@@ -11,3 +11,4 @@ app-javafx/target/
 *.iml
 .vscode/
 .tools/
+output/

@@ -8,7 +8,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
 
-/** Executa o motor Python (python -m agente800xa analyze ...) e repassa o log linha a linha. */
+/** Executa o motor Python (python -m agente800xa analyze --input arquivos...) e repassa o log linha a linha. */
 public final class EngineRunner {
     private EngineRunner() {}
 
@@ -19,11 +19,12 @@ public final class EngineRunner {
     }
 
     /** @return código de saída do processo */
-    public static int analyze(File root, File input, boolean retrain, Consumer<String> log) throws Exception {
+    public static int analyze(File root, List<File> inputs, boolean retrain, Consumer<String> log) throws Exception {
         File engine = new File(root, "engine");
         File out = new File(root, "output");
-        List<String> cmd = new ArrayList<>(List.of(pythonCommand(), "-m", "agente800xa", "analyze",
-                "--input", input.getAbsolutePath(), "--out", out.getAbsolutePath()));
+        List<String> cmd = new ArrayList<>(List.of(pythonCommand(), "-m", "agente800xa", "analyze", "--input"));
+        for (File f : inputs) cmd.add(f.getAbsolutePath());
+        cmd.addAll(List.of("--out", out.getAbsolutePath()));
         if (retrain) cmd.add("--retrain");
         ProcessBuilder pb = new ProcessBuilder(cmd).directory(engine).redirectErrorStream(true);
         pb.environment().put("PYTHONIOENCODING", "utf-8");

@@ -6,6 +6,7 @@ import java.awt.image.BufferedImage;
 import java.io.File;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -23,24 +24,30 @@ import javafx.scene.SnapshotParameters;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
+import javafx.scene.control.ProgressIndicator;
 import javafx.scene.control.ScrollPane;
+import javafx.scene.control.TextArea;
 import javafx.scene.control.ToggleButton;
 import javafx.scene.control.ToggleGroup;
 import javafx.scene.image.PixelReader;
 import javafx.scene.image.WritableImage;
+import javafx.scene.input.TransferMode;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
-import javafx.stage.DirectoryChooser;
+import javafx.stage.FileChooser;
 import javafx.stage.Stage;
 
 /**
- * Agente 800xA – Insights. Lê output/index.json e output/analysis_<cliente>.json gerados pelo motor Python.
+ * Agente 800xA – Insights.
  *
- * Execução: mvn javafx:run (na pasta app-javafx). A pasta raiz do projeto é detectada automaticamente
- * (ou -Dagente.root=/caminho). Modo de captura de telas: --snapshot <pasta>.
+ * O app abre vazio. O usuário envia as planilhas (.xlsx "todos os KPIs" do MCS Analyzer) pelo botão
+ * ou arrastando para a janela; o motor Python analisa e o app mostra os resultados.
+ *
+ * Execução: mvn javafx:run (na pasta app-javafx). A raiz do projeto é detectada automaticamente
+ * (ou -Dagente.root=/caminho). Modo de captura de telas: --snapshot <pasta> (usa output/ existente).
  */
 public class App extends Application {
     private static final Map<String, String> PAGES = new LinkedHashMap<>();
@@ -60,8 +67,12 @@ public class App extends Application {
     private final Label status = new Label();
     private final ToggleGroup nav = new ToggleGroup();
     private final Map<String, ToggleButton> navButtons = new LinkedHashMap<>();
+    private final Button retrainBtn = new Button("Reanalisar e retreinar");
+    private Node sideNav;
     private Map<String, Object> analysis;
     private String currentPage = "visao_geral";
+    private List<File> lastInputs = new ArrayList<>();
+    private boolean busy = false;
 
     public static void main(String[] args) { launch(args); }
 
@@ -80,19 +91,21 @@ public class App extends Application {
         List<String> raw = getParameters().getRaw();
         int snap = raw.indexOf("--snapshot");
         shell.setTop(topBar());
-        shell.setLeft(sideNav());
+        sideNav = sideNav();
         content.setFitToWidth(true);
         content.getStyleClass().add("content");
         shell.setCenter(content);
+        enableDragAndDrop();
         Scene scene = new Scene(shell, 1360, 860);
         scene.getStylesheets().add(getClass().getResource("/com/agente800xa/app.css").toExternalForm());
         stage.setTitle("Agente 800xA – Insights");
         stage.setScene(scene);
-        loadIndex();
         if (snap >= 0) {
+            loadIndex();
             snapshotAll(stage, scene, new File(raw.get(snap + 1)));
             return;
         }
+        showWelcome();
         stage.show();
     }
 
@@ -105,19 +118,22 @@ public class App extends Application {
         VBox brand = new VBox(0, title, sub);
         clientBox.setOnAction(e -> { if (clientBox.getValue() != null) loadClient(clientBox.getValue()); });
         clientBox.setPrefWidth(180);
-        Button importBtn = new Button("Importar coletas…");
-        importBtn.setOnAction(e -> chooseAndRun(false));
-        Button retrain = new Button("Reanalisar e retreinar");
-        retrain.setOnAction(e -> runEngine(new File(root, "data/800xA/brutos"), true));
+        clientBox.setPromptText("—");
+        Button importBtn = new Button("Enviar arquivos…");
+        importBtn.getStyleClass().add("primary");
+        importBtn.setOnAction(e -> chooseFiles());
+        retrainBtn.setOnAction(e -> runEngine(lastInputs, true));
+        retrainBtn.setDisable(true);
         Region sp = new Region();
         HBox.setHgrow(sp, Priority.ALWAYS);
         Label cl = new Label("Cliente:");
-        HBox bar = new HBox(12, brand, sp, status, collectedLabel, cl, clientBox, importBtn, retrain);
+        HBox bar = new HBox(12, brand, sp, status, collectedLabel, cl, clientBox, importBtn, retrainBtn);
         bar.setAlignment(Pos.CENTER_LEFT);
         bar.setPadding(new Insets(10, 18, 10, 18));
         bar.getStyleClass().add("top-bar");
         collectedLabel.getStyleClass().add("muted-light");
         status.getStyleClass().add("muted-light");
+        status.setMaxWidth(420);
         return bar;
     }
 
@@ -140,25 +156,87 @@ public class App extends Application {
         return v;
     }
 
+    /** Tela inicial: nada analisado ainda. */
+    private void showWelcome() {
+        analysis = null;
+        shell.setLeft(null);
+        clientBox.getItems().clear();
+        collectedLabel.setText("");
+        Label h = Ui.h1("Envie as planilhas de KPIs para começar");
+        Label t = Ui.text("Selecione um ou mais arquivos .xlsx exportados do MCS Analyzer (relatório “todos os KPIs”), "
+                + "ou arraste os arquivos para esta janela. O agente analisa e mostra as prioridades, a saúde do sistema, "
+                + "os riscos, as atualizações e as oportunidades de manutenção de cada cliente.");
+        t.setMaxWidth(640);
+        Label tip = Ui.muted("Dica: envie mais de uma coleta do mesmo cliente (datas diferentes) para ver a tendência entre avaliações.");
+        tip.setMaxWidth(640);
+        Button b = new Button("Enviar arquivos…");
+        b.getStyleClass().addAll("primary", "big");
+        b.setOnAction(e -> chooseFiles());
+        VBox box = new VBox(16, h, t, b, tip);
+        box.setAlignment(Pos.CENTER);
+        box.getStyleClass().addAll("card", "drop-zone");
+        box.setMaxWidth(760);
+        box.setPadding(new Insets(40));
+        VBox wrap = new VBox(box);
+        wrap.setAlignment(Pos.CENTER);
+        wrap.setPadding(new Insets(80, 24, 24, 24));
+        content.setContent(wrap);
+    }
+
+    /** Tela de espera enquanto o motor roda. */
+    private TextArea showProgress(List<File> inputs) {
+        ProgressIndicator pi = new ProgressIndicator();
+        pi.setPrefSize(64, 64);
+        Label h = Ui.h1("Analisando " + inputs.size() + " arquivo(s)…");
+        StringBuilder names = new StringBuilder();
+        for (File f : inputs) names.append("• ").append(f.getName()).append('\n');
+        Label n = Ui.muted(names.toString().trim());
+        TextArea log = new TextArea();
+        log.setEditable(false);
+        log.setPrefRowCount(8);
+        log.setMaxWidth(720);
+        log.getStyleClass().add("log");
+        VBox box = new VBox(16, pi, h, n, Ui.muted("Isso leva de alguns segundos a 1 minuto por planilha."), log);
+        box.setAlignment(Pos.CENTER);
+        box.setPadding(new Insets(60, 24, 24, 24));
+        shell.setLeft(null);
+        content.setContent(box);
+        return log;
+    }
+
+    private void enableDragAndDrop() {
+        shell.setOnDragOver(e -> {
+            if (!busy && e.getDragboard().hasFiles()) e.acceptTransferModes(TransferMode.COPY);
+            e.consume();
+        });
+        shell.setOnDragDropped(e -> {
+            List<File> files = new ArrayList<>();
+            if (e.getDragboard().hasFiles())
+                for (File f : e.getDragboard().getFiles())
+                    if (f.isDirectory() || f.getName().toLowerCase().endsWith(".xlsx")) files.add(f);
+            e.setDropCompleted(!files.isEmpty());
+            e.consume();
+            if (files.isEmpty()) status.setText("Arraste arquivos .xlsx (exportação “todos os KPIs”).");
+            else runEngine(files, false);
+        });
+    }
+
     // ---------------- dados ----------------
-    private void loadIndex() {
+    private boolean loadIndex() {
         clientBox.getItems().clear();
         File idx = new File(root, "output/index.json");
-        if (!idx.exists()) {
-            content.setContent(Ui.card(Ui.h2("Nenhuma análise encontrada"),
-                    Ui.text("Clique em “Importar coletas…” e escolha a pasta com as exportações .xlsx do MCS Analyzer."),
-                    Ui.muted("Procurado em: " + idx.getAbsolutePath())));
-            return;
-        }
+        if (!idx.exists()) return false;
         try {
             Object j = Json.parse(Files.readString(idx.toPath(), StandardCharsets.UTF_8));
             for (Map<String, Object> c : maps(j, "clients")) clientBox.getItems().add(str(c, "client"));
-            if (!clientBox.getItems().isEmpty()) {
-                clientBox.setValue(clientBox.getItems().get(0));
-                loadClient(clientBox.getValue());
-            }
+            if (clientBox.getItems().isEmpty()) return false;
+            shell.setLeft(sideNav);
+            clientBox.setValue(clientBox.getItems().get(0));
+            loadClient(clientBox.getValue());
+            return true;
         } catch (Exception ex) {
-            status.setText("Erro ao ler index.json: " + ex.getMessage());
+            status.setText("Erro ao ler os resultados: " + ex.getMessage());
+            return false;
         }
     }
 
@@ -192,33 +270,65 @@ public class App extends Application {
     }
 
     // ---------------- motor ----------------
-    private void chooseAndRun(boolean retrain) {
-        DirectoryChooser dc = new DirectoryChooser();
-        dc.setTitle("Pasta com as exportações .xlsx (todos os KPIs)");
-        File def = new File(root, "data/800xA/brutos");
-        if (def.isDirectory()) dc.setInitialDirectory(def);
-        File dir = dc.showDialog(shell.getScene().getWindow());
-        if (dir != null) runEngine(dir, retrain);
+    private void chooseFiles() {
+        if (busy) return;
+        FileChooser fc = new FileChooser();
+        fc.setTitle("Selecione as planilhas de KPIs (.xlsx “todos os KPIs”)");
+        fc.getExtensionFilters().add(new FileChooser.ExtensionFilter("Planilhas Excel (*.xlsx)", "*.xlsx"));
+        if (!lastInputs.isEmpty() && lastInputs.get(0).getParentFile() != null)
+            fc.setInitialDirectory(lastInputs.get(0).getParentFile());
+        List<File> files = fc.showOpenMultipleDialog(shell.getScene().getWindow());
+        if (files != null && !files.isEmpty()) runEngine(files, false);
     }
 
-    private void runEngine(File input, boolean retrain) {
+    private void runEngine(List<File> inputs, boolean retrain) {
+        if (busy || inputs.isEmpty()) return;
+        busy = true;
+        retrainBtn.setDisable(true);
+        TextArea log = showProgress(inputs);
+        status.setText("Analisando…");
         Task<Integer> t = new Task<>() {
             @Override protected Integer call() throws Exception {
-                return EngineRunner.analyze(root, input, retrain, line -> Platform.runLater(() -> status.setText(line)));
+                return EngineRunner.analyze(root, inputs, retrain, line -> Platform.runLater(() -> log.appendText(line + "\n")));
             }
         };
         t.setOnSucceeded(e -> {
-            status.setText(t.getValue() == 0 ? "Análise concluída." : "O motor terminou com erro (código " + t.getValue() + ").");
-            String keep = clientBox.getValue();
-            loadIndex();
-            if (keep != null && clientBox.getItems().contains(keep)) clientBox.setValue(keep);
+            busy = false;
+            if (t.getValue() == 0) {
+                lastInputs = new ArrayList<>(inputs);
+                retrainBtn.setDisable(false);
+                currentPage = "visao_geral";
+                if (loadIndex()) status.setText("Análise concluída.");
+                else showError("O motor terminou, mas não gerou resultados.", log.getText());
+            } else {
+                showError("Não foi possível analisar os arquivos (código " + t.getValue() + ").", log.getText());
+            }
         });
-        t.setOnFailed(e -> status.setText("Não foi possível rodar o Python: " + t.getException().getMessage()
-                + " (defina AGENTE_PYTHON com o caminho do python)"));
-        status.setText("Analisando " + input.getName() + "…");
+        t.setOnFailed(e -> {
+            busy = false;
+            showError("Não foi possível rodar o Python: " + t.getException().getMessage()
+                    + ". Verifique se o Python está instalado (ou defina AGENTE_PYTHON).", log.getText());
+        });
         Thread th = new Thread(t, "engine");
         th.setDaemon(true);
         th.start();
+    }
+
+    private void showError(String msg, String details) {
+        status.setText("Erro na análise.");
+        TextArea log = new TextArea(details);
+        log.setEditable(false);
+        log.setPrefRowCount(12);
+        log.getStyleClass().add("log");
+        Button again = new Button("Enviar arquivos…");
+        again.getStyleClass().add("primary");
+        again.setOnAction(e -> chooseFiles());
+        VBox box = new VBox(14, Ui.h1("A análise não foi concluída"), Ui.text(msg),
+                Ui.muted("Confira se os arquivos são a exportação “todos os KPIs” do MCS Analyzer (.xlsx). Detalhes do motor:"), log, again);
+        box.setPadding(new Insets(40, 24, 24, 24));
+        box.setMaxWidth(900);
+        shell.setLeft(analysis == null ? null : sideNav);
+        content.setContent(box);
     }
 
     // ---------------- capturas de tela (documentação / testes) ----------------
@@ -240,8 +350,15 @@ public class App extends Application {
                 write(img, new File(dir, client + "_" + page + ".png"));
             }
         }
-        WritableImage full = scene.snapshot(null);
-        write(full, new File(dir, "janela.png"));
+        write(scene.snapshot(null), new File(dir, "janela.png"));
+        showWelcome();
+        scene.getRoot().applyCss();
+        scene.getRoot().layout();
+        write(scene.snapshot(null), new File(dir, "inicio.png"));
+        showProgress(List.of(new File("Cliente Halliday - todos os KPIs.xlsx"), new File("Cliente Resnick - todos os KPIs.xlsx")));
+        scene.getRoot().applyCss();
+        scene.getRoot().layout();
+        write(scene.snapshot(null), new File(dir, "analisando.png"));
         Platform.exit();
     }
 

@@ -1,10 +1,12 @@
 """Linha de comando.
 
-    python -m agente800xa analyze --input ../data/800xA/brutos --out ../output
+    python -m agente800xa analyze --input planilha1.xlsx planilha2.xlsx --out ../output
+    python -m agente800xa analyze --input ../data/800xA/brutos --out ../output   (pasta também vale)
     python -m agente800xa train   --input ../data/800xA/brutos
 
-`analyze` treina o modelo se ele não existir (ou com --retrain), analisa cada cliente e grava
-output/analysis_<cliente>.json e output/index.json (lido pela interface JavaFX).
+`analyze` analisa só os arquivos enviados e grava output/analysis_<cliente>.json e output/index.json
+(lido pela interface JavaFX). Se o modelo ainda não existir (ou com --retrain), treina com os arquivos
+enviados + a base de referência (data/800xA/brutos), para ter computadores suficientes.
 """
 from __future__ import annotations
 
@@ -25,7 +27,7 @@ DEFAULT_MODEL = os.path.join(HERE, "..", "models", "risk_model.joblib")
 def _load(args):
     cols = load_collections(args.input, cache_dir=os.path.join(args.out, ".cache"))
     if not cols:
-        sys.exit(f"Nenhuma planilha de KPIs encontrada em {args.input}")
+        sys.exit("Nenhuma planilha de KPIs do MCS Analyzer reconhecida nos arquivos enviados.")
     return cols
 
 
@@ -34,17 +36,25 @@ def main(argv=None):
     sub = ap.add_subparsers(dest="cmd", required=True)
     for name in ("analyze", "train"):
         p = sub.add_parser(name)
-        p.add_argument("--input", required=True, help="pasta com as exportações .xlsx")
+        p.add_argument("--input", required=True, nargs="+", help="arquivos .xlsx e/ou pastas com as exportações")
+        p.add_argument("--reference", default=os.path.join(HERE, "..", "..", "data", "800xA", "brutos"),
+                       help="base de referência usada para treinar o modelo")
         p.add_argument("--out", default=os.path.join(HERE, "..", "..", "output"), help="pasta de saída")
         p.add_argument("--model", default=DEFAULT_MODEL)
         p.add_argument("--retrain", action="store_true")
     args = ap.parse_args(argv)
     os.makedirs(args.out, exist_ok=True)
     cols = _load(args)
+    print(f"[entrada] {len(cols)} planilha(s) de KPIs reconhecida(s)")
 
     bundle = None if args.retrain or args.cmd == "train" else mdl.load(args.model)
     if bundle is None:
-        bundle = mdl.train(cols, path=args.model)
+        train_cols = list(cols)
+        if os.path.isdir(args.reference):
+            seen = {(c.client, c.collected_at) for c in cols}
+            train_cols += [c for c in load_collections(args.reference, cache_dir=os.path.join(args.out, ".cache"), verbose=False)
+                           if (c.client, c.collected_at) not in seen]
+        bundle = mdl.train(train_cols, path=args.model)
     if args.cmd == "train":
         print(json.dumps(bundle.get("meta", bundle), ensure_ascii=False, indent=2))
         return

@@ -102,3 +102,10 @@
 .pie-critical { -fx-pie-color: -c-crit; }
 .pie-high { -fx-pie-color: -c-high; }
 .pie-medium { -fx-pie-color: -c-med; }
+
+/* botões de ação, tela inicial e log do motor */
+.top-bar .button.primary, .button.primary { -fx-background-color: -c-blue; -fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 6; }
+.top-bar .button.primary:hover, .button.primary:hover { -fx-background-color: #1d4fa6; }
+.button.big { -fx-font-size: 15px; -fx-padding: 10 26; }
+.drop-zone { -fx-border-style: dashed; -fx-border-color: #9db4dd; -fx-border-width: 2; -fx-background-color: #fbfcff; }
+.log { -fx-font-family: "Consolas", "Menlo", monospace; -fx-font-size: 11.5px; }

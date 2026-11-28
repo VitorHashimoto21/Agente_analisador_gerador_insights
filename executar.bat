@@ -1,7 +1,8 @@
 @echo off
 setlocal
 REM ============================================================================
-REM  Agente 800xA - roda o motor Python e abre a interface JavaFX.
+REM  Agente 800xA - prepara o ambiente e abre a interface JavaFX (vazia).
+REM  A analise so acontece quando voce envia as planilhas pelo app.
 REM  Pode ser executado de qualquer lugar (duplo clique).
 REM  Se Java 21 ou Maven nao estiverem instalados, baixa versoes portateis
 REM  (Eclipse Temurin JDK 21 e Apache Maven) para a pasta .tools do projeto.
@@ -50,17 +51,12 @@ if not exist "%MVN%" goto erro_download
 
 REM ---------------- Execucao ----------------
 :rodar
-echo [1/3] Instalando dependencias do motor Python...
-%PY% -m pip install -q -r engine\requirements.txt
+echo [1/2] Instalando dependencias do motor Python...
+%PY% -m pip install -q --no-warn-script-location -r engine\requirements.txt
 if errorlevel 1 goto fim_erro
 
-echo [2/3] Analisando as coletas de data\800xA\brutos ...
-pushd engine
-%PY% -m agente800xa analyze --input ..\data\800xA\brutos --out ..\output
-if errorlevel 1 ( popd & goto fim_erro )
-popd
-
-echo [3/3] Abrindo a interface (na primeira vez o Maven baixa o JavaFX, aguarde)...
+echo [2/2] Abrindo a interface (na primeira vez o Maven baixa o JavaFX, aguarde)...
+echo        No app, clique em "Enviar arquivos..." e escolha as planilhas .xlsx.
 pushd app-javafx
 set "AGENTE_PYTHON=%PY%"
 call "%MVN%" -q javafx:run

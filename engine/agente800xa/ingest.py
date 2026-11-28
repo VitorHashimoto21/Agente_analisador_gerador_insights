@@ -129,10 +129,19 @@ def _hash(path: str) -> str:
     return h.hexdigest()[:16]
 
 
-def load_collections(input_dir: str, cache_dir: str | None = None, verbose: bool = True) -> list[Collection]:
-    """Lê todos os .xlsx de uma pasta (recursivo), usando cache por conteúdo do arquivo."""
-    files = sorted(glob(os.path.join(input_dir, "**", "*.xlsx"), recursive=True))
-    files = [f for f in files if not os.path.basename(f).startswith("~$")]
+def load_collections(inputs, cache_dir: str | None = None, verbose: bool = True) -> list[Collection]:
+    """Lê arquivos .xlsx e/ou pastas (recursivo), usando cache por conteúdo do arquivo."""
+    if isinstance(inputs, str):
+        inputs = [inputs]
+    files = []
+    for p in inputs:
+        if os.path.isdir(p):
+            files += glob(os.path.join(p, "**", "*.xlsx"), recursive=True)
+        elif p.lower().endswith(".xlsx") and os.path.exists(p):
+            files.append(p)
+        elif verbose:
+            print(f"[aviso] ignorado (não é .xlsx ou não existe): {p}")
+    files = sorted({os.path.abspath(f) for f in files if not os.path.basename(f).startswith("~$")})
     out = []
     for f in files:
         cached = None
