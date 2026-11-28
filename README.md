@@ -2,7 +2,7 @@
 
 Programa desktop que recebe o **fingerprint** de cada coleta do **MCS Analyzer** (ABB System 800xA) — o **Excel** com os dados (“todos os KPIs”) e o **Word** com o contexto (“Performance Detailed”) — e transforma centenas de verificações técnicas em **poucas áreas de atenção acionáveis**.
 
-Fluxo automático a cada envio: **análise preditiva** (rede neural de risco por computador) → **insights** escritos por **IA generativa (Claude, Anthropic)** para cada causa e contexto → **dashboard** (7 páginas) → **roadmap de ações** (o que fazer agora, depois e como).
+Fluxo automático a cada envio: **análise preditiva** (rede neural de risco por computador) → **insights** escritos por **IA generativa** (Claude na nuvem ou **Qwen3 8B local**, sem internet) para cada causa e contexto → **dashboard** (7 páginas) → **roadmap de ações** (o que fazer agora, depois e como).
 
 O agente combina três camadas de IA: **machine learning** (rede neural que estima o risco de cada ativo), **sistema especialista** (regras que agrupam KPIs por causa, detectam causa comum e priorizam) e **IA generativa** (textos individuais por causa, resumo executivo e passos adaptados ao cliente), com **memória de experiências e feedback** que alimenta as próximas análises.
 
@@ -37,10 +37,12 @@ O agente combina três camadas de IA: **machine learning** (rede neural que esti
 - **O que a IA escreve:** para cada causa do roadmap, um insight específico do cliente (com números e ativos), por que importa, ação imediata, passo a passo adaptado (servidores/clientes/controladores, parada, recomendação da ABB), risco de não agir e o nível de confiança. Também o **resumo executivo** da Visão geral e a introdução do roadmap. Os textos aparecem com o selo **✦ IA generativa**.
 - **Quem decide o quê:** o sistema especialista continua decidindo o que é problema, a gravidade, a prioridade e a fase. A IA redige e contextualiza, e recebe instruções para usar só os fatos fornecidos.
 - **Como o agente aprende:** `conhecimento/experiencias.jsonl` guarda o que cada análise encontrou e o que foi resolvido ou persistiu na coleta seguinte. `conhecimento/feedback.jsonl` guarda as avaliações 👍/👎 e os comentários feitos nos cards. Nas próximas análises, o agente busca as experiências e o feedback das mesmas causas e os envia à IA, que adapta os textos (por exemplo, não repete um passo que alguém disse que não se aplica). É aprendizado por memória e retorno do usuário; o modelo de linguagem em si não é retreinado.
-- **Configuração:** no app, **IA generativa…** → chave da API da Anthropic (console.anthropic.com) e modelo (`claude-sonnet-5-5` recomendado; `claude-haiku-5-5` mais barato; `claude-opus-5-5` mais completo). A chave fica só no computador, em `config/ia.json` (fora do Git); a variável `ANTHROPIC_API_KEY` também funciona.
+- **Dois provedores:** **Claude** (Anthropic, nuvem, melhor texto) ou **Qwen3 8B local** pelo [Ollama](https://ollama.com): roda no próprio computador, nada sai da máquina, sem custo por uso e funciona offline. O 8B escreve textos mais simples; o agente usa lotes menores (3 causas por chamada), pede JSON ao Ollama, desliga o modo de raciocínio do Qwen3 (`/no_think`) e padroniza respostas fora do formato. Com GPU de 8 GB ou mais, uma análise leva poucos minutos; só com CPU, bem mais.
+- **IA local, instalação:** rode `instalar_ia_local.bat` (instala o Ollama, baixa o `qwen3:8b`, ~5 GB, e configura o agente) ou, manualmente, instale o Ollama e rode `ollama pull qwen3:8b`. No app: **IA generativa…** → Provedor → *Qwen3 8B local*. Outro modelo do Ollama (ex.: `qwen3:14b`) pode ser digitado no campo do modelo. Se o Ollama estiver fechado, a análise continua com os textos das regras e a tela avisa.
+- **Configuração do Claude:** no app, **IA generativa…** → chave da API da Anthropic (console.anthropic.com) e modelo (`claude-sonnet-5-5` recomendado; `claude-haiku-5-5` mais barato; `claude-opus-5-5` mais completo). A chave fica só no computador, em `config/ia.json` (fora do Git); a variável `ANTHROPIC_API_KEY` também funciona. Por variável de ambiente: `AGENTE_LLM_PROVIDER=local|claude`, `AGENTE_LLM_MODEL` e `OLLAMA_HOST`.
 - **Sem chave ou sem internet:** a análise funciona normalmente com os textos das regras.
 - **Custo e cache:** uma análise faz cerca de 1 chamada a cada 6 causas, mais 1 do resumo, e custa cerca de R$ 0,70 com o Sonnet 5.5. Reanalisar sem mudanças usa o cache (`output/.cache/genai`) e não chama a API. Estimativa mensal e anual por cenário em [docs/custos_ia.md](docs/custos_ia.md).
-- **Privacidade:** vai para a API um resumo estruturado da análise (causas, contagens, nomes de ativos e trechos do relatório ABB). Os arquivos originais não são enviados.
+- **Privacidade:** com a IA local nada sai do computador. Com o Claude, vai para a API um resumo estruturado da análise (causas, contagens, nomes de ativos e trechos do relatório ABB). Os arquivos originais não são enviados.
 
 ## As 7 páginas
 
@@ -69,6 +71,8 @@ O agente combina três camadas de IA: **machine learning** (rede neural que esti
 Pré-requisito: **Python 3.10+**. No Windows, o `executar.bat` baixa Java 21 e Maven portáteis se não estiverem instalados.
 
 **Windows:** dê dois cliques em `executar.bat`. Ele instala as bibliotecas do Python e abre o app **vazio**.
+
+**IA local (opcional):** dê dois cliques em `instalar_ia_local.bat` uma vez (Ollama + Qwen3 8B).
 
 **Usar o app:**
 1. Clique em **Enviar arquivos…** (ou arraste os arquivos para a janela).
@@ -113,7 +117,7 @@ engine/agente800xa/
   context.py       leitura do relatório Word (planta, nós, achados e recomendações da ABB)
   library.py       biblioteca de coletas: guarda Excel + Word por cliente/data, sem sobrescrever
   roadmap.py       roadmap de ações em 4 fases
-  genai.py         IA generativa (Claude): textos por causa, resumo executivo, cache
+  genai.py         IA generativa (Claude ou Qwen3 8B local via Ollama): textos por causa, resumo executivo, cache
   memory.py        memória de experiências e feedback do usuário
   playbook.py      como fazer cada ação: passos, responsável, janela/parada
   catalog.py       temas, causas, textos simples, ações, criticidade e esforço

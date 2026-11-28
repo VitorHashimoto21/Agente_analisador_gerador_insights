@@ -1,6 +1,6 @@
 # Estimativa de custo da IA generativa
 
-Estimativa de quanto custa a IA generativa (Claude, Anthropic) integrada ao agente. O restante do app (motor de regras, modelo preditivo e interface) roda localmente e não tem custo de uso.
+Estimativa de quanto custa a IA generativa (Claude, Anthropic) integrada ao agente. A alternativa **Qwen3 8B local** (Ollama) não tem custo por uso: só o computador que roda o modelo (ver no fim). O restante do app (motor de regras, modelo preditivo e interface) roda localmente e não tem custo de uso.
 
 ## Premissas
 
@@ -42,3 +42,9 @@ Estimativa de quanto custa a IA generativa (Claude, Anthropic) integrada ao agen
   - Batch API: análises que não precisam sair na hora podem usar o processamento em lote, com 50% de desconto. Ainda não está implementado no app.
   - Cache de prompt da API: as instruções fixas repetidas em cada chamada podem ser cacheadas.
 - **Na prática:** o Sonnet 5.5 custa menos de R$ 1 por relatório de cliente. Mesmo no cenário de 300 clientes com coleta semanal, fica em torno de R$ 1.400 por mês.
+
+## IA local (Qwen3 8B pelo Ollama)
+
+- **Custo por análise:** R$ 0 de API. O modelo roda no próprio computador.
+- **Custo real:** hardware e energia. Uma GPU com 8 GB de VRAM (ex.: RTX 3060/4060) roda o `qwen3:8b` quantizado (~5 GB) com folga; sem GPU funciona só com CPU e 16 GB de RAM, mas a análise fica bem mais lenta.
+- **Quando compensa:** quando os dados não podem sair da planta, quando não há internet na rede de automação, ou em volumes altos (no cenário de 300 clientes por semana, uma máquina com GPU se paga em poucos meses frente ao Sonnet). O texto é mais simples que o do Claude, e as decisões (o que é problema, prioridade e fase) continuam com as regras do agente nos dois casos.

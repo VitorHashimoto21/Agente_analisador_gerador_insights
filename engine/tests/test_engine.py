@@ -169,3 +169,86 @@ def test_genai_without_key_falls_back(cols, tmp_path):
     os.environ.pop("ANTHROPIC_API_KEY", None)
     a = genai.enrich(analyze_client([cols["Laplace"]]), str(tmp_path), str(tmp_path / "c"), {}, log=lambda *_: None)
     assert a["genai"]["available"] is False and "chave" in a["genai"]["reason"].lower()
+
+
+# ---------------- IA local (Qwen3 8B pelo Ollama), com um servidor Ollama simulado ----------------
+import threading
+from http.server import BaseHTTPRequestHandler, HTTPServer
+
+
+class _FakeOllama(BaseHTTPRequestHandler):
+    """Responde como o Ollama: /api/tags lista o qwen3:8b e /api/chat devolve o JSON pedido."""
+    bodies = []
+
+    def log_message(self, *a):
+        pass
+
+    def _send(self, obj):
+        data = _json.dumps(obj, ensure_ascii=False).encode()
+        self.send_response(200)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(data)))
+        self.end_headers()
+        self.wfile.write(data)
+
+    def do_GET(self):
+        self._send({"models": [{"name": "qwen3:8b"}]})
+
+    def do_POST(self):
+        req = _json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+        _FakeOllama.bodies.append(req)
+        user = req["messages"][-1]["content"]
+        body = _json.loads(user.split("DADOS:\n", 1)[1].rsplit("\n/no_think", 1)[0])
+        if "causas" in body:   # 8B às vezes devolve "como_fazer" como texto: o agente deve normalizar
+            out = {"causas": {c["id"]: {"insight": f"Local: {c['titulo']}", "por_que_importa": "impacto",
+                                        "acao_imediata": "agir", "como_fazer": "1. a\n2. b\n3. c",
+                                        "risco_se_nao_agir": "risco", "confianca": "média"} for c in body["causas"]}}
+        else:
+            out = {"resumo_executivo": "Resumo local.", "roadmap_intro": "Intro local.", "destaques": ["y"]}
+        self._send({"message": {"role": "assistant", "content": "<think></think>" + _json.dumps(out, ensure_ascii=False)}})
+
+
+@pytest.fixture
+def fake_ollama():
+    _FakeOllama.bodies = []
+    srv = HTTPServer(("127.0.0.1", 0), _FakeOllama)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    yield f"http://127.0.0.1:{srv.server_port}"
+    srv.shutdown()
+
+
+def _local_root(tmp_path, url):
+    os.makedirs(tmp_path / "config", exist_ok=True)
+    with open(tmp_path / "config" / "ia.json", "w", encoding="utf-8") as fh:
+        _json.dump({"enabled": True, "provider": "local", "local_url": url}, fh)
+    return str(tmp_path)
+
+
+def test_genai_local_qwen(cols, tmp_path, fake_ollama, monkeypatch):
+    for v in ("AGENTE_LLM_PROVIDER", "AGENTE_LLM_MODEL", "OLLAMA_HOST", "ANTHROPIC_API_KEY"):
+        monkeypatch.delenv(v, raising=False)
+    root = _local_root(tmp_path, fake_ollama)
+    cfg = genai.load_config(root)
+    assert cfg["provider"] == "local" and genai.active_model(cfg) == "qwen3:8b"
+    out = genai.enrich(analyze_client([cols["Laplace"]]), root, str(tmp_path / "cache"), {}, log=lambda *_: None)
+    g = out["genai"]
+    assert g["available"] and g["summary"] == "Resumo local." and "local" in g["model"]
+    items = [i for ph in out["pages"]["roadmap"]["phases"] for i in ph["items"]]
+    assert all(i["ai"]["insight"].startswith("Local:") for i in items)
+    assert all(i["ai"]["como_fazer"] == ["1. a", "2. b", "3. c"] for i in items)   # texto virou lista
+    chats = _FakeOllama.bodies
+    assert all(b["model"] == "qwen3:8b" and b["format"] == "json" and b["options"]["num_ctx"] >= 8192 for b in chats)
+    assert len(chats) == 1 + -(-len(items) // genai.CHUNK_LOCAL)                    # resumo + lotes de 3
+
+
+def test_genai_local_without_ollama_falls_back(cols, tmp_path, monkeypatch):
+    for v in ("AGENTE_LLM_PROVIDER", "AGENTE_LLM_MODEL", "OLLAMA_HOST"):
+        monkeypatch.delenv(v, raising=False)
+    root = _local_root(tmp_path, "http://127.0.0.1:9")   # porta fechada
+    a = genai.enrich(analyze_client([cols["Laplace"]]), root, str(tmp_path / "c"), {}, log=lambda *_: None)
+    assert a["genai"]["available"] is False and "ollama" in a["genai"]["reason"].lower()
+
+
+def test_genai_local_model_missing(tmp_path, fake_ollama):
+    assert genai.OllamaClient(fake_ollama).check("qwen3:8b") is None
+    assert "ollama pull qwen3:14b" in genai.OllamaClient(fake_ollama).check("qwen3:14b")
