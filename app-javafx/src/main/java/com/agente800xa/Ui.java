@@ -163,7 +163,7 @@ public final class Ui {
     public static Label aiChip(String confidence) {
         Label l = new Label("✦ IA generativa" + (confidence == null || confidence.isEmpty() ? "" : " · confiança " + confidence));
         l.getStyleClass().addAll("chip", "chip-ai");
-        Tooltip.install(l, new Tooltip("Texto escrito pela IA generativa (Claude) a partir dos dados desta coleta, do relatório ABB e do histórico."));
+        Tooltip.install(l, new Tooltip("Texto escrito pela IA generativa (Qwen3 local, via Ollama) a partir dos dados desta coleta, do relatório ABB e do histórico."));
         return l;
     }
 

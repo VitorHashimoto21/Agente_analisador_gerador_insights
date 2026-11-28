@@ -1,13 +1,14 @@
-"""IA generativa (Claude, Anthropic) para escrever insights e o roadmap sob medida para cada causa e cliente.
+"""IA generativa LOCAL (Qwen3 8B pelo Ollama) para escrever insights e o roadmap sob medida para cada causa e cliente.
 
+- O modelo roda no próprio computador pelo Ollama (https://ollama.com): nada sai da máquina, não há custo por
+  uso e funciona sem internet depois de baixar o modelo (`ollama pull qwen3:8b`; o executar.bat faz isso).
 - O motor de regras continua decidindo O QUE é problema, a prioridade e a fase. A IA escreve o texto
   individual de cada causa (insight, por que importa, ação imediata, como fazer, risco de não agir)
   usando os dados da coleta, o contexto do relatório Word da ABB e a memória de experiências/feedback.
-- Configuração: variável ANTHROPIC_API_KEY ou config/ia.json {"enabled": true, "api_key": "...", "model": "..."}.
-- Sem chave, sem internet ou em caso de erro, o agente mantém os textos das regras (nunca quebra a análise).
-- Respostas ficam em cache (output/.cache/genai): reanalisar sem mudanças não chama a API de novo.
-- O que vai para a API: um resumo estruturado da análise (causas, contagens, nomes de ativos, trechos do
-  relatório). Os arquivos originais não são enviados.
+- Configuração: config/ia.json {"enabled": true, "model": "qwen3:8b", "url": "http://localhost:11434"}.
+  Variáveis de ambiente: AGENTE_LLM_MODEL e OLLAMA_HOST.
+- Sem Ollama, sem o modelo ou em caso de erro, o agente mantém os textos das regras (nunca quebra a análise).
+- Respostas ficam em cache (output/.cache/genai): reanalisar sem mudanças não chama a IA de novo.
 """
 from __future__ import annotations
 
@@ -15,42 +16,112 @@ import hashlib
 import json
 import os
 import re
+import urllib.error
+import urllib.request
 from concurrent.futures import ThreadPoolExecutor
+from types import SimpleNamespace
 
-DEFAULT_MODEL = "claude-sonnet-5-5"
-CHUNK = 6
+DEFAULT_MODEL = "qwen3:8b"
+DEFAULT_URL = "http://localhost:11434"
+CHUNK = 3          # causas por chamada: com um modelo de 8B, lotes pequenos dão JSON mais confiável e cabem no contexto
+LOCAL_CTX = 16384  # janela de contexto pedida ao Ollama (o padrão dele corta o prompt)
 
-SYSTEM = """Você é um engenheiro especialista em ABB System 800xA (servidores, clientes, AC 800M, redes RNRP, \
-segurança IEC 62443) que escreve para gestores de manutenção e técnicos de uma planta industrial.
+SYSTEM = """Você é um engenheiro especialista em ABB System 800xA (servidores, clientes, AC 800M, redes RNRP, segurança IEC 62443) que escreve para gestores de manutenção e técnicos de uma planta industrial.
 Regras:
 - Escreva em português do Brasil, claro e direto, sem jargão desnecessário.
 - Use SOMENTE os fatos fornecidos (contagens, nomes de ativos, KPIs, evidências, textos do relatório ABB).
   Não invente ativos, números, versões, datas nem resultados.
 - Seja específico para ESTE cliente: cite números, ativos ou padrões dos dados quando ajudarem.
 - Quando houver recomendação da ABB, use-a como base (traduzida e adaptada) e diga que vem do relatório ABB.
-- Considere os "aprendizados" (experiências anteriores e feedback dos usuários): evite repetir o que o \
-usuário disse que não ajudou e aproveite o que funcionou.
+- Considere os "aprendizados" (experiências anteriores e feedback dos usuários): evite repetir o que o usuário disse que não ajudou e aproveite o que funcionou.
 - Responda apenas com um objeto JSON válido, sem texto fora dele."""
 
 
 def load_config(root: str) -> dict:
-    cfg = {"enabled": True, "api_key": "", "model": DEFAULT_MODEL}
+    cfg = {"enabled": True, "model": DEFAULT_MODEL, "url": DEFAULT_URL}
     p = os.path.join(root, "config", "ia.json")
     if os.path.exists(p):
         try:
             with open(p, encoding="utf-8") as fh:
-                cfg.update({k: v for k, v in json.load(fh).items() if v not in (None, "")})
+                saved = {k: v for k, v in json.load(fh).items() if v not in (None, "")}
         except (OSError, json.JSONDecodeError):
-            pass
-    if os.environ.get("ANTHROPIC_API_KEY"):
-        cfg["api_key"] = os.environ["ANTHROPIC_API_KEY"]
+            saved = {}
+        cfg["enabled"] = saved.get("enabled", True)
+        # aceita as chaves antigas (local_model/local_url) e ignora modelos de nuvem de versões anteriores
+        model = saved.get("local_model") or saved.get("model")
+        if model and not str(model).startswith("claude"):
+            cfg["model"] = model
+        cfg["url"] = saved.get("local_url") or saved.get("url") or DEFAULT_URL
+    if os.environ.get("OLLAMA_HOST"):
+        h = os.environ["OLLAMA_HOST"]
+        cfg["url"] = h if h.startswith("http") else "http://" + h
     if os.environ.get("AGENTE_LLM_MODEL"):
         cfg["model"] = os.environ["AGENTE_LLM_MODEL"]
     return cfg
 
 
+def model_label(cfg: dict) -> str:
+    return f"{cfg['model']} (local, Ollama)"
+
+
+class OllamaClient:
+    """Cliente mínimo do Ollama (client.messages.create(model, max_tokens, system, messages)).
+
+    Usa só a biblioteca padrão (urllib): a IA local não exige nenhum pacote a mais no Python.
+    """
+
+    def __init__(self, base_url: str = DEFAULT_URL, timeout: float = 1800, num_ctx: int = LOCAL_CTX):
+        self.base_url, self.timeout, self.num_ctx = base_url.rstrip("/"), timeout, num_ctx
+        self.messages = self
+        self.cpu_only = False  # vira True se a GPU falhar; vale para as próximas chamadas desta análise
+
+    def _req(self, path: str, body: dict | None = None, timeout: float | None = None) -> dict:
+        data = json.dumps(body).encode() if body is not None else None
+        req = urllib.request.Request(self.base_url + path, data=data, headers={"Content-Type": "application/json"},
+                                     method="POST" if body is not None else "GET")
+        with urllib.request.urlopen(req, timeout=timeout or self.timeout) as r:
+            return json.loads(r.read().decode("utf-8"))
+
+    def installed_models(self) -> list[str]:
+        return [m.get("name", "") for m in self._req("/api/tags", timeout=5).get("models", [])]
+
+    def check(self, model: str) -> str | None:
+        """None se o Ollama responde e tem o modelo; senão, o motivo em português."""
+        try:
+            names = self.installed_models()
+        except (urllib.error.URLError, OSError, ValueError):
+            return (f"Ollama não encontrado em {self.base_url}. Instale o Ollama (ollama.com) e deixe-o aberto, "
+                    f"ou rode instalar_ia_local.bat.")
+        want = model if ":" in model else model + ":latest"
+        if want not in names and model not in names:
+            return f"O modelo {model} não está no Ollama. Rode: ollama pull {model}"
+        return None
+
+    def create(self, model: str, max_tokens: int, system: str, messages: list) -> SimpleNamespace:
+        msgs = [{"role": "system", "content": system}]
+        for m in messages:
+            # "/no_think" desliga o modo de raciocínio do Qwen3: mais rápido e devolve só o JSON
+            extra = "\n/no_think" if m["role"] == "user" else ""
+            msgs.append({"role": m["role"], "content": m["content"] + extra})
+        body = {"model": model, "messages": msgs, "stream": False, "format": "json", "think": False,
+                "options": {"num_ctx": self.num_ctx, "num_predict": max_tokens, "temperature": 0.3}}
+        if self.cpu_only:
+            body["options"]["num_gpu"] = 0
+        try:
+            out = self._req("/api/chat", body)
+        except urllib.error.HTTPError as exc:
+            # GPU sem suporte (driver antigo, VRAM pequena...) derruba o Ollama com erro 500 ao carregar o
+            # modelo. Tenta de novo só na CPU (num_gpu=0): mais lento, mas funciona em qualquer máquina.
+            if exc.code != 500 or self.cpu_only:
+                raise
+            self.cpu_only = True
+            body["options"]["num_gpu"] = 0
+            out = self._req("/api/chat", body)
+        return SimpleNamespace(content=[SimpleNamespace(text=(out.get("message") or {}).get("content", ""))])
+
+
 def _parse_json(text: str) -> dict:
-    text = text.strip()
+    text = re.sub(r"<think>.*?</think>", "", text, flags=re.S).strip()
     m = re.search(r"\{.*\}", text, re.S)
     if not m:
         raise ValueError("resposta sem JSON")
@@ -61,20 +132,20 @@ class Writer:
     def __init__(self, cfg: dict, cache_dir: str | None, client=None, log=print):
         self.cfg, self.cache_dir, self.log = cfg, cache_dir, log
         self.client = client
+        self.model = cfg["model"]
         self.calls = 0
         if self.client is None:
-            import anthropic  # importa só quando a IA está ligada
-            self.client = anthropic.Anthropic(api_key=cfg["api_key"], max_retries=2, timeout=180)
+            self.client = OllamaClient(cfg.get("url") or DEFAULT_URL)
 
     def ask(self, payload: dict, instruction: str, max_tokens: int) -> dict:
         body = json.dumps(payload, ensure_ascii=False, sort_keys=True)
-        key = hashlib.sha1((self.cfg["model"] + instruction + body).encode()).hexdigest()
+        key = hashlib.sha1((self.model + instruction + body).encode()).hexdigest()
         cp = os.path.join(self.cache_dir, key + ".json") if self.cache_dir else None
         if cp and os.path.exists(cp):
             with open(cp, encoding="utf-8") as fh:
                 return json.load(fh)
         msg = self.client.messages.create(
-            model=self.cfg["model"], max_tokens=max_tokens, system=SYSTEM,
+            model=self.model, max_tokens=max_tokens, system=SYSTEM,
             messages=[{"role": "user", "content": instruction + "\n\nDADOS:\n" + body}])
         self.calls += 1
         text = "".join(getattr(b, "text", "") for b in msg.content)
@@ -103,6 +174,21 @@ SUMMARY_INSTR = """Escreva um resumo executivo da análise deste cliente. Devolv
  "destaques": ["3 a 5 frases curtas com os achados mais importantes"]}"""
 
 
+def _clean_text(t: dict) -> dict:
+    """Modelos menores às vezes trocam os tipos (lista vira texto e vice-versa): padroniza para a interface."""
+    out = {}
+    for k, v in t.items():
+        if k == "como_fazer":
+            if isinstance(v, str):
+                v = [p.strip(" -•\t") for p in re.split(r"\n+", v) if p.strip(" -•\t")]
+            out[k] = [str(p) for p in (v or [])]
+        elif isinstance(v, list):
+            out[k] = " ".join(str(p) for p in v)
+        else:
+            out[k] = "" if v is None else str(v)
+    return out
+
+
 def _cause_payload(item: dict, group_by_id: dict) -> dict:
     ids = item["id"].split("+")
     gs = [group_by_id[i] for i in ids if i in group_by_id]
@@ -123,21 +209,18 @@ def _cause_payload(item: dict, group_by_id: dict) -> dict:
 def enrich(analysis: dict, root: str, cache_dir: str, lessons: dict, log=print, client=None) -> dict:
     """Acrescenta textos da IA em analysis (campo "ai" nas causas/roadmap e analysis["genai"])."""
     cfg = load_config(root)
-    info = {"available": False, "model": cfg.get("model")}
+    info = {"available": False, "model": model_label(cfg)}
     if not cfg.get("enabled", True):
         info["reason"] = "IA generativa desligada nas configurações."
         analysis["genai"] = info
         return analysis
-    if not cfg.get("api_key") and client is None:
-        info["reason"] = "Sem chave da API da Anthropic. Configure em “IA generativa…” no app para ativar os textos da IA."
-        analysis["genai"] = info
-        return analysis
-    try:
-        w = Writer(cfg, os.path.join(cache_dir, "genai"), client=client, log=log)
-    except ImportError:
-        info["reason"] = "Biblioteca 'anthropic' não instalada (pip install anthropic)."
-        analysis["genai"] = info
-        return analysis
+    if client is None:
+        reason = OllamaClient(cfg.get("url") or DEFAULT_URL).check(cfg["model"])
+        if reason:
+            info["reason"] = reason + " Textos das regras mantidos."
+            analysis["genai"] = info
+            return analysis
+    w = Writer(cfg, os.path.join(cache_dir, "genai"), client=client, log=log)
 
     rm = analysis["pages"]["roadmap"]
     items = [i for ph in rm["phases"] for i in ph["items"]]
@@ -156,9 +239,10 @@ def enrich(analysis: dict, root: str, cache_dir: str, lessons: dict, log=print, 
         if p["id"] in lessons:
             p["aprendizados"] = lessons[p["id"]]
     chunks = [payloads[k:k + CHUNK] for k in range(0, len(payloads), CHUNK)]
-    log(f"[ia] gerando textos com {cfg['model']}: {len(items)} causas em {len(chunks)} lote(s)")
+    log(f"[ia] gerando textos com {model_label(cfg)}: {len(items)} causas em {len(chunks)} lote(s)")
     try:
-        with ThreadPoolExecutor(max_workers=3) as ex:
+        # uma chamada por vez: a GPU/CPU é uma só; em paralelo o Ollama só enfileira e estoura o tempo
+        with ThreadPoolExecutor(max_workers=1) as ex:
             fut_sum = ex.submit(w.ask, {**header, "fases": [{"fase": ph["title"], "acoes": [i["title"] for i in ph["items"]]}
                                                             for ph in rm["phases"]],
                                         "temas": analysis["pages"]["visao_geral"]["themes"][:6]}, SUMMARY_INSTR, 1500)
@@ -167,7 +251,7 @@ def enrich(analysis: dict, root: str, cache_dir: str, lessons: dict, log=print, 
             texts = {}
             for f in futs:
                 texts.update(f.result().get("causas", {}))
-    except Exception as exc:  # rede, chave inválida, limite, JSON inválido...
+    except Exception as exc:  # Ollama caiu, tempo esgotado, JSON inválido...
         info["reason"] = f"Não foi possível usar a IA ({type(exc).__name__}: {str(exc)[:200]}). Textos das regras mantidos."
         log("[ia] " + info["reason"])
         analysis["genai"] = info
@@ -177,6 +261,7 @@ def enrich(analysis: dict, root: str, cache_dir: str, lessons: dict, log=print, 
     for i in items:
         t = texts.get(i["id"])
         if isinstance(t, dict) and t.get("insight"):
+            t = texts[i["id"]] = _clean_text(t)
             i["ai"] = t
             n += 1
             for gid in i["id"].split("+"):
@@ -195,5 +280,5 @@ def enrich(analysis: dict, root: str, cache_dir: str, lessons: dict, log=print, 
                  "highlights": summary.get("destaques", []),
                  "lessons_used": sum(1 for p in payloads if "aprendizados" in p)})
     analysis["genai"] = info
-    log(f"[ia] {n} causas com texto da IA ({w.calls} chamada(s) à API; o resto veio do cache)")
+    log(f"[ia] {n} causas com texto da IA ({w.calls} chamada(s) ao modelo; o resto veio do cache)")
     return analysis
