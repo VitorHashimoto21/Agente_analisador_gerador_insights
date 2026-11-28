@@ -8,7 +8,7 @@ from datetime import datetime
 import numpy as np
 import pandas as pd
 
-from . import catalog, obsolescence, roadmap, trend
+from . import catalog, findings, obsolescence, roadmap, trend
 from .catalog import GROUPS, PAGES, SEVERITY_WEIGHT, group_of, level_of, meta
 from .features import computer_features, controller_features
 from .model import predict
@@ -114,7 +114,8 @@ def _merge_same_cause(groups: list) -> list:
             "title": (f"Política de segurança (GPO) não aplicada: {len(gs)} problemas com a mesma causa" if top["theme"] == "Segurança"
                       else " + ".join(titles)),
             "insight": (f"{top['affected_assets']} de {top['assets_checked']} computadores falham, ao mesmo tempo, em: "
-                        + "; ".join(t.lower() for t in titles) + "."),
+                        + "; ".join(t.lower() for t in titles) + "."
+                        + "".join(" " + t for g in gs for t in g.get("findings", []))),
             "impact": " ".join(dict.fromkeys(g["impact"] for g in gs)),
             "action": ("Corrigir a política de segurança (GPO) comum a esses computadores: como todos falham nos mesmos itens, "
                        f"uma correção na origem resolve os {len(gs)} problemas de uma vez.")
@@ -122,12 +123,51 @@ def _merge_same_cause(groups: list) -> list:
             "member_actions": [{"title": g["title"], "action": g["action"]} for g in gs],
             "n_kpis": sum(g["n_kpis"] for g in gs), "kpis": [k for g in gs for k in g["kpis"]],
             "evidence": [e for g in gs for e in g["evidence"]][:12],
+            "findings": [t for g in gs for t in g.get("findings", [])],
             "abb": [a for g in gs for a in g.get("abb", [])][:4],
             "score": round(max(g["score"] for g in gs) + 2 * (len(gs) - 1), 1),
         })
         out.append(merged)
     out.sort(key=lambda d: -d["score"])
     return out
+
+
+def _apply_findings(groups: list, rows, ctx, types: dict) -> None:
+    """Acrescenta os achados da análise das evidências (findings.py) às causas; cria a causa se o achado
+    aponta um problema que nenhum KPI marcou (ex.: fonte de tempo na internet com o KPI 'Passed')."""
+    fx = findings.analyze(rows)
+    ids = {g["id"] for g in groups}
+    for gid, f in fx.items():
+        if gid not in ids and f.get("assets"):
+            groups.append(_finding_group(gid, f, rows, ctx, types))
+    for g in groups:
+        f = fx.get(g["id"])
+        if not f:
+            continue
+        g["findings"] = list(f["text"])
+        if not g.get("synthetic"):
+            g["insight"] = g["insight"] + " " + " ".join(f["text"])
+        if f.get("action"):
+            g["action"] = f["action"]
+        if f.get("steps"):
+            g["steps"] = list(f["steps"])
+
+
+def _finding_group(gid: str, f: dict, rows, ctx, types: dict) -> dict:
+    m = meta(gid)
+    assets = sorted(f["assets"])
+    kpi = (m.get("kpis") or [""])[0]
+    checked = rows[(rows.kpi == kpi) & (rows.result != "Hidden")].device.nunique() or len(assets)
+    score = m["crit"] * SEVERITY_WEIGHT["Warning"] * (1 + math.log2(1 + len(assets)))
+    return {
+        "id": gid, "title": m["title"], "theme": m["theme"], "page": m["page"], "severity": SEV_PT["Warning"],
+        "level": level_of(score), "score": round(score, 1), "criticality": m["crit"], "effort": m["effort"],
+        "maintenance": m["maint"], "affected_assets": len(assets), "assets_checked": checked, "scope": "ativos",
+        "occurrences": len(assets), "assets_with_error": 0, "assets_with_warning": len(assets), "n_kpis": 1,
+        "insight": " ".join(f["text"]), "impact": m["impact"], "action": f.get("action") or m["action"],
+        "assets": assets[:40], "kpis": [{"kpi": kpi, "errors": 0, "warnings": len(assets), "uncertain": 0, "devices": assets[:25]}],
+        "evidence": [], "abb": roadmap._abb(ctx, [kpi]), "synthetic": True,
+    }
 
 
 def _evidence(rows, group, bad_devices, limit=12):
@@ -230,6 +270,7 @@ def analyze_client(collections: list, model: dict | None = None, model_meta: dic
             "assets": assets[:40], "kpis": kpis.to_dict("records"), "evidence": _evidence(rows, g, assets),
             "abb": roadmap._abb(ctx, list(kpis.kpi)),
         })
+    _apply_findings(groups, rows, ctx, types)
     groups.sort(key=lambda d: -d["score"])
     for i, g in enumerate(groups, 1):
         g["rank"] = i

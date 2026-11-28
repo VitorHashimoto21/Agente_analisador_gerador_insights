@@ -25,6 +25,7 @@ O agente combina três camadas de IA: **machine learning** (rede neural que esti
 | Identificar onde há maior concentração de inconsistências | Pontuação por tema e por ativo; mostra quanto do risco está nos 20% de ativos mais afetados. |
 | Detectar ativos que concentram problemas | Ranking de ativos com nível crítico, alto, médio ou baixo. |
 | Gerar insights automáticos em linguagem simples | Regras e textos prontos: "6 de 46 computadores (13%) estão com o disco acima do limite da ABB", seguido de *Por que importa* e *O que fazer*. |
+| Analisar as evidências (sem IA, instantâneo) | `findings.py` lê horários, contagens, nomes e versões dentro de cada KPI e escreve achados específicos do cliente. Ver [Análise das evidências](#análise-das-evidências). |
 | Direcionar visualmente a atenção | Cartões ordenados por prioridade, com cor **e** rótulo de severidade, mais gráficos por tema e por ativo. |
 | Ocultar a complexidade técnica | KPIs, ativos e evidências ficam no painel recolhido "Detalhes técnicos". |
 | Comparar avaliações anteriores (tendências e recorrências) | `trend.py`: o check roda sempre. Com uma só coleta do cliente, a tela avisa; com 2 ou mais, mostra o que é novo, o que foi resolvido, o que é recorrente e a variação do índice de saúde. |
@@ -44,6 +45,20 @@ O agente combina três camadas de IA: **machine learning** (rede neural que esti
 - **Sem Ollama ou sem o modelo:** a análise funciona normalmente com os textos das regras, e a Visão geral avisa o motivo.
 - **Cache:** reanalisar sem mudanças usa o cache (`output/.cache/genai`) e não chama o modelo de novo.
 - **Custo:** nenhum por uso; só o hardware e a energia. Detalhes em [docs/custos_ia.md](docs/custos_ia.md).
+
+## Análise das evidências
+
+Além da contagem ("9 de 9 computadores…"), o agente lê os detalhes de cada KPI e escreve o que eles mostram. É lógica sobre os dados já coletados: roda na hora, sem custo e sem IA, e cada frase tem uma regra auditável por trás (`engine/agente800xa/findings.py`).
+
+| Regra | O que detecta | Exemplo real |
+|---|---|---|
+| Rede redundante (RNRP) | Vários nós perdendo o mesmo caminho no mesmo intervalo → equipamento comum (switch/uplink). As duas redes caindo juntas → causa comum às duas (energia, reinício). Um nó perdendo os dois caminhos sozinho → o próprio nó. | Laplace: 9 nós perderam o caminho 1 da área 20 entre 14:55 e 14:58 de 26/10. |
+| Log do Windows: mesma contagem | O mesmo número exato de eventos em nós diferentes → a mesma falha repetindo (ex.: serviço em loop). Contagens no teto da coleta (2.500) não contam. | Laplace: IV-259K-01 e -02 com exatamente 1.251 falhas do `ABB.xA.SystemInstaller.AgentHost.exe`. |
+| Log do Windows: concentração e passos | Poucos nós com quase todos os eventos; fontes espalhadas (GPO, DNS…) → problema comum. O passo a passo só inclui as fontes que existem nos dados, citando máquinas e contagens. | Halliday: desligamento inesperado (Kernel-Power) 39 vezes em BR2290182; o passo de driver de vídeo só aparece onde há erro de driver. |
+| Fonte de horário | Nós buscando a hora em servidor da internet (`time.windows.com`, `pool.ntp.org`…) numa rede de automação; várias configurações diferentes. Cria a causa mesmo quando o KPI passou. | Halliday: 38 de 44 nós usam `time.windows.com`; só 6 usam o servidor interno. |
+| Rollups | Os mesmos pacotes faltando na maioria dos nós → uma campanha única, com a lista dos rollups. | Halliday: as 428 pendências são 9 pacotes faltando nos mesmos 44 nós. |
+
+As regras não dependem de nomes de máquinas, de áreas nem do tamanho da planta, toleram variações de nome dos campos entre versões do coletor (`Event ID`/`EventID`, datas com ou sem espaço) e, se um dado vier num formato inesperado, a regra é ignorada sem quebrar a análise. Os testes em `engine/tests/test_findings.py` usam dados sintéticos com outros nomes e formatos, além dos 3 clientes.
 
 ## As 7 páginas
 
@@ -129,6 +144,7 @@ engine/agente800xa/
   memory.py        memória de experiências e feedback do usuário
   playbook.py      como fazer cada ação: passos, responsável, janela/parada
   catalog.py       temas, causas, textos simples, ações, criticidade e esforço
+  findings.py      análise das evidências: regras que cruzam horários, contagens, fontes de tempo e versões
   features.py      features numéricas por computador e controlador
   model.py         rede neural MLP (scikit-learn): treino, validação e previsão de risco
   obsolescence.py  equipamentos e software obsoletos ou fora do homologado

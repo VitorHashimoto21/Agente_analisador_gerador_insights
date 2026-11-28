@@ -79,7 +79,9 @@ def build(merged_groups: list[dict], context, obsolescence: list, trend: dict, r
     for g in merged_groups:
         ids = g["id"].split("+")
         pbs = [playbook.get(i) for i in ids]
-        if g.get("member_actions"):   # causas agrupadas: um passo por área + validação
+        if g.get("steps") and not g.get("member_actions"):   # passo a passo montado com as evidências (findings.py)
+            steps = list(g["steps"])
+        elif g.get("member_actions"):   # causas agrupadas: um passo por área + validação
             steps = [f"{m['title']}: {m['action']}" for m in g["member_actions"]]
             steps.append("Aplique primeiro em um nó piloto, rode 'gpupdate /force', valide a comunicação do 800xA e então em todos."
                          if g["theme"] == "Segurança" else "Valide em um ativo piloto antes de aplicar nos demais.")
