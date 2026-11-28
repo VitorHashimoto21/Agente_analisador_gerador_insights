@@ -1,5 +1,13 @@
 # Agente analisador e gerador de insights para ABB System 800xA
 
+> **Branch de teste `teste/ia-claude-opus`** — esta versão liga a IA generativa (**Claude Opus 5.5**, API da Anthropic) por cima das regras, só para avaliar qualidade, tempo e custo. A versão principal (`main`) não tem IA.
+>
+> **Como testar:** crie uma chave em console.anthropic.com (a conta precisa ter créditos), abra o app pelo `executar.bat`, clique em **IA generativa…**, cole a chave, deixe o modelo `claude-opus-5-5` e o esforço `low`, e use **Reanalisar**. A chave fica só neste computador, em `config/ia.json` (fora do Git).
+>
+> **O que olhar:** os cards com o selo ✦ IA generativa e, na Visão geral, a linha **"Custo desta análise"** (tokens de entrada e saída, chamadas, segundos e US$). Preços usados no cálculo: Opus 5.5 US$ 4 / US$ 20 por milhão de tokens de entrada / saída; o raciocínio do modelo conta como saída. Reanalisar sem mudanças usa o cache e não chama a API.
+>
+> **O que vai para a API:** um resumo estruturado de cada causa (contagens, nomes de ativos, evidências e trechos do relatório ABB), não os arquivos originais.
+
 Programa desktop que recebe o **fingerprint** de cada coleta do **MCS Analyzer** (ABB System 800xA) — o **Excel** com os dados (“todos os KPIs”) e o **Word** com o contexto (“Performance Detailed”) — e transforma centenas de verificações técnicas em **poucas áreas de atenção acionáveis**.
 
 Fluxo automático a cada envio: **análise preditiva** (rede neural de risco por computador) → **insights** gerados por regras que analisam as evidências de cada causa → **dashboard** (7 páginas) → **roadmap de ações** (o que fazer agora, depois e como).

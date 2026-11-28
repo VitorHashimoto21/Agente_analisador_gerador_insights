@@ -7,3 +7,4 @@ scipy
 matplotlib
 pytest
 python-docx
+anthropic>=2.14

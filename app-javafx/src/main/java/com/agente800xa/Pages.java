@@ -55,6 +55,7 @@ public final class Pages {
         Map<String, Object> p = obj(a, "pages", "visao_geral");
         Map<String, Object> s = obj(a, "summary");
         VBox v = page(p, "Panorama do cliente. As prioridades e o plano de ação ficam no Roadmap de ações.");
+        v.getChildren().add(aiSummary(obj(a, "genai")));
         double hi = num(s, "health_index");
         v.getChildren().add(tiles(
                 tile(fmt(hi, 1) + "/100", "Índice de saúde (verificações aprovadas, ponderadas)", hi >= 90 ? "baixa" : hi >= 75 ? "média" : "crítica"),
@@ -100,6 +101,28 @@ public final class Pages {
         }
         v.getChildren().add(modelBox(obj(a, "model")));
         return v;
+    }
+
+    static Node aiSummary(Map<String, Object> g) {
+        if (!bool(g, "available")) {
+            VBox b = card(muted("IA generativa: " + str(g, "reason")));
+            b.getStyleClass().add("ai-off");
+            return b;
+        }
+        HBox head = new HBox(10, h2("Resumo da IA"), aiChip(""));
+        head.setAlignment(javafx.geometry.Pos.CENTER_LEFT);
+        VBox b = card(head, text(str(g, "summary")));
+        for (Object d : list(g, "highlights")) b.getChildren().add(text("• " + d));
+        Map<String, Object> u = obj(g, "usage");
+        if (!u.isEmpty())
+            b.getChildren().add(muted("Custo desta análise: US$ " + fmt(num(u, "cost_usd"), 4) + " · "
+                    + str(u, "input_tokens") + " tokens de entrada e " + str(u, "output_tokens") + " de saída · "
+                    + str(g, "api_calls") + " chamada(s) à API em " + str(g, "seconds") + " s (reanalisar sem mudanças usa o cache e custa zero)"));
+        b.getChildren().add(muted("Modelo " + str(g, "model") + (str(g, "effort").isEmpty() ? "" : " (esforço " + str(g, "effort") + ")")
+                + " · " + str(g, "causes_written") + " causas com texto individual"
+                + (num(g, "lessons_used") > 0 ? " · usou aprendizados de " + str(g, "lessons_used") + " causa(s)" : "")));
+        b.getStyleClass().add("ai-card");
+        return b;
     }
 
     static Node predictiveBox(Map<String, Object> p, Consumer<String> nav) {
@@ -295,6 +318,12 @@ public final class Pages {
         for (Map<String, Object> ph : phases)
             tl.add(tile(String.valueOf(list(ph, "items").size()), str(ph, "title") + " · " + str(ph, "window"), lv[Math.min(k++, 3)]));
         v.getChildren().add(tiles(tl.toArray(new javafx.scene.Node[0])));
+        Map<String, Object> gen = obj(a, "genai");
+        if (bool(gen, "available") && !str(gen, "roadmap_intro").isEmpty()) {
+            HBox hh = new HBox(10, text(str(gen, "roadmap_intro")), aiChip(""));
+            hh.setAlignment(javafx.geometry.Pos.CENTER_LEFT);
+            v.getChildren().add(card(hh));
+        }
         if (!bool(p, "has_context"))
             v.getChildren().add(muted("Sem o relatório Word desta coleta: o roadmap usa só o playbook do agente. Envie o Word para incluir as recomendações da ABB."));
         for (Map<String, Object> ph : phases) {
@@ -320,23 +349,28 @@ public final class Pages {
         HBox.setHgrow(t, Priority.ALWAYS);
         head.getChildren().addAll(n, badge(level, level), t);
         if (bool(it, "recurring")) { Label r = new Label("recorrente"); r.getStyleClass().addAll("chip", "chip-warn"); head.getChildren().add(r); }
+        Map<String, Object> ai = obj(it, "ai");
+        boolean hasAi = !ai.isEmpty();
+        if (hasAi) head.getChildren().add(aiChip(str(ai, "confianca")));
         HBox chips = new HBox(8);
         for (String c : List.of("Responsável: " + str(it, "owner"), "Janela: " + str(it, "window"), "Esforço: " + str(it, "effort"))) {
             Label l = new Label(c);
             l.getStyleClass().add("chip");
             chips.getChildren().add(l);
         }
-        VBox box = new VBox(6, head, chips, text(str(it, "why")));
-        String imp = str(it, "impact");
+        VBox box = new VBox(6, head, chips, text(hasAi ? str(ai, "insight") : str(it, "why")));
+        String imp = hasAi ? str(ai, "por_que_importa") : str(it, "impact");
         if (!imp.isEmpty()) box.getChildren().add(muted("Por que importa: " + imp));
-        Label act = new Label("Ação imediata: " + str(it, "action"));
+        if (hasAi && !str(ai, "risco_se_nao_agir").isEmpty()) box.getChildren().add(muted("Se nada for feito: " + str(ai, "risco_se_nao_agir")));
+        Label act = new Label("Ação imediata: " + (hasAi ? str(ai, "acao_imediata") : str(it, "action")));
         act.getStyleClass().add("action");
         act.setWrapText(true);
         box.getChildren().add(act);
         VBox how = new VBox(3);
         how.getChildren().add(new Label("Como fazer:"));
         int i = 1;
-        for (Object s : list(it, "steps")) {
+        List<Object> stepList = hasAi && !list(ai, "como_fazer").isEmpty() ? list(ai, "como_fazer") : list(it, "steps");
+        for (Object s : stepList) {
             Label l = new Label(i++ + ". " + s);
             l.setWrapText(true);
             l.getStyleClass().add("body");
@@ -360,6 +394,7 @@ public final class Pages {
             tp.getStyleClass().add("details");
             box.getChildren().add(tp);
         }
+        if (hasAi) box.getChildren().add(feedbackRow(str(it, "id"), str(ai, "insight")));
         box.getStyleClass().addAll("insight", levelClass(level));
         return box;
     }

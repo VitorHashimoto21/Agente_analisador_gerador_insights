@@ -124,3 +124,9 @@
 .phase-agora { -fx-text-fill: -c-crit; }
 .phase-curto { -fx-text-fill: -c-high; }
 
+/* IA generativa */
+.chip-ai { -fx-background-color: #efe9fd; -fx-text-fill: #5b3cc4; -fx-font-weight: bold; }
+.ai-card { -fx-border-width: 1 1 1 4; -fx-border-color: #d9cdfa #d9cdfa #d9cdfa #6a4ce2; }
+.ai-off { -fx-background-color: #fafafa; }
+.fb-button { -fx-font-size: 11.5px; -fx-padding: 2 8; -fx-background-color: #f2f4f7; -fx-background-radius: 10; }
+.fb-button:hover { -fx-background-color: #e5e9f0; }
