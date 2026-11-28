@@ -1,0 +1,4376 @@
+{
+ "schema": 1,
+ "generated_at": "2026-11-28T12:28:29",
+ "client": "Laplace",
+ "sid": "SID67890",
+ "source_file": "Cliente_Laplace_-_todos_os_KPIs.xlsx",
+ "collected_at": "2026-11-01T09:00:22",
+ "analyzer_version": "26.7.332",
+ "collections_found": 1,
+ "summary": {
+  "health_index": 95.7,
+  "computers": 9,
+  "controllers": 2,
+  "assets_with_issues": 9,
+  "kpis_checked": 290,
+  "checks": 2141,
+  "issue_rows": 148,
+  "issue_checks": 105,
+  "errors": 83,
+  "warnings": 11,
+  "groups": 16,
+  "priority_groups": 9,
+  "critical_assets": 9,
+  "obsolete_assets": 0,
+  "hidden_risk_assets": 1
+ },
+ "trend": {
+  "available": false,
+  "collections": 1,
+  "reason": "Só há uma avaliação deste cliente. A tendência aparece automaticamente quando uma nova coleta for importada."
+ },
+ "model": {
+  "available": true,
+  "type": "MLP 16-8 (scikit-learn), L2=10, 8 features selecionadas",
+  "target": "score de saúde sem vazamento (2×erros + avisos)",
+  "n_samples": 89,
+  "clients": [
+   "Halliday",
+   "Laplace",
+   "Resnick"
+  ],
+  "cv_mae": 1.278,
+  "baseline_mae": 1.687,
+  "selected_features": [
+   "cpu_load_avg",
+   "n_processes",
+   "proc_vmem_total_gib",
+   "log_event_types",
+   "thirdparty_sw",
+   "ports_established",
+   "cpu_cores",
+   "services_monitored"
+  ],
+  "selected_labels": [
+   "CPU média",
+   "nº de processos",
+   "memória virtual dos processos",
+   "tipos de evento crítico",
+   "softwares de terceiros",
+   "conexões estabelecidas",
+   "núcleos de CPU",
+   "serviços monitorados"
+  ],
+  "trained_at": "2026-11-28T12:22:47"
+ },
+ "pages": {
+  "visao_geral": {
+   "title": "Visão geral – prioridades",
+   "headline": "O agente resumiu 148 ocorrências em 105 verificações com problema e 16 causas. 9 precisam de ação prioritária; a primeira é “Erros críticos no log do Windows”.",
+   "concentration": "29% da pontuação de risco está concentrada em 2 dos 9 ativos com problema (20% mais afetados).",
+   "priorities": [
+    {
+     "id": "eventos_log",
+     "title": "Erros críticos no log do Windows",
+     "theme": "Sistema operacional",
+     "page": "saude",
+     "severity": "erro",
+     "level": "alta",
+     "score": 38.9,
+     "criticality": 3,
+     "effort": "médio",
+     "maintenance": true,
+     "affected_assets": 9,
+     "assets_checked": 9,
+     "scope": "ativos",
+     "occurrences": 13,
+     "assets_with_error": 9,
+     "assets_with_warning": 0,
+     "n_kpis": 1,
+     "insight": "9 de 9 computadores (100%) registraram eventos críticos ou de erro do Windows (desligamentos inesperados, falhas de driver ou de serviço).",
+     "impact": "São sinais precoces de falha de hardware, driver ou energia, o tipo de problema que um modelo preditivo deve antecipar.",
+     "action": "Revisar os eventos listados nos detalhes, começando pelos 'Critical' (ex.: ID 41, desligamento inesperado) e pelos de maior contagem.",
+     "assets": [
+      "IV-259K-01",
+      "IV-259K-02",
+      "IV-259K-21",
+      "IV-259K-22",
+      "IV-259K-31",
+      "IV-259K-32",
+      "IV-259K-41",
+      "IV-259K-42",
+      "OS-259K-51"
+     ],
+     "kpis": [
+      {
+       "kpi": "Important Windows Log Events, xA",
+       "errors": 9,
+       "warnings": 0,
+       "uncertain": 0,
+       "devices": [
+        "IV-259K-01",
+        "IV-259K-02",
+        "IV-259K-21",
+        "IV-259K-22",
+        "IV-259K-31",
+        "IV-259K-32",
+        "IV-259K-41",
+        "IV-259K-42",
+        "OS-259K-51"
+       ]
+      }
+     ],
+     "evidence": [
+      "IV-259K-01 — Type: Error · Source: Application Error · Count: 1251",
+      "IV-259K-01 — Type: Error · Source: Service Control Manager · Count: 2501",
+      "IV-259K-02 — Type: Error · Source: Application Error · Count: 1251",
+      "IV-259K-02 — Type: Error · Source: Service Control Manager · Count: 2501",
+      "IV-259K-21 — Type: Error · Source: AfwCSLib · Count: 1",
+      "IV-259K-22 — Type: Error · Source: AfwCSLib · Count: 4",
+      "IV-259K-31 — Type: Error · Source: AfwCSLib · Count: 1",
+      "IV-259K-32 — Type: Critical · Source: Microsoft-Windows-Kernel-Power · Count: 1",
+      "IV-259K-32 — Type: Error · Source: AfwCSLib · Count: 1",
+      "IV-259K-41 — Type: Error · Source: AfwCSLib · Count: 1",
+      "IV-259K-42 — Type: Critical · Source: Microsoft-Windows-Kernel-Power · Count: 1",
+      "OS-259K-51 — Type: Critical · Source: Microsoft-Windows-Kernel-Power · Count: 1"
+     ],
+     "rank": 1,
+     "priority": 1
+    },
+    {
+     "id": "rnrp",
+     "title": "Quedas na rede redundante (RNRP)",
+     "theme": "Rede e domínio",
+     "page": "saude",
+     "severity": "erro",
+     "level": "alta",
+     "score": 38.9,
+     "criticality": 3,
+     "effort": "médio",
+     "maintenance": true,
+     "affected_assets": 9,
+     "assets_checked": 9,
+     "scope": "ativos",
+     "occurrences": 9,
+     "assets_with_error": 9,
+     "assets_with_warning": 0,
+     "n_kpis": 1,
+     "insight": "9 de 9 computadores (100%) registraram quedas de caminho na rede redundante RNRP.",
+     "impact": "A rede está operando sem redundância em alguns momentos: uma segunda falha derruba a comunicação.",
+     "action": "Verificar cabos, switches e portas do caminho indicado no log RNRP.",
+     "assets": [
+      "IV-259K-01",
+      "IV-259K-02",
+      "IV-259K-21",
+      "IV-259K-22",
+      "IV-259K-31",
+      "IV-259K-32",
+      "IV-259K-41",
+      "IV-259K-42",
+      "OS-259K-51"
+     ],
+     "kpis": [
+      {
+       "kpi": "RNRP Event Logs, xA",
+       "errors": 9,
+       "warnings": 0,
+       "uncertain": 0,
+       "devices": [
+        "IV-259K-01",
+        "IV-259K-02",
+        "IV-259K-21",
+        "IV-259K-22",
+        "IV-259K-31",
+        "IV-259K-32",
+        "IV-259K-41",
+        "IV-259K-42",
+        "OS-259K-51"
+       ]
+      }
+     ],
+     "evidence": [
+      "IV-259K-01 — RNRP node errors: 26/1014:58:50.986 Netw_down area=20 path=1",
+      "IV-259K-02 — RNRP node errors: 15/1018:19:47.185 Netw_down area=20 path=0,15/1018:19:47.716 N",
+      "IV-259K-21 — RNRP node errors: 26/1014:56:36.142 Netw_down area=20 path=1",
+      "IV-259K-22 — RNRP node errors: 26/1014:58:44.137 Netw_down area=20 path=1",
+      "IV-259K-31 — RNRP node errors: 16/1013:38:55.952 Netw_up area=20 path=0,16/1013:38:56.473 Net",
+      "IV-259K-32 — RNRP node errors: 16/1013:38:56.479 Netw_up area=20 path=0,16/1013:38:57.511 Net",
+      "IV-259K-41 — RNRP node errors: 16/1013:38:55.951 Netw_up area=20 path=0,16/1013:38:56.983 Net",
+      "IV-259K-42 — RNRP node errors: 26/1010:44:53.274 Netw_down area=20 path=0,26/1010:44:53.789 N",
+      "OS-259K-51 — RNRP node errors: 16/1009:05:46.438 Netw_down area=20 path=0,16/1009:05:46.969 N"
+     ],
+     "rank": 2,
+     "priority": 2
+    },
+    {
+     "id": "sec_remoto",
+     "title": "Acesso remoto inseguro",
+     "theme": "Segurança",
+     "page": "riscos",
+     "severity": "erro",
+     "level": "alta",
+     "score": 38.9,
+     "criticality": 3,
+     "effort": "baixo",
+     "maintenance": false,
+     "affected_assets": 9,
+     "assets_checked": 9,
+     "scope": "ativos",
+     "occurrences": 9,
+     "assets_with_error": 9,
+     "assets_with_warning": 0,
+     "n_kpis": 1,
+     "insight": "9 de 9 computadores (100%) permitem acesso remoto (WinRM/Área de Trabalho Remota) sem criptografia ou com redirecionamento de dispositivos.",
+     "impact": "Credenciais e arquivos podem trafegar sem proteção e pendrives/clipboard viram vetor de ataque.",
+     "action": "Bloquear redirecionamento de unidades e clipboard e exigir criptografia no RDP e no WinRM.",
+     "assets": [
+      "IV-259K-01",
+      "IV-259K-02",
+      "IV-259K-21",
+      "IV-259K-22",
+      "IV-259K-31",
+      "IV-259K-32",
+      "IV-259K-41",
+      "IV-259K-42",
+      "OS-259K-51"
+     ],
+     "kpis": [
+      {
+       "kpi": "Do not allow Clipboard redirection",
+       "errors": 9,
+       "warnings": 0,
+       "uncertain": 0,
+       "devices": [
+        "IV-259K-01",
+        "IV-259K-02",
+        "IV-259K-21",
+        "IV-259K-22",
+        "IV-259K-31",
+        "IV-259K-32",
+        "IV-259K-41",
+        "IV-259K-42",
+        "OS-259K-51"
+       ]
+      }
+     ],
+     "evidence": [],
+     "rank": 3,
+     "priority": 3
+    },
+    {
+     "id": "sec_contas",
+     "title": "Política de senhas e contas fraca",
+     "theme": "Segurança",
+     "page": "riscos",
+     "severity": "erro",
+     "level": "alta",
+     "score": 37.5,
+     "criticality": 3,
+     "effort": "baixo",
+     "maintenance": false,
+     "affected_assets": 8,
+     "assets_checked": 9,
+     "scope": "ativos",
+     "occurrences": 30,
+     "assets_with_error": 8,
+     "assets_with_warning": 0,
+     "n_kpis": 4,
+     "insight": "8 de 9 computadores (89%) têm política de senha, contas administrativas ou direitos de usuário fora do recomendado.",
+     "impact": "Senhas fracas e administradores em excesso facilitam acesso indevido.",
+     "action": "Aplicar a GPO de contas e senhas da ABB e revisar o grupo Administradores.",
+     "assets": [
+      "IV-259K-01",
+      "IV-259K-21",
+      "IV-259K-22",
+      "IV-259K-31",
+      "IV-259K-32",
+      "IV-259K-41",
+      "IV-259K-42",
+      "OS-259K-51"
+     ],
+     "kpis": [
+      {
+       "kpi": "Minimum password age",
+       "errors": 8,
+       "warnings": 0,
+       "uncertain": 0,
+       "devices": [
+        "IV-259K-01",
+        "IV-259K-21",
+        "IV-259K-22",
+        "IV-259K-31",
+        "IV-259K-32",
+        "IV-259K-41",
+        "IV-259K-42",
+        "OS-259K-51"
+       ]
+      },
+      {
+       "kpi": "Minimum password length",
+       "errors": 8,
+       "warnings": 0,
+       "uncertain": 0,
+       "devices": [
+        "IV-259K-01",
+        "IV-259K-21",
+        "IV-259K-22",
+        "IV-259K-31",
+        "IV-259K-32",
+        "IV-259K-41",
+        "IV-259K-42",
+        "OS-259K-51"
+       ]
+      },
+      {
+       "kpi": "Accounts: Administrator account status",
+       "errors": 7,
+       "warnings": 0,
+       "uncertain": 0,
+       "devices": [
+        "IV-259K-01",
+        "IV-259K-21",
+        "IV-259K-22",
+        "IV-259K-31",
+        "IV-259K-32",
+        "IV-259K-41",
+        "IV-259K-42"
+       ]
+      },
+      {
+       "kpi": "Administrators",
+       "errors": 7,
+       "warnings": 0,
+       "uncertain": 0,
+       "devices": [
+        "IV-259K-21",
+        "IV-259K-22",
+        "IV-259K-31",
+        "IV-259K-32",
+        "IV-259K-41",
+        "IV-259K-42",
+        "OS-259K-51"
+       ]
+      }
+     ],
+     "evidence": [],
+     "rank": 4,
+     "priority": 4
+    },
+    {
+     "id": "tempo",
+     "title": "Sincronização de horário com falha",
+     "theme": "Rede e domínio",
+     "page": "riscos",
+     "severity": "erro",
+     "level": "alta",
+     "score": 34.3,
+     "criticality": 3,
+     "effort": "baixo",
+     "maintenance": true,
+     "affected_assets": 6,
+     "assets_checked": 11,
+     "scope": "ativos",
+     "occurrences": 6,
+     "assets_with_error": 6,
+     "assets_with_warning": 0,
+     "n_kpis": 2,
+     "insight": "6 de 11 ativos (55%) têm sincronização de horário ausente, duplicada ou com desvio.",
+     "impact": "Alarmes e eventos ficam com horário errado, o que prejudica análise de ocorrências e a sequência de eventos.",
+     "action": "Deixar uma única fonte de tempo (serviço de tempo do 800xA ou SNTP) e corrigir os desvios.",
+     "assets": [
+      "IV-259K-01",
+      "IV-259K-02",
+      "IV-259K-31",
+      "IV-259K-32",
+      "IV-259K-41",
+      "IV-259K-42"
+     ],
+     "kpis": [
+      {
+       "kpi": "Double Time Synchronization, xA",
+       "errors": 4,
+       "warnings": 0,
+       "uncertain": 0,
+       "devices": [
+        "IV-259K-31",
+        "IV-259K-32",
+        "IV-259K-41",
+        "IV-259K-42"
+       ]
+      },
+      {
+       "kpi": "Time synchronization Quality, xA",
+       "errors": 2,
+       "warnings": 0,
+       "uncertain": 0,
+       "devices": [
+        "IV-259K-01",
+        "IV-259K-02"
+       ]
+      }
+     ],
+     "evidence": [
+      "IV-259K-31 — 800xA Time Service Running: True · Windows Time Service Running: True",
+      "IV-259K-32 — 800xA Time Service Running: True · Windows Time Service Running: True",
+      "IV-259K-41 — 800xA Time Service Running: True · Windows Time Service Running: True",
+      "IV-259K-42 — 800xA Time Service Running: True · Windows Time Service Running: True",
+      "IV-259K-01 — Time difference [s]: 210",
+      "IV-259K-02 — Time difference [s]: 211"
+     ],
+     "rank": 5,
+     "priority": 5
+    },
+    {
+     "id": "antimalware",
+     "title": "Antivírus ausente ou desatualizado",
+     "theme": "Segurança",
+     "page": "riscos",
+     "severity": "erro",
+     "level": "alta",
+     "score": 27.0,
+     "criticality": 3,
+     "effort": "baixo",
+     "maintenance": true,
+     "affected_assets": 3,
+     "assets_checked": 9,
+     "scope": "ativos",
+     "occurrences": 3,
+     "assets_with_error": 3,
+     "assets_with_warning": 0,
+     "n_kpis": 1,
+     "insight": "3 de 9 computadores (33%) estão sem antivírus reconhecido ou com vacinas desatualizadas.",
+     "impact": "Máquinas sem proteção atualizada são a principal porta de entrada de malware na rede de controle.",
+     "action": "Instalar/atualizar o antivírus homologado e liberar a atualização das vacinas.",
+     "assets": [
+      "IV-259K-22",
+      "IV-259K-32",
+      "IV-259K-42"
+     ],
+     "kpis": [
+      {
+       "kpi": "Antimalware Update Status",
+       "errors": 3,
+       "warnings": 0,
+       "uncertain": 0,
+       "devices": [
+        "IV-259K-22",
+        "IV-259K-32",
+        "IV-259K-42"
+       ]
+      }
+     ],
+     "evidence": [
+      "IV-259K-22 — Name: Symantec Endpoint Protection · Dat file age (days): 24",
+      "IV-259K-32 — Name: Symantec Endpoint Protection · Dat file age (days): 24",
+      "IV-259K-42 — Name: Symantec Endpoint Protection · Dat file age (days): 24"
+     ],
+     "rank": 6,
+     "priority": 6
+    },
+    {
+     "id": "servicos",
+     "title": "Serviços obrigatórios parados",
+     "theme": "Sistema operacional",
+     "page": "saude",
+     "severity": "erro",
+     "level": "alta",
+     "score": 27.0,
+     "criticality": 3,
+     "effort": "baixo",
+     "maintenance": true,
+     "affected_assets": 3,
+     "assets_checked": 9,
+     "scope": "ativos",
+     "occurrences": 3,
+     "assets_with_error": 3,
+     "assets_with_warning": 0,
+     "n_kpis": 1,
+     "insight": "3 de 9 computadores (33%) têm serviços obrigatórios do 800xA ou do Windows parados ou com início incorreto.",
+     "impact": "Funções do sistema (comunicação, histórico, alarmes) podem não estar rodando.",
+     "action": "Iniciar os serviços indicados e corrigir o tipo de inicialização para 'Automático'.",
+     "assets": [
+      "IV-259K-01",
+      "IV-259K-02",
+      "IV-259K-32"
+     ],
+     "kpis": [
+      {
+       "kpi": "Mandatory Windows Services, xA",
+       "errors": 3,
+       "warnings": 0,
+       "uncertain": 0,
+       "devices": [
+        "IV-259K-01",
+        "IV-259K-02",
+        "IV-259K-32"
+       ]
+      }
+     ],
+     "evidence": [
+      "IV-259K-01 — Display name: ABB 800xA System Installer Agent · Status: Start Pending · Startup type: Auto",
+      "IV-259K-02 — Display name: ABB 800xA System Installer Agent · Status: Stopped · Startup type: Auto",
+      "IV-259K-32 — Display name: ABB DLW ValidateNode · Status: Stopped · Startup type: Auto"
+     ],
+     "rank": 7,
+     "priority": 7
+    },
+    {
+     "id": "dns",
+     "title": "Falhas de DNS",
+     "theme": "Rede e domínio",
+     "page": "saude",
+     "severity": "erro",
+     "level": "alta",
+     "score": 24.0,
+     "criticality": 2,
+     "effort": "baixo",
+     "maintenance": true,
+     "affected_assets": 7,
+     "assets_checked": 9,
+     "scope": "ativos",
+     "occurrences": 10,
+     "assets_with_error": 7,
+     "assets_with_warning": 0,
+     "n_kpis": 3,
+     "insight": "7 de 9 computadores (78%) têm falha de resolução de nomes ou registro DNS incorreto.",
+     "impact": "Clientes podem perder conexão com servidores do 800xA quando o nome não resolve.",
+     "action": "Corrigir os servidores DNS preferencial/alternativo e o registro automático nas placas indicadas.",
+     "assets": [
+      "IV-259K-01",
+      "IV-259K-21",
+      "IV-259K-22",
+      "IV-259K-31",
+      "IV-259K-32",
+      "IV-259K-41",
+      "IV-259K-42"
+     ],
+     "kpis": [
+      {
+       "kpi": "Alternate DNS Server Functionality, xA",
+       "errors": 4,
+       "warnings": 0,
+       "uncertain": 0,
+       "devices": [
+        "IV-259K-01",
+        "IV-259K-21",
+        "IV-259K-31",
+        "IV-259K-41"
+       ]
+      },
+      {
+       "kpi": "DNS Name Resolution, xA",
+       "errors": 3,
+       "warnings": 0,
+       "uncertain": 0,
+       "devices": [
+        "IV-259K-21",
+        "IV-259K-31",
+        "IV-259K-41"
+       ]
+      },
+      {
+       "kpi": "DNS Server Automatic Registration, xA",
+       "errors": 3,
+       "warnings": 0,
+       "uncertain": 0,
+       "devices": [
+        "IV-259K-22",
+        "IV-259K-32",
+        "IV-259K-42"
+       ]
+      }
+     ],
+     "evidence": [
+      "IV-259K-22 — Network Adapter: Rede Cliente Servidor Secundaria - 172.17.8.222 · DNS Registered: True",
+      "IV-259K-32 — Network Adapter: Rede Cliente Servidor Secundaria - 172.17.8.232 · DNS Registered: True",
+      "IV-259K-42 — Network Adapter: Rede Cliente Servidor Secundaria - 172.30.116.236 · DNS Registered: True",
+      "IV-259K-21 — Adapter Name: Rede Cliente Servidor Redudante - 172.17.8.221 · DNS reachable: False",
+      "IV-259K-31 — Adapter Name: Rede Cliente Servidor Secundaria - 172.17.8.231 · DNS reachable: False",
+      "IV-259K-41 — Adapter Name: Rede Cliente Servidor Secundaria - 172.17.8.241 · DNS reachable: False"
+     ],
+     "rank": 8,
+     "priority": 8
+    }
+   ],
+   "themes": [
+    {
+     "theme": "Rede e domínio",
+     "checks": 187,
+     "errors": 29,
+     "warnings": 3,
+     "uncertain": 0,
+     "assets_affected": 9,
+     "health": 83.7,
+     "score": 132.8,
+     "groups": 6,
+     "top_group": "Quedas na rede redundante (RNRP)"
+    },
+    {
+     "theme": "Segurança",
+     "checks": 1547,
+     "errors": 42,
+     "warnings": 1,
+     "uncertain": 0,
+     "assets_affected": 10,
+     "health": 97.3,
+     "score": 111.2,
+     "groups": 4,
+     "top_group": "Acesso remoto inseguro"
+    },
+    {
+     "theme": "Sistema operacional",
+     "checks": 88,
+     "errors": 12,
+     "warnings": 0,
+     "uncertain": 0,
+     "assets_affected": 9,
+     "health": 86.4,
+     "score": 65.9,
+     "groups": 2,
+     "top_group": "Erros críticos no log do Windows"
+    },
+    {
+     "theme": "Atualizações",
+     "checks": 77,
+     "errors": 0,
+     "warnings": 7,
+     "uncertain": 2,
+     "assets_affected": 7,
+     "health": 94.8,
+     "score": 15.0,
+     "groups": 2,
+     "top_group": "Rollups do 800xA pendentes"
+    },
+    {
+     "theme": "Infraestrutura",
+     "checks": 81,
+     "errors": 0,
+     "warnings": 0,
+     "uncertain": 8,
+     "assets_affected": 8,
+     "health": 97.5,
+     "score": 4.2,
+     "groups": 1,
+     "top_group": "Saúde dos discos sem verificação"
+    },
+    {
+     "theme": "800xA",
+     "checks": 61,
+     "errors": 0,
+     "warnings": 0,
+     "uncertain": 1,
+     "assets_affected": 1,
+     "health": 99.6,
+     "score": 3.0,
+     "groups": 1,
+     "top_group": "Licenças do 800xA insuficientes"
+    },
+    {
+     "theme": "Controladores",
+     "checks": 12,
+     "errors": 0,
+     "warnings": 0,
+     "uncertain": 0,
+     "assets_affected": 0,
+     "health": 100.0,
+     "score": 0,
+     "groups": 0,
+     "top_group": null
+    },
+    {
+     "theme": "Virtualização",
+     "checks": 88,
+     "errors": 0,
+     "warnings": 0,
+     "uncertain": 0,
+     "assets_affected": 0,
+     "health": 100.0,
+     "score": 0,
+     "groups": 0,
+     "top_group": null
+    }
+   ],
+   "top_assets": [
+    {
+     "name": "IV-259K-32",
+     "type": "Computador",
+     "role": "Engineering Client, Member Server",
+     "issues": 15,
+     "errors": 12,
+     "warnings": 2,
+     "groups": 12,
+     "score": 69.0,
+     "level": "crítica",
+     "themes": [
+      "Atualizações",
+      "Infraestrutura",
+      "Rede e domínio",
+      "Segurança",
+      "Sistema operacional"
+     ],
+     "top_issues": [
+      "Antivírus ausente ou desatualizado",
+      "Erros críticos no log do Windows",
+      "Quedas na rede redundante (RNRP)",
+      "Política de senhas e contas fraca",
+      "Acesso remoto inseguro"
+     ],
+     "security_errors": 6,
+     "risk_pred": 5.03,
+     "risk_level": "alto",
+     "score_now": 9,
+     "hidden_risk": false,
+     "obsolete": false
+    },
+    {
+     "name": "IV-259K-01",
+     "type": "Computador",
+     "role": "",
+     "issues": 11,
+     "errors": 10,
+     "warnings": 0,
+     "groups": 9,
+     "score": 61.5,
+     "level": "crítica",
+     "themes": [
+      "Infraestrutura",
+      "Rede e domínio",
+      "Segurança",
+      "Sistema operacional"
+     ],
+     "top_issues": [
+      "Controlador de domínio com alertas",
+      "Erros críticos no log do Windows",
+      "Quedas na rede redundante (RNRP)",
+      "Política de senhas e contas fraca",
+      "Acesso remoto inseguro"
+     ],
+     "security_errors": 4,
+     "risk_pred": null,
+     "risk_level": "n/a (sem 800xA)",
+     "score_now": 6,
+     "hidden_risk": false,
+     "obsolete": false
+    },
+    {
+     "name": "IV-259K-42",
+     "type": "Computador",
+     "role": "Engineering Client, Member Server",
+     "issues": 14,
+     "errors": 11,
+     "warnings": 2,
+     "groups": 11,
+     "score": 60.0,
+     "level": "crítica",
+     "themes": [
+      "Atualizações",
+      "Infraestrutura",
+      "Rede e domínio",
+      "Segurança",
+      "Sistema operacional"
+     ],
+     "top_issues": [
+      "Antivírus ausente ou desatualizado",
+      "Erros críticos no log do Windows",
+      "Quedas na rede redundante (RNRP)",
+      "Política de senhas e contas fraca",
+      "Acesso remoto inseguro"
+     ],
+     "security_errors": 6,
+     "risk_pred": 4.94,
+     "risk_level": "médio",
+     "score_now": 9,
+     "hidden_risk": false,
+     "obsolete": false
+    },
+    {
+     "name": "IV-259K-02",
+     "type": "Computador",
+     "role": "",
+     "issues": 7,
+     "errors": 6,
+     "warnings": 0,
+     "groups": 7,
+     "score": 55.0,
+     "level": "crítica",
+     "themes": [
+      "Infraestrutura",
+      "Rede e domínio",
+      "Segurança",
+      "Sistema operacional"
+     ],
+     "top_issues": [
+      "Controlador de domínio com alertas",
+      "Erros críticos no log do Windows",
+      "Quedas na rede redundante (RNRP)",
+      "Acesso remoto inseguro",
+      "Serviços obrigatórios parados"
+     ],
+     "security_errors": 1,
+     "risk_pred": null,
+     "risk_level": "n/a (sem 800xA)",
+     "score_now": 4,
+     "hidden_risk": false,
+     "obsolete": false
+    },
+    {
+     "name": "IV-259K-22",
+     "type": "Computador",
+     "role": "Engineering Client, AC 800M, Member Server",
+     "issues": 11,
+     "errors": 9,
+     "warnings": 1,
+     "groups": 8,
+     "score": 46.5,
+     "level": "crítica",
+     "themes": [
+      "Atualizações",
+      "Infraestrutura",
+      "Rede e domínio",
+      "Segurança",
+      "Sistema operacional"
+     ],
+     "top_issues": [
+      "Antivírus ausente ou desatualizado",
+      "Erros críticos no log do Windows",
+      "Quedas na rede redundante (RNRP)",
+      "Política de senhas e contas fraca",
+      "Acesso remoto inseguro"
+     ],
+     "security_errors": 6,
+     "risk_pred": 4.08,
+     "risk_level": "médio",
+     "score_now": 4,
+     "hidden_risk": false,
+     "obsolete": false
+    },
+    {
+     "name": "IV-259K-31",
+     "type": "Computador",
+     "role": "Engineering Client, Member Server",
+     "issues": 12,
+     "errors": 10,
+     "warnings": 1,
+     "groups": 8,
+     "score": 46.5,
+     "level": "crítica",
+     "themes": [
+      "Atualizações",
+      "Infraestrutura",
+      "Rede e domínio",
+      "Segurança",
+      "Sistema operacional"
+     ],
+     "top_issues": [
+      "Erros críticos no log do Windows",
+      "Quedas na rede redundante (RNRP)",
+      "Política de senhas e contas fraca",
+      "Acesso remoto inseguro",
+      "Sincronização de horário com falha"
+     ],
+     "security_errors": 5,
+     "risk_pred": 6.66,
+     "risk_level": "alto",
+     "score_now": 8,
+     "hidden_risk": false,
+     "obsolete": false
+    },
+    {
+     "name": "IV-259K-41",
+     "type": "Computador",
+     "role": "Engineering Client, Member Server",
+     "issues": 11,
+     "errors": 10,
+     "warnings": 1,
+     "groups": 7,
+     "score": 45.5,
+     "level": "crítica",
+     "themes": [
+      "Atualizações",
+      "Rede e domínio",
+      "Segurança",
+      "Sistema operacional"
+     ],
+     "top_issues": [
+      "Erros críticos no log do Windows",
+      "Quedas na rede redundante (RNRP)",
+      "Política de senhas e contas fraca",
+      "Acesso remoto inseguro",
+      "Sincronização de horário com falha"
+     ],
+     "security_errors": 5,
+     "risk_pred": 6.11,
+     "risk_level": "alto",
+     "score_now": 8,
+     "hidden_risk": false,
+     "obsolete": false
+    },
+    {
+     "name": "IV-259K-21",
+     "type": "Computador",
+     "role": "Engineering Client, AC 800M, Member Server",
+     "issues": 11,
+     "errors": 9,
+     "warnings": 1,
+     "groups": 7,
+     "score": 37.5,
+     "level": "alta",
+     "themes": [
+      "Atualizações",
+      "Infraestrutura",
+      "Rede e domínio",
+      "Segurança",
+      "Sistema operacional"
+     ],
+     "top_issues": [
+      "Erros críticos no log do Windows",
+      "Quedas na rede redundante (RNRP)",
+      "Política de senhas e contas fraca",
+      "Acesso remoto inseguro",
+      "Falhas de DNS"
+     ],
+     "security_errors": 5,
+     "risk_pred": 5.8,
+     "risk_level": "alto",
+     "score_now": 6,
+     "hidden_risk": false,
+     "obsolete": false
+    },
+    {
+     "name": "OS-259K-51",
+     "type": "Computador",
+     "role": "Operator Client, Member Workstation",
+     "issues": 11,
+     "errors": 6,
+     "warnings": 2,
+     "groups": 8,
+     "score": 34.5,
+     "level": "alta",
+     "themes": [
+      "Atualizações",
+      "Infraestrutura",
+      "Rede e domínio",
+      "Segurança",
+      "Sistema operacional"
+     ],
+     "top_issues": [
+      "Erros críticos no log do Windows",
+      "Quedas na rede redundante (RNRP)",
+      "Política de senhas e contas fraca",
+      "Acesso remoto inseguro",
+      "Rollups do 800xA pendentes"
+     ],
+     "security_errors": 4,
+     "risk_pred": 4.55,
+     "risk_level": "médio",
+     "score_now": 3,
+     "hidden_risk": true,
+     "obsolete": false
+    }
+   ],
+   "common_causes": [
+    {
+     "kpis": [
+      "Do not allow Clipboard redirection",
+      "Important Windows Log Events, xA",
+      "RNRP Event Logs, xA"
+     ],
+     "n_kpis": 3,
+     "assets": [
+      "IV-259K-01",
+      "IV-259K-02",
+      "IV-259K-21",
+      "IV-259K-22",
+      "IV-259K-31",
+      "IV-259K-32",
+      "IV-259K-41",
+      "IV-259K-42",
+      "OS-259K-51"
+     ],
+     "n_assets": 9,
+     "themes": [
+      "Rede e domínio",
+      "Segurança",
+      "Sistema operacional"
+     ],
+     "groups": [
+      "Erros críticos no log do Windows",
+      "Quedas na rede redundante (RNRP)",
+      "Acesso remoto inseguro"
+     ],
+     "text": "3 verificações falham juntas exatamente nos mesmos 9 computadores. Provavelmente é uma causa única (imagem, configuração ou política comum a essas máquinas)."
+    }
+   ]
+  },
+  "saude": {
+   "title": "Saúde do sistema",
+   "headline": "6 causa(s) nesta área. A mais importante é “Erros críticos no log do Windows” (alta): 9 de 9 computadores (100%) registraram eventos críticos ou de erro do Windows (desligamentos inesperados, falhas de driver ou de serviço).",
+   "groups": [
+    {
+     "id": "eventos_log",
+     "title": "Erros críticos no log do Windows",
+     "theme": "Sistema operacional",
+     "page": "saude",
+     "severity": "erro",
+     "level": "alta",
+     "score": 38.9,
+     "criticality": 3,
+     "effort": "médio",
+     "maintenance": true,
+     "affected_assets": 9,
+     "assets_checked": 9,
+     "scope": "ativos",
+     "occurrences": 13,
+     "assets_with_error": 9,
+     "assets_with_warning": 0,
+     "n_kpis": 1,
+     "insight": "9 de 9 computadores (100%) registraram eventos críticos ou de erro do Windows (desligamentos inesperados, falhas de driver ou de serviço).",
+     "impact": "São sinais precoces de falha de hardware, driver ou energia, o tipo de problema que um modelo preditivo deve antecipar.",
+     "action": "Revisar os eventos listados nos detalhes, começando pelos 'Critical' (ex.: ID 41, desligamento inesperado) e pelos de maior contagem.",
+     "assets": [
+      "IV-259K-01",
+      "IV-259K-02",
+      "IV-259K-21",
+      "IV-259K-22",
+      "IV-259K-31",
+      "IV-259K-32",
+      "IV-259K-41",
+      "IV-259K-42",
+      "OS-259K-51"
+     ],
+     "kpis": [
+      {
+       "kpi": "Important Windows Log Events, xA",
+       "errors": 9,
+       "warnings": 0,
+       "uncertain": 0,
+       "devices": [
+        "IV-259K-01",
+        "IV-259K-02",
+        "IV-259K-21",
+        "IV-259K-22",
+        "IV-259K-31",
+        "IV-259K-32",
+        "IV-259K-41",
+        "IV-259K-42",
+        "OS-259K-51"
+       ]
+      }
+     ],
+     "evidence": [
+      "IV-259K-01 — Type: Error · Source: Application Error · Count: 1251",
+      "IV-259K-01 — Type: Error · Source: Service Control Manager · Count: 2501",
+      "IV-259K-02 — Type: Error · Source: Application Error · Count: 1251",
+      "IV-259K-02 — Type: Error · Source: Service Control Manager · Count: 2501",
+      "IV-259K-21 — Type: Error · Source: AfwCSLib · Count: 1",
+      "IV-259K-22 — Type: Error · Source: AfwCSLib · Count: 4",
+      "IV-259K-31 — Type: Error · Source: AfwCSLib · Count: 1",
+      "IV-259K-32 — Type: Critical · Source: Microsoft-Windows-Kernel-Power · Count: 1",
+      "IV-259K-32 — Type: Error · Source: AfwCSLib · Count: 1",
+      "IV-259K-41 — Type: Error · Source: AfwCSLib · Count: 1",
+      "IV-259K-42 — Type: Critical · Source: Microsoft-Windows-Kernel-Power · Count: 1",
+      "OS-259K-51 — Type: Critical · Source: Microsoft-Windows-Kernel-Power · Count: 1"
+     ],
+     "rank": 1,
+     "quick_win_score": 19.4,
+     "quick_win": false
+    },
+    {
+     "id": "rnrp",
+     "title": "Quedas na rede redundante (RNRP)",
+     "theme": "Rede e domínio",
+     "page": "saude",
+     "severity": "erro",
+     "level": "alta",
+     "score": 38.9,
+     "criticality": 3,
+     "effort": "médio",
+     "maintenance": true,
+     "affected_assets": 9,
+     "assets_checked": 9,
+     "scope": "ativos",
+     "occurrences": 9,
+     "assets_with_error": 9,
+     "assets_with_warning": 0,
+     "n_kpis": 1,
+     "insight": "9 de 9 computadores (100%) registraram quedas de caminho na rede redundante RNRP.",
+     "impact": "A rede está operando sem redundância em alguns momentos: uma segunda falha derruba a comunicação.",
+     "action": "Verificar cabos, switches e portas do caminho indicado no log RNRP.",
+     "assets": [
+      "IV-259K-01",
+      "IV-259K-02",
+      "IV-259K-21",
+      "IV-259K-22",
+      "IV-259K-31",
+      "IV-259K-32",
+      "IV-259K-41",
+      "IV-259K-42",
+      "OS-259K-51"
+     ],
+     "kpis": [
+      {
+       "kpi": "RNRP Event Logs, xA",
+       "errors": 9,
+       "warnings": 0,
+       "uncertain": 0,
+       "devices": [
+        "IV-259K-01",
+        "IV-259K-02",
+        "IV-259K-21",
+        "IV-259K-22",
+        "IV-259K-31",
+        "IV-259K-32",
+        "IV-259K-41",
+        "IV-259K-42",
+        "OS-259K-51"
+       ]
+      }
+     ],
+     "evidence": [
+      "IV-259K-01 — RNRP node errors: 26/1014:58:50.986 Netw_down area=20 path=1",
+      "IV-259K-02 — RNRP node errors: 15/1018:19:47.185 Netw_down area=20 path=0,15/1018:19:47.716 N",
+      "IV-259K-21 — RNRP node errors: 26/1014:56:36.142 Netw_down area=20 path=1",
+      "IV-259K-22 — RNRP node errors: 26/1014:58:44.137 Netw_down area=20 path=1",
+      "IV-259K-31 — RNRP node errors: 16/1013:38:55.952 Netw_up area=20 path=0,16/1013:38:56.473 Net",
+      "IV-259K-32 — RNRP node errors: 16/1013:38:56.479 Netw_up area=20 path=0,16/1013:38:57.511 Net",
+      "IV-259K-41 — RNRP node errors: 16/1013:38:55.951 Netw_up area=20 path=0,16/1013:38:56.983 Net",
+      "IV-259K-42 — RNRP node errors: 26/1010:44:53.274 Netw_down area=20 path=0,26/1010:44:53.789 N",
+      "OS-259K-51 — RNRP node errors: 16/1009:05:46.438 Netw_down area=20 path=0,16/1009:05:46.969 N"
+     ],
+     "rank": 2,
+     "quick_win_score": 19.4,
+     "quick_win": false
+    },
+    {
+     "id": "servicos",
+     "title": "Serviços obrigatórios parados",
+     "theme": "Sistema operacional",
+     "page": "saude",
+     "severity": "erro",
+     "level": "alta",
+     "score": 27.0,
+     "criticality": 3,
+     "effort": "baixo",
+     "maintenance": true,
+     "affected_assets": 3,
+     "assets_checked": 9,
+     "scope": "ativos",
+     "occurrences": 3,
+     "assets_with_error": 3,
+     "assets_with_warning": 0,
+     "n_kpis": 1,
+     "insight": "3 de 9 computadores (33%) têm serviços obrigatórios do 800xA ou do Windows parados ou com início incorreto.",
+     "impact": "Funções do sistema (comunicação, histórico, alarmes) podem não estar rodando.",
+     "action": "Iniciar os serviços indicados e corrigir o tipo de inicialização para 'Automático'.",
+     "assets": [
+      "IV-259K-01",
+      "IV-259K-02",
+      "IV-259K-32"
+     ],
+     "kpis": [
+      {
+       "kpi": "Mandatory Windows Services, xA",
+       "errors": 3,
+       "warnings": 0,
+       "uncertain": 0,
+       "devices": [
+        "IV-259K-01",
+        "IV-259K-02",
+        "IV-259K-32"
+       ]
+      }
+     ],
+     "evidence": [
+      "IV-259K-01 — Display name: ABB 800xA System Installer Agent · Status: Start Pending · Startup type: Auto",
+      "IV-259K-02 — Display name: ABB 800xA System Installer Agent · Status: Stopped · Startup type: Auto",
+      "IV-259K-32 — Display name: ABB DLW ValidateNode · Status: Stopped · Startup type: Auto"
+     ],
+     "rank": 7,
+     "quick_win_score": 27.0,
+     "quick_win": true
+    },
+    {
+     "id": "dns",
+     "title": "Falhas de DNS",
+     "theme": "Rede e domínio",
+     "page": "saude",
+     "severity": "erro",
+     "level": "alta",
+     "score": 24.0,
+     "criticality": 2,
+     "effort": "baixo",
+     "maintenance": true,
+     "affected_assets": 7,
+     "assets_checked": 9,
+     "scope": "ativos",
+     "occurrences": 10,
+     "assets_with_error": 7,
+     "assets_with_warning": 0,
+     "n_kpis": 3,
+     "insight": "7 de 9 computadores (78%) têm falha de resolução de nomes ou registro DNS incorreto.",
+     "impact": "Clientes podem perder conexão com servidores do 800xA quando o nome não resolve.",
+     "action": "Corrigir os servidores DNS preferencial/alternativo e o registro automático nas placas indicadas.",
+     "assets": [
+      "IV-259K-01",
+      "IV-259K-21",
+      "IV-259K-22",
+      "IV-259K-31",
+      "IV-259K-32",
+      "IV-259K-41",
+      "IV-259K-42"
+     ],
+     "kpis": [
+      {
+       "kpi": "Alternate DNS Server Functionality, xA",
+       "errors": 4,
+       "warnings": 0,
+       "uncertain": 0,
+       "devices": [
+        "IV-259K-01",
+        "IV-259K-21",
+        "IV-259K-31",
+        "IV-259K-41"
+       ]
+      },
+      {
+       "kpi": "DNS Name Resolution, xA",
+       "errors": 3,
+       "warnings": 0,
+       "uncertain": 0,
+       "devices": [
+        "IV-259K-21",
+        "IV-259K-31",
+        "IV-259K-41"
+       ]
+      },
+      {
+       "kpi": "DNS Server Automatic Registration, xA",
+       "errors": 3,
+       "warnings": 0,
+       "uncertain": 0,
+       "devices": [
+        "IV-259K-22",
+        "IV-259K-32",
+        "IV-259K-42"
+       ]
+      }
+     ],
+     "evidence": [
+      "IV-259K-22 — Network Adapter: Rede Cliente Servidor Secundaria - 172.17.8.222 · DNS Registered: True",
+      "IV-259K-32 — Network Adapter: Rede Cliente Servidor Secundaria - 172.17.8.232 · DNS Registered: True",
+      "IV-259K-42 — Network Adapter: Rede Cliente Servidor Secundaria - 172.30.116.236 · DNS Registered: True",
+      "IV-259K-21 — Adapter Name: Rede Cliente Servidor Redudante - 172.17.8.221 · DNS reachable: False",
+      "IV-259K-31 — Adapter Name: Rede Cliente Servidor Secundaria - 172.17.8.231 · DNS reachable: False",
+      "IV-259K-41 — Adapter Name: Rede Cliente Servidor Secundaria - 172.17.8.241 · DNS reachable: False"
+     ],
+     "rank": 8,
+     "quick_win_score": 24.0,
+     "quick_win": true
+    },
+    {
+     "id": "rede_config",
+     "title": "Placas de rede fora do padrão",
+     "theme": "Rede e domínio",
+     "page": "saude",
+     "severity": "erro",
+     "level": "baixa",
+     "score": 7.8,
+     "criticality": 1,
+     "effort": "baixo",
+     "maintenance": true,
+     "affected_assets": 2,
+     "assets_checked": 9,
+     "scope": "ativos",
+     "occurrences": 2,
+     "assets_with_error": 2,
+     "assets_with_warning": 0,
+     "n_kpis": 1,
+     "insight": "2 de 9 computadores (22%) têm placas de rede configuradas fora do padrão (NetBIOS, ordem de rotas, RSS, DHCP, máscara).",
+     "impact": "Pode causar lentidão ou perda de comunicação entre nós.",
+     "action": "Aplicar a configuração de rede recomendada pela ABB nas placas indicadas.",
+     "assets": [
+      "IV-259K-32",
+      "IV-259K-42"
+     ],
+     "kpis": [
+      {
+       "kpi": "Receive Side Scaling, xA",
+       "errors": 2,
+       "warnings": 0,
+       "uncertain": 0,
+       "devices": [
+        "IV-259K-32",
+        "IV-259K-42"
+       ]
+      }
+     ],
+     "evidence": [],
+     "rank": 11,
+     "quick_win_score": 7.8,
+     "quick_win": false
+    },
+    {
+     "id": "disco_saude",
+     "title": "Saúde dos discos sem verificação",
+     "theme": "Infraestrutura",
+     "page": "saude",
+     "severity": "incerto",
+     "level": "baixa",
+     "score": 4.2,
+     "criticality": 2,
+     "effort": "baixo",
+     "maintenance": true,
+     "affected_assets": 8,
+     "assets_checked": 9,
+     "scope": "ativos",
+     "occurrences": 9,
+     "assets_with_error": 0,
+     "assets_with_warning": 0,
+     "n_kpis": 1,
+     "insight": "8 de 9 computadores (89%) não informaram fragmentação, integridade ou setores defeituosos do disco.",
+     "impact": "Sem esse dado, uma falha de disco pode não ser percebida a tempo.",
+     "action": "Habilitar a coleta (serviço de desfragmentação/SMART) e rodar o chkdsk agendado.",
+     "assets": [
+      "IV-259K-01",
+      "IV-259K-02",
+      "IV-259K-21",
+      "IV-259K-22",
+      "IV-259K-31",
+      "IV-259K-32",
+      "IV-259K-42",
+      "OS-259K-51"
+     ],
+     "kpis": [
+      {
+       "kpi": "Disk Fragmentation, xA FL",
+       "errors": 0,
+       "warnings": 0,
+       "uncertain": 8,
+       "devices": [
+        "IV-259K-01",
+        "IV-259K-02",
+        "IV-259K-21",
+        "IV-259K-22",
+        "IV-259K-31",
+        "IV-259K-32",
+        "IV-259K-42",
+        "OS-259K-51"
+       ]
+      }
+     ],
+     "evidence": [],
+     "rank": 14,
+     "quick_win_score": 4.2,
+     "quick_win": false
+    }
+   ],
+   "computers": [
+    {
+     "name": "IV-259K-31",
+     "role": "Engineering Client, Member Server",
+     "virtual": true,
+     "cpu": 0.16,
+     "ram": 17.39,
+     "disk": 37.94,
+     "log_events": 1.0,
+     "services_stopped": 11,
+     "score_now": 8,
+     "risk_pred": 6.66,
+     "risk_level": "alto"
+    },
+    {
+     "name": "IV-259K-01",
+     "role": "",
+     "virtual": true,
+     "cpu": 26.62,
+     "ram": 47.94,
+     "disk": 40.9,
+     "log_events": 3752.0,
+     "services_stopped": 10,
+     "score_now": 6,
+     "risk_pred": null,
+     "risk_level": "n/a (sem 800xA)"
+    },
+    {
+     "name": "IV-259K-02",
+     "role": "",
+     "virtual": true,
+     "cpu": 31.24,
+     "ram": 48.21,
+     "disk": 42.68,
+     "log_events": 3752.0,
+     "services_stopped": 10,
+     "score_now": 4,
+     "risk_pred": null,
+     "risk_level": "n/a (sem 800xA)"
+    },
+    {
+     "name": "IV-259K-41",
+     "role": "Engineering Client, Member Server",
+     "virtual": true,
+     "cpu": 2.89,
+     "ram": 18.46,
+     "disk": 35.61,
+     "log_events": 1.0,
+     "services_stopped": 10,
+     "score_now": 8,
+     "risk_pred": 6.11,
+     "risk_level": "alto"
+    },
+    {
+     "name": "IV-259K-21",
+     "role": "Engineering Client, AC 800M, Member Server",
+     "virtual": true,
+     "cpu": 0.71,
+     "ram": 19.07,
+     "disk": 31.28,
+     "log_events": 1.0,
+     "services_stopped": 10,
+     "score_now": 6,
+     "risk_pred": 5.8,
+     "risk_level": "alto"
+    },
+    {
+     "name": "IV-259K-32",
+     "role": "Engineering Client, Member Server",
+     "virtual": true,
+     "cpu": 0.35,
+     "ram": 18.15,
+     "disk": 44.64,
+     "log_events": 2.0,
+     "services_stopped": 11,
+     "score_now": 9,
+     "risk_pred": 5.03,
+     "risk_level": "alto"
+    },
+    {
+     "name": "IV-259K-42",
+     "role": "Engineering Client, Member Server",
+     "virtual": true,
+     "cpu": 1.22,
+     "ram": 21.6,
+     "disk": 51.73,
+     "log_events": 1.0,
+     "services_stopped": 10,
+     "score_now": 9,
+     "risk_pred": 4.94,
+     "risk_level": "médio"
+    },
+    {
+     "name": "OS-259K-51",
+     "role": "Operator Client, Member Workstation",
+     "virtual": false,
+     "cpu": 0.2,
+     "ram": 28.93,
+     "disk": 9.66,
+     "log_events": 39.0,
+     "services_stopped": 12,
+     "score_now": 3,
+     "risk_pred": 4.55,
+     "risk_level": "médio"
+    },
+    {
+     "name": "IV-259K-22",
+     "role": "Engineering Client, AC 800M, Member Server",
+     "virtual": true,
+     "cpu": 1.99,
+     "ram": 21.91,
+     "disk": 36.42,
+     "log_events": 4.0,
+     "services_stopped": 9,
+     "score_now": 4,
+     "risk_pred": 4.08,
+     "risk_level": "médio"
+    }
+   ],
+   "controllers": [
+    {
+     "name": "N201",
+     "type": "PM866A",
+     "cpu": 18.91,
+     "cyclic": 8.3,
+     "heap": 10.26,
+     "time_quality": "TQ8",
+     "upgrade_due": false,
+     "revision": "H"
+    },
+    {
+     "name": "N34",
+     "type": "PM866A",
+     "cpu": 16.75,
+     "cyclic": 5.9,
+     "heap": 8.48,
+     "time_quality": "TQ2",
+     "upgrade_due": false,
+     "revision": "H"
+    }
+   ],
+   "themes": [
+    {
+     "theme": "Rede e domínio",
+     "checks": 187,
+     "errors": 29,
+     "warnings": 3,
+     "uncertain": 0,
+     "assets_affected": 9,
+     "health": 83.7,
+     "score": 132.8,
+     "groups": 6,
+     "top_group": "Quedas na rede redundante (RNRP)"
+    },
+    {
+     "theme": "Sistema operacional",
+     "checks": 88,
+     "errors": 12,
+     "warnings": 0,
+     "uncertain": 0,
+     "assets_affected": 9,
+     "health": 86.4,
+     "score": 65.9,
+     "groups": 2,
+     "top_group": "Erros críticos no log do Windows"
+    },
+    {
+     "theme": "Infraestrutura",
+     "checks": 81,
+     "errors": 0,
+     "warnings": 0,
+     "uncertain": 8,
+     "assets_affected": 8,
+     "health": 97.5,
+     "score": 4.2,
+     "groups": 1,
+     "top_group": "Saúde dos discos sem verificação"
+    },
+    {
+     "theme": "800xA",
+     "checks": 61,
+     "errors": 0,
+     "warnings": 0,
+     "uncertain": 1,
+     "assets_affected": 1,
+     "health": 99.6,
+     "score": 3.0,
+     "groups": 1,
+     "top_group": "Licenças do 800xA insuficientes"
+    },
+    {
+     "theme": "Controladores",
+     "checks": 12,
+     "errors": 0,
+     "warnings": 0,
+     "uncertain": 0,
+     "assets_affected": 0,
+     "health": 100.0,
+     "score": 0,
+     "groups": 0,
+     "top_group": null
+    },
+    {
+     "theme": "Virtualização",
+     "checks": 88,
+     "errors": 0,
+     "warnings": 0,
+     "uncertain": 0,
+     "assets_affected": 0,
+     "health": 100.0,
+     "score": 0,
+     "groups": 0,
+     "top_group": null
+    }
+   ]
+  },
+  "riscos": {
+   "title": "Vulnerabilidades e riscos operacionais",
+   "headline": "7 causa(s) nesta área. A mais importante é “Acesso remoto inseguro” (alta): 9 de 9 computadores (100%) permitem acesso remoto (WinRM/Área de Trabalho Remota) sem criptografia ou com redirecionamento de dispositivos.",
+   "groups": [
+    {
+     "id": "sec_remoto",
+     "title": "Acesso remoto inseguro",
+     "theme": "Segurança",
+     "page": "riscos",
+     "severity": "erro",
+     "level": "alta",
+     "score": 38.9,
+     "criticality": 3,
+     "effort": "baixo",
+     "maintenance": false,
+     "affected_assets": 9,
+     "assets_checked": 9,
+     "scope": "ativos",
+     "occurrences": 9,
+     "assets_with_error": 9,
+     "assets_with_warning": 0,
+     "n_kpis": 1,
+     "insight": "9 de 9 computadores (100%) permitem acesso remoto (WinRM/Área de Trabalho Remota) sem criptografia ou com redirecionamento de dispositivos.",
+     "impact": "Credenciais e arquivos podem trafegar sem proteção e pendrives/clipboard viram vetor de ataque.",
+     "action": "Bloquear redirecionamento de unidades e clipboard e exigir criptografia no RDP e no WinRM.",
+     "assets": [
+      "IV-259K-01",
+      "IV-259K-02",
+      "IV-259K-21",
+      "IV-259K-22",
+      "IV-259K-31",
+      "IV-259K-32",
+      "IV-259K-41",
+      "IV-259K-42",
+      "OS-259K-51"
+     ],
+     "kpis": [
+      {
+       "kpi": "Do not allow Clipboard redirection",
+       "errors": 9,
+       "warnings": 0,
+       "uncertain": 0,
+       "devices": [
+        "IV-259K-01",
+        "IV-259K-02",
+        "IV-259K-21",
+        "IV-259K-22",
+        "IV-259K-31",
+        "IV-259K-32",
+        "IV-259K-41",
+        "IV-259K-42",
+        "OS-259K-51"
+       ]
+      }
+     ],
+     "evidence": [],
+     "rank": 3
+    },
+    {
+     "id": "sec_contas",
+     "title": "Política de senhas e contas fraca",
+     "theme": "Segurança",
+     "page": "riscos",
+     "severity": "erro",
+     "level": "alta",
+     "score": 37.5,
+     "criticality": 3,
+     "effort": "baixo",
+     "maintenance": false,
+     "affected_assets": 8,
+     "assets_checked": 9,
+     "scope": "ativos",
+     "occurrences": 30,
+     "assets_with_error": 8,
+     "assets_with_warning": 0,
+     "n_kpis": 4,
+     "insight": "8 de 9 computadores (89%) têm política de senha, contas administrativas ou direitos de usuário fora do recomendado.",
+     "impact": "Senhas fracas e administradores em excesso facilitam acesso indevido.",
+     "action": "Aplicar a GPO de contas e senhas da ABB e revisar o grupo Administradores.",
+     "assets": [
+      "IV-259K-01",
+      "IV-259K-21",
+      "IV-259K-22",
+      "IV-259K-31",
+      "IV-259K-32",
+      "IV-259K-41",
+      "IV-259K-42",
+      "OS-259K-51"
+     ],
+     "kpis": [
+      {
+       "kpi": "Minimum password age",
+       "errors": 8,
+       "warnings": 0,
+       "uncertain": 0,
+       "devices": [
+        "IV-259K-01",
+        "IV-259K-21",
+        "IV-259K-22",
+        "IV-259K-31",
+        "IV-259K-32",
+        "IV-259K-41",
+        "IV-259K-42",
+        "OS-259K-51"
+       ]
+      },
+      {
+       "kpi": "Minimum password length",
+       "errors": 8,
+       "warnings": 0,
+       "uncertain": 0,
+       "devices": [
+        "IV-259K-01",
+        "IV-259K-21",
+        "IV-259K-22",
+        "IV-259K-31",
+        "IV-259K-32",
+        "IV-259K-41",
+        "IV-259K-42",
+        "OS-259K-51"
+       ]
+      },
+      {
+       "kpi": "Accounts: Administrator account status",
+       "errors": 7,
+       "warnings": 0,
+       "uncertain": 0,
+       "devices": [
+        "IV-259K-01",
+        "IV-259K-21",
+        "IV-259K-22",
+        "IV-259K-31",
+        "IV-259K-32",
+        "IV-259K-41",
+        "IV-259K-42"
+       ]
+      },
+      {
+       "kpi": "Administrators",
+       "errors": 7,
+       "warnings": 0,
+       "uncertain": 0,
+       "devices": [
+        "IV-259K-21",
+        "IV-259K-22",
+        "IV-259K-31",
+        "IV-259K-32",
+        "IV-259K-41",
+        "IV-259K-42",
+        "OS-259K-51"
+       ]
+      }
+     ],
+     "evidence": [],
+     "rank": 4
+    },
+    {
+     "id": "tempo",
+     "title": "Sincronização de horário com falha",
+     "theme": "Rede e domínio",
+     "page": "riscos",
+     "severity": "erro",
+     "level": "alta",
+     "score": 34.3,
+     "criticality": 3,
+     "effort": "baixo",
+     "maintenance": true,
+     "affected_assets": 6,
+     "assets_checked": 11,
+     "scope": "ativos",
+     "occurrences": 6,
+     "assets_with_error": 6,
+     "assets_with_warning": 0,
+     "n_kpis": 2,
+     "insight": "6 de 11 ativos (55%) têm sincronização de horário ausente, duplicada ou com desvio.",
+     "impact": "Alarmes e eventos ficam com horário errado, o que prejudica análise de ocorrências e a sequência de eventos.",
+     "action": "Deixar uma única fonte de tempo (serviço de tempo do 800xA ou SNTP) e corrigir os desvios.",
+     "assets": [
+      "IV-259K-01",
+      "IV-259K-02",
+      "IV-259K-31",
+      "IV-259K-32",
+      "IV-259K-41",
+      "IV-259K-42"
+     ],
+     "kpis": [
+      {
+       "kpi": "Double Time Synchronization, xA",
+       "errors": 4,
+       "warnings": 0,
+       "uncertain": 0,
+       "devices": [
+        "IV-259K-31",
+        "IV-259K-32",
+        "IV-259K-41",
+        "IV-259K-42"
+       ]
+      },
+      {
+       "kpi": "Time synchronization Quality, xA",
+       "errors": 2,
+       "warnings": 0,
+       "uncertain": 0,
+       "devices": [
+        "IV-259K-01",
+        "IV-259K-02"
+       ]
+      }
+     ],
+     "evidence": [
+      "IV-259K-31 — 800xA Time Service Running: True · Windows Time Service Running: True",
+      "IV-259K-32 — 800xA Time Service Running: True · Windows Time Service Running: True",
+      "IV-259K-41 — 800xA Time Service Running: True · Windows Time Service Running: True",
+      "IV-259K-42 — 800xA Time Service Running: True · Windows Time Service Running: True",
+      "IV-259K-01 — Time difference [s]: 210",
+      "IV-259K-02 — Time difference [s]: 211"
+     ],
+     "rank": 5,
+     "quick_win_score": 34.3,
+     "quick_win": true
+    },
+    {
+     "id": "antimalware",
+     "title": "Antivírus ausente ou desatualizado",
+     "theme": "Segurança",
+     "page": "riscos",
+     "severity": "erro",
+     "level": "alta",
+     "score": 27.0,
+     "criticality": 3,
+     "effort": "baixo",
+     "maintenance": true,
+     "affected_assets": 3,
+     "assets_checked": 9,
+     "scope": "ativos",
+     "occurrences": 3,
+     "assets_with_error": 3,
+     "assets_with_warning": 0,
+     "n_kpis": 1,
+     "insight": "3 de 9 computadores (33%) estão sem antivírus reconhecido ou com vacinas desatualizadas.",
+     "impact": "Máquinas sem proteção atualizada são a principal porta de entrada de malware na rede de controle.",
+     "action": "Instalar/atualizar o antivírus homologado e liberar a atualização das vacinas.",
+     "assets": [
+      "IV-259K-22",
+      "IV-259K-32",
+      "IV-259K-42"
+     ],
+     "kpis": [
+      {
+       "kpi": "Antimalware Update Status",
+       "errors": 3,
+       "warnings": 0,
+       "uncertain": 0,
+       "devices": [
+        "IV-259K-22",
+        "IV-259K-32",
+        "IV-259K-42"
+       ]
+      }
+     ],
+     "evidence": [
+      "IV-259K-22 — Name: Symantec Endpoint Protection · Dat file age (days): 24",
+      "IV-259K-32 — Name: Symantec Endpoint Protection · Dat file age (days): 24",
+      "IV-259K-42 — Name: Symantec Endpoint Protection · Dat file age (days): 24"
+     ],
+     "rank": 6,
+     "quick_win_score": 27.0,
+     "quick_win": true
+    },
+    {
+     "id": "dominio",
+     "title": "Controlador de domínio com alertas",
+     "theme": "Rede e domínio",
+     "page": "riscos",
+     "severity": "erro",
+     "level": "alta",
+     "score": 23.3,
+     "criticality": 3,
+     "effort": "médio",
+     "maintenance": false,
+     "affected_assets": 2,
+     "assets_checked": 2,
+     "scope": "ativos",
+     "occurrences": 2,
+     "assets_with_error": 2,
+     "assets_with_warning": 0,
+     "n_kpis": 1,
+     "insight": "2 de 2 computadores (100%) têm alertas no controlador de domínio (autodiagnóstico, catálogo global, FSMO ou SYSVOL).",
+     "impact": "Falha no domínio impede logon e autenticação em todo o sistema.",
+     "action": "Rodar dcdiag e corrigir os testes que falharam; garantir catálogo global nos dois DCs.",
+     "assets": [
+      "IV-259K-01",
+      "IV-259K-02"
+     ],
+     "kpis": [
+      {
+       "kpi": "DC Self Diagnostics, xA",
+       "errors": 2,
+       "warnings": 0,
+       "uncertain": 0,
+       "devices": [
+        "IV-259K-01",
+        "IV-259K-02"
+       ]
+      }
+     ],
+     "evidence": [],
+     "rank": 9
+    },
+    {
+     "id": "usuarios",
+     "title": "Usuários inconsistentes no 800xA",
+     "theme": "Segurança",
+     "page": "riscos",
+     "severity": "aviso",
+     "level": "baixa",
+     "score": 7.8,
+     "criticality": 2,
+     "effort": "baixo",
+     "maintenance": true,
+     "affected_assets": 1,
+     "assets_checked": 1,
+     "scope": "sistema",
+     "occurrences": 2,
+     "assets_with_error": 0,
+     "assets_with_warning": 1,
+     "n_kpis": 1,
+     "insight": "No sistema 800xA: 2 ocorrência(s) de “Usuários inconsistentes no 800xA”.",
+     "impact": "Contas órfãs dificultam a auditoria e podem manter acessos indevidos.",
+     "action": "Remover do User Structure os usuários que não existem no domínio.",
+     "assets": [
+      "800xA"
+     ],
+     "kpis": [
+      {
+       "kpi": "User Structure, xA",
+       "errors": 0,
+       "warnings": 1,
+       "uncertain": 0,
+       "devices": [
+        "800xA"
+       ]
+      }
+     ],
+     "evidence": [
+      "800xA — Error text: [Error]    User \"laplace\\c0683218\" is not member in the associated w",
+      "800xA — Error text: [Error]    User \"laplace\\81054791\" is not member in the associated w"
+     ],
+     "rank": 12,
+     "quick_win_score": 7.8,
+     "quick_win": false
+    },
+    {
+     "id": "licenca",
+     "title": "Licenças do 800xA insuficientes",
+     "theme": "800xA",
+     "page": "riscos",
+     "severity": "incerto",
+     "level": "baixa",
+     "score": 3.0,
+     "criticality": 3,
+     "effort": "médio",
+     "maintenance": false,
+     "affected_assets": 1,
+     "assets_checked": 1,
+     "scope": "sistema",
+     "occurrences": 1,
+     "assets_with_error": 0,
+     "assets_with_warning": 0,
+     "n_kpis": 1,
+     "insight": "No sistema 800xA: 1 ocorrência(s) de “Licenças do 800xA insuficientes”.",
+     "impact": "Funções licenciadas (ex.: servidor OPC) podem ser negadas durante a operação.",
+     "action": "Conferir as licenças no Central License Server e adquirir/realocar as que faltam.",
+     "assets": [
+      "800xA"
+     ],
+     "kpis": [
+      {
+       "kpi": "Licensed Tags Utilization, xA",
+       "errors": 0,
+       "warnings": 0,
+       "uncertain": 1,
+       "devices": [
+        "800xA"
+       ]
+      }
+     ],
+     "evidence": [],
+     "rank": 15
+    }
+   ],
+   "security_breakdown": [
+    {
+     "group": "Acesso remoto inseguro",
+     "assets": 9,
+     "kpis": 1,
+     "level": "alta"
+    },
+    {
+     "group": "Política de senhas e contas fraca",
+     "assets": 8,
+     "kpis": 4,
+     "level": "alta"
+    },
+    {
+     "group": "Antivírus ausente ou desatualizado",
+     "assets": 3,
+     "kpis": 1,
+     "level": "alta"
+    },
+    {
+     "group": "Usuários inconsistentes no 800xA",
+     "assets": 1,
+     "kpis": 1,
+     "level": "baixa"
+    }
+   ],
+   "common_causes": [
+    {
+     "kpis": [
+      "Do not allow Clipboard redirection",
+      "Important Windows Log Events, xA",
+      "RNRP Event Logs, xA"
+     ],
+     "n_kpis": 3,
+     "assets": [
+      "IV-259K-01",
+      "IV-259K-02",
+      "IV-259K-21",
+      "IV-259K-22",
+      "IV-259K-31",
+      "IV-259K-32",
+      "IV-259K-41",
+      "IV-259K-42",
+      "OS-259K-51"
+     ],
+     "n_assets": 9,
+     "themes": [
+      "Rede e domínio",
+      "Segurança",
+      "Sistema operacional"
+     ],
+     "groups": [
+      "Erros críticos no log do Windows",
+      "Quedas na rede redundante (RNRP)",
+      "Acesso remoto inseguro"
+     ],
+     "text": "3 verificações falham juntas exatamente nos mesmos 9 computadores. Provavelmente é uma causa única (imagem, configuração ou política comum a essas máquinas)."
+    }
+   ],
+   "exposed_assets": [
+    {
+     "name": "IV-259K-32",
+     "type": "Computador",
+     "role": "Engineering Client, Member Server",
+     "issues": 15,
+     "errors": 12,
+     "warnings": 2,
+     "groups": 12,
+     "score": 69.0,
+     "level": "crítica",
+     "themes": [
+      "Atualizações",
+      "Infraestrutura",
+      "Rede e domínio",
+      "Segurança",
+      "Sistema operacional"
+     ],
+     "top_issues": [
+      "Antivírus ausente ou desatualizado",
+      "Erros críticos no log do Windows",
+      "Quedas na rede redundante (RNRP)",
+      "Política de senhas e contas fraca",
+      "Acesso remoto inseguro"
+     ],
+     "security_errors": 6,
+     "risk_pred": 5.03,
+     "risk_level": "alto",
+     "score_now": 9,
+     "hidden_risk": false,
+     "obsolete": false
+    },
+    {
+     "name": "IV-259K-42",
+     "type": "Computador",
+     "role": "Engineering Client, Member Server",
+     "issues": 14,
+     "errors": 11,
+     "warnings": 2,
+     "groups": 11,
+     "score": 60.0,
+     "level": "crítica",
+     "themes": [
+      "Atualizações",
+      "Infraestrutura",
+      "Rede e domínio",
+      "Segurança",
+      "Sistema operacional"
+     ],
+     "top_issues": [
+      "Antivírus ausente ou desatualizado",
+      "Erros críticos no log do Windows",
+      "Quedas na rede redundante (RNRP)",
+      "Política de senhas e contas fraca",
+      "Acesso remoto inseguro"
+     ],
+     "security_errors": 6,
+     "risk_pred": 4.94,
+     "risk_level": "médio",
+     "score_now": 9,
+     "hidden_risk": false,
+     "obsolete": false
+    },
+    {
+     "name": "IV-259K-22",
+     "type": "Computador",
+     "role": "Engineering Client, AC 800M, Member Server",
+     "issues": 11,
+     "errors": 9,
+     "warnings": 1,
+     "groups": 8,
+     "score": 46.5,
+     "level": "crítica",
+     "themes": [
+      "Atualizações",
+      "Infraestrutura",
+      "Rede e domínio",
+      "Segurança",
+      "Sistema operacional"
+     ],
+     "top_issues": [
+      "Antivírus ausente ou desatualizado",
+      "Erros críticos no log do Windows",
+      "Quedas na rede redundante (RNRP)",
+      "Política de senhas e contas fraca",
+      "Acesso remoto inseguro"
+     ],
+     "security_errors": 6,
+     "risk_pred": 4.08,
+     "risk_level": "médio",
+     "score_now": 4,
+     "hidden_risk": false,
+     "obsolete": false
+    },
+    {
+     "name": "IV-259K-31",
+     "type": "Computador",
+     "role": "Engineering Client, Member Server",
+     "issues": 12,
+     "errors": 10,
+     "warnings": 1,
+     "groups": 8,
+     "score": 46.5,
+     "level": "crítica",
+     "themes": [
+      "Atualizações",
+      "Infraestrutura",
+      "Rede e domínio",
+      "Segurança",
+      "Sistema operacional"
+     ],
+     "top_issues": [
+      "Erros críticos no log do Windows",
+      "Quedas na rede redundante (RNRP)",
+      "Política de senhas e contas fraca",
+      "Acesso remoto inseguro",
+      "Sincronização de horário com falha"
+     ],
+     "security_errors": 5,
+     "risk_pred": 6.66,
+     "risk_level": "alto",
+     "score_now": 8,
+     "hidden_risk": false,
+     "obsolete": false
+    },
+    {
+     "name": "IV-259K-41",
+     "type": "Computador",
+     "role": "Engineering Client, Member Server",
+     "issues": 11,
+     "errors": 10,
+     "warnings": 1,
+     "groups": 7,
+     "score": 45.5,
+     "level": "crítica",
+     "themes": [
+      "Atualizações",
+      "Rede e domínio",
+      "Segurança",
+      "Sistema operacional"
+     ],
+     "top_issues": [
+      "Erros críticos no log do Windows",
+      "Quedas na rede redundante (RNRP)",
+      "Política de senhas e contas fraca",
+      "Acesso remoto inseguro",
+      "Sincronização de horário com falha"
+     ],
+     "security_errors": 5,
+     "risk_pred": 6.11,
+     "risk_level": "alto",
+     "score_now": 8,
+     "hidden_risk": false,
+     "obsolete": false
+    },
+    {
+     "name": "IV-259K-21",
+     "type": "Computador",
+     "role": "Engineering Client, AC 800M, Member Server",
+     "issues": 11,
+     "errors": 9,
+     "warnings": 1,
+     "groups": 7,
+     "score": 37.5,
+     "level": "alta",
+     "themes": [
+      "Atualizações",
+      "Infraestrutura",
+      "Rede e domínio",
+      "Segurança",
+      "Sistema operacional"
+     ],
+     "top_issues": [
+      "Erros críticos no log do Windows",
+      "Quedas na rede redundante (RNRP)",
+      "Política de senhas e contas fraca",
+      "Acesso remoto inseguro",
+      "Falhas de DNS"
+     ],
+     "security_errors": 5,
+     "risk_pred": 5.8,
+     "risk_level": "alto",
+     "score_now": 6,
+     "hidden_risk": false,
+     "obsolete": false
+    },
+    {
+     "name": "IV-259K-01",
+     "type": "Computador",
+     "role": "",
+     "issues": 11,
+     "errors": 10,
+     "warnings": 0,
+     "groups": 9,
+     "score": 61.5,
+     "level": "crítica",
+     "themes": [
+      "Infraestrutura",
+      "Rede e domínio",
+      "Segurança",
+      "Sistema operacional"
+     ],
+     "top_issues": [
+      "Controlador de domínio com alertas",
+      "Erros críticos no log do Windows",
+      "Quedas na rede redundante (RNRP)",
+      "Política de senhas e contas fraca",
+      "Acesso remoto inseguro"
+     ],
+     "security_errors": 4,
+     "risk_pred": null,
+     "risk_level": "n/a (sem 800xA)",
+     "score_now": 6,
+     "hidden_risk": false,
+     "obsolete": false
+    },
+    {
+     "name": "OS-259K-51",
+     "type": "Computador",
+     "role": "Operator Client, Member Workstation",
+     "issues": 11,
+     "errors": 6,
+     "warnings": 2,
+     "groups": 8,
+     "score": 34.5,
+     "level": "alta",
+     "themes": [
+      "Atualizações",
+      "Infraestrutura",
+      "Rede e domínio",
+      "Segurança",
+      "Sistema operacional"
+     ],
+     "top_issues": [
+      "Erros críticos no log do Windows",
+      "Quedas na rede redundante (RNRP)",
+      "Política de senhas e contas fraca",
+      "Acesso remoto inseguro",
+      "Rollups do 800xA pendentes"
+     ],
+     "security_errors": 4,
+     "risk_pred": 4.55,
+     "risk_level": "médio",
+     "score_now": 3,
+     "hidden_risk": true,
+     "obsolete": false
+    },
+    {
+     "name": "IV-259K-02",
+     "type": "Computador",
+     "role": "",
+     "issues": 7,
+     "errors": 6,
+     "warnings": 0,
+     "groups": 7,
+     "score": 55.0,
+     "level": "crítica",
+     "themes": [
+      "Infraestrutura",
+      "Rede e domínio",
+      "Segurança",
+      "Sistema operacional"
+     ],
+     "top_issues": [
+      "Controlador de domínio com alertas",
+      "Erros críticos no log do Windows",
+      "Quedas na rede redundante (RNRP)",
+      "Acesso remoto inseguro",
+      "Serviços obrigatórios parados"
+     ],
+     "security_errors": 1,
+     "risk_pred": null,
+     "risk_level": "n/a (sem 800xA)",
+     "score_now": 4,
+     "hidden_risk": false,
+     "obsolete": false
+    }
+   ]
+  },
+  "atualizacoes": {
+   "title": "Atualizações tecnológicas",
+   "headline": "2 causa(s) nesta área. A mais importante é “Rollups do 800xA pendentes” (média): 7 de 7 computadores (100%) têm pacotes de correção (rollups) do 800xA disponíveis e não instalados.",
+   "groups": [
+    {
+     "id": "rollups",
+     "title": "Rollups do 800xA pendentes",
+     "theme": "Atualizações",
+     "page": "atualizacoes",
+     "severity": "aviso",
+     "level": "média",
+     "score": 12.0,
+     "criticality": 2,
+     "effort": "médio",
+     "maintenance": false,
+     "affected_assets": 7,
+     "assets_checked": 7,
+     "scope": "ativos",
+     "occurrences": 44,
+     "assets_with_error": 0,
+     "assets_with_warning": 7,
+     "n_kpis": 1,
+     "insight": "7 de 7 computadores (100%) têm pacotes de correção (rollups) do 800xA disponíveis e não instalados.",
+     "impact": "Correções de falhas conhecidas do 800xA não estão aplicadas.",
+     "action": "Planejar a instalação dos rollups numa parada programada, começando pelos servidores.",
+     "assets": [
+      "IV-259K-21",
+      "IV-259K-22",
+      "IV-259K-31",
+      "IV-259K-32",
+      "IV-259K-41",
+      "IV-259K-42",
+      "OS-259K-51"
+     ],
+     "kpis": [
+      {
+       "kpi": "ABB Software Rollups, xA",
+       "errors": 0,
+       "warnings": 7,
+       "uncertain": 0,
+       "devices": [
+        "IV-259K-21",
+        "IV-259K-22",
+        "IV-259K-31",
+        "IV-259K-32",
+        "IV-259K-41",
+        "IV-259K-42",
+        "OS-259K-51"
+       ]
+      }
+     ],
+     "evidence": [
+      "IV-259K-21 — Name: ABB OPC Server for AC 800M 6.1.1-0 · LatestRollup: ABB OPC Server for AC 800M 6.1.1-2",
+      "IV-259K-21 — Name: ABB 800xA Base 6.1.1-1 · LatestRollup: ABB 800xA Base 6.1.1-2",
+      "IV-259K-21 — Name: ABB Control Builder M Professional 6.1.1-0 · LatestRollup: ABB Control Builder M Professional 6.1.1-2",
+      "IV-259K-21 — Name: ABB MMS Server for AC 800M 6.1.1-0 · LatestRollup: ABB MMS Server for AC 800M 6.1.1-2",
+      "IV-259K-21 — Name: ABB AC 800M Connect 6.1.1-0 · LatestRollup: ABB AC 800M Connect 6.1.1-2",
+      "IV-259K-21 — Name: ABB Base Software for SoftControl 6.1.1-0 · LatestRollup: ABB Base Software for SoftControl 6.1.1-2",
+      "IV-259K-21 — Name: ABB 800xA SoftPointServer 6.1.1-1 · LatestRollup: ABB 800xA SoftPoint Server 6.1.1-2",
+      "IV-259K-21 — Name: ABB 800xA PLCConnect 6.1.1-1 · LatestRollup: ABB 800xA PLC Connect 6.1.1-2",
+      "IV-259K-22 — Name: ABB Control Builder M Professional 6.1.1-0 · LatestRollup: ABB Control Builder M Professional 6.1.1-2",
+      "IV-259K-22 — Name: ABB OPC Server for AC 800M 6.1.1-0 · LatestRollup: ABB OPC Server for AC 800M 6.1.1-2",
+      "IV-259K-22 — Name: ABB 800xA SoftPointServer 6.1.1-1 · LatestRollup: ABB 800xA SoftPoint Server 6.1.1-2",
+      "IV-259K-22 — Name: ABB MMS Server for AC 800M 6.1.1-0 · LatestRollup: ABB MMS Server for AC 800M 6.1.1-2"
+     ],
+     "rank": 10
+    },
+    {
+     "id": "patches",
+     "title": "Patches de segurança atrasados",
+     "theme": "Atualizações",
+     "page": "atualizacoes",
+     "severity": "incerto",
+     "level": "baixa",
+     "score": 3.0,
+     "criticality": 3,
+     "effort": "médio",
+     "maintenance": false,
+     "affected_assets": 1,
+     "assets_checked": 9,
+     "scope": "ativos",
+     "occurrences": 2,
+     "assets_with_error": 0,
+     "assets_with_warning": 0,
+     "n_kpis": 2,
+     "insight": "1 de 9 computadores (11%) estão sem patches de segurança recentes ou sem data de instalação conhecida.",
+     "impact": "Vulnerabilidades já conhecidas continuam abertas.",
+     "action": "Aplicar os patches qualificados pela ABB para a versão do 800xA (lista mensal de compatibilidade).",
+     "assets": [
+      "OS-259K-51"
+     ],
+     "kpis": [
+      {
+       "kpi": "Last Security Patch Installation",
+       "errors": 0,
+       "warnings": 0,
+       "uncertain": 1,
+       "devices": [
+        "OS-259K-51"
+       ]
+      },
+      {
+       "kpi": "Last Security Patch Installation, xA",
+       "errors": 0,
+       "warnings": 0,
+       "uncertain": 1,
+       "devices": [
+        "OS-259K-51"
+       ]
+      }
+     ],
+     "evidence": [],
+     "rank": 16
+    }
+   ],
+   "obsolescence": [
+    {
+     "asset": "OS-259K-51",
+     "type": "Computador",
+     "model": "Microsoft Windows 10 Enterprise LTSC 10.0.19044",
+     "eol": "2032-01-13",
+     "last_patch": null,
+     "status": "atenção",
+     "level": 1,
+     "reasons": [
+      "sem registro de instalação de patch"
+     ]
+    }
+   ],
+   "obsolescence_counts": {
+    "atenção": 1
+   },
+   "rollups_by_asset": [
+    {
+     "name": "IV-259K-21",
+     "pending": 8
+    },
+    {
+     "name": "IV-259K-22",
+     "pending": 7
+    },
+    {
+     "name": "IV-259K-31",
+     "pending": 6
+    },
+    {
+     "name": "IV-259K-32",
+     "pending": 6
+    },
+    {
+     "name": "IV-259K-41",
+     "pending": 6
+    },
+    {
+     "name": "IV-259K-42",
+     "pending": 6
+    },
+    {
+     "name": "OS-259K-51",
+     "pending": 5
+    }
+   ]
+  },
+  "manutencao": {
+   "title": "Oportunidades de manutenção",
+   "headline": "4 ganho(s) rápido(s) de baixo esforço e 1 computador(es) com risco previsto acima do atual.",
+   "opportunities": [
+    {
+     "id": "tempo",
+     "title": "Sincronização de horário com falha",
+     "theme": "Rede e domínio",
+     "page": "riscos",
+     "severity": "erro",
+     "level": "alta",
+     "score": 34.3,
+     "criticality": 3,
+     "effort": "baixo",
+     "maintenance": true,
+     "affected_assets": 6,
+     "assets_checked": 11,
+     "scope": "ativos",
+     "occurrences": 6,
+     "assets_with_error": 6,
+     "assets_with_warning": 0,
+     "n_kpis": 2,
+     "insight": "6 de 11 ativos (55%) têm sincronização de horário ausente, duplicada ou com desvio.",
+     "impact": "Alarmes e eventos ficam com horário errado, o que prejudica análise de ocorrências e a sequência de eventos.",
+     "action": "Deixar uma única fonte de tempo (serviço de tempo do 800xA ou SNTP) e corrigir os desvios.",
+     "assets": [
+      "IV-259K-01",
+      "IV-259K-02",
+      "IV-259K-31",
+      "IV-259K-32",
+      "IV-259K-41",
+      "IV-259K-42"
+     ],
+     "kpis": [
+      {
+       "kpi": "Double Time Synchronization, xA",
+       "errors": 4,
+       "warnings": 0,
+       "uncertain": 0,
+       "devices": [
+        "IV-259K-31",
+        "IV-259K-32",
+        "IV-259K-41",
+        "IV-259K-42"
+       ]
+      },
+      {
+       "kpi": "Time synchronization Quality, xA",
+       "errors": 2,
+       "warnings": 0,
+       "uncertain": 0,
+       "devices": [
+        "IV-259K-01",
+        "IV-259K-02"
+       ]
+      }
+     ],
+     "evidence": [
+      "IV-259K-31 — 800xA Time Service Running: True · Windows Time Service Running: True",
+      "IV-259K-32 — 800xA Time Service Running: True · Windows Time Service Running: True",
+      "IV-259K-41 — 800xA Time Service Running: True · Windows Time Service Running: True",
+      "IV-259K-42 — 800xA Time Service Running: True · Windows Time Service Running: True",
+      "IV-259K-01 — Time difference [s]: 210",
+      "IV-259K-02 — Time difference [s]: 211"
+     ],
+     "rank": 5,
+     "quick_win_score": 34.3,
+     "quick_win": true
+    },
+    {
+     "id": "antimalware",
+     "title": "Antivírus ausente ou desatualizado",
+     "theme": "Segurança",
+     "page": "riscos",
+     "severity": "erro",
+     "level": "alta",
+     "score": 27.0,
+     "criticality": 3,
+     "effort": "baixo",
+     "maintenance": true,
+     "affected_assets": 3,
+     "assets_checked": 9,
+     "scope": "ativos",
+     "occurrences": 3,
+     "assets_with_error": 3,
+     "assets_with_warning": 0,
+     "n_kpis": 1,
+     "insight": "3 de 9 computadores (33%) estão sem antivírus reconhecido ou com vacinas desatualizadas.",
+     "impact": "Máquinas sem proteção atualizada são a principal porta de entrada de malware na rede de controle.",
+     "action": "Instalar/atualizar o antivírus homologado e liberar a atualização das vacinas.",
+     "assets": [
+      "IV-259K-22",
+      "IV-259K-32",
+      "IV-259K-42"
+     ],
+     "kpis": [
+      {
+       "kpi": "Antimalware Update Status",
+       "errors": 3,
+       "warnings": 0,
+       "uncertain": 0,
+       "devices": [
+        "IV-259K-22",
+        "IV-259K-32",
+        "IV-259K-42"
+       ]
+      }
+     ],
+     "evidence": [
+      "IV-259K-22 — Name: Symantec Endpoint Protection · Dat file age (days): 24",
+      "IV-259K-32 — Name: Symantec Endpoint Protection · Dat file age (days): 24",
+      "IV-259K-42 — Name: Symantec Endpoint Protection · Dat file age (days): 24"
+     ],
+     "rank": 6,
+     "quick_win_score": 27.0,
+     "quick_win": true
+    },
+    {
+     "id": "servicos",
+     "title": "Serviços obrigatórios parados",
+     "theme": "Sistema operacional",
+     "page": "saude",
+     "severity": "erro",
+     "level": "alta",
+     "score": 27.0,
+     "criticality": 3,
+     "effort": "baixo",
+     "maintenance": true,
+     "affected_assets": 3,
+     "assets_checked": 9,
+     "scope": "ativos",
+     "occurrences": 3,
+     "assets_with_error": 3,
+     "assets_with_warning": 0,
+     "n_kpis": 1,
+     "insight": "3 de 9 computadores (33%) têm serviços obrigatórios do 800xA ou do Windows parados ou com início incorreto.",
+     "impact": "Funções do sistema (comunicação, histórico, alarmes) podem não estar rodando.",
+     "action": "Iniciar os serviços indicados e corrigir o tipo de inicialização para 'Automático'.",
+     "assets": [
+      "IV-259K-01",
+      "IV-259K-02",
+      "IV-259K-32"
+     ],
+     "kpis": [
+      {
+       "kpi": "Mandatory Windows Services, xA",
+       "errors": 3,
+       "warnings": 0,
+       "uncertain": 0,
+       "devices": [
+        "IV-259K-01",
+        "IV-259K-02",
+        "IV-259K-32"
+       ]
+      }
+     ],
+     "evidence": [
+      "IV-259K-01 — Display name: ABB 800xA System Installer Agent · Status: Start Pending · Startup type: Auto",
+      "IV-259K-02 — Display name: ABB 800xA System Installer Agent · Status: Stopped · Startup type: Auto",
+      "IV-259K-32 — Display name: ABB DLW ValidateNode · Status: Stopped · Startup type: Auto"
+     ],
+     "rank": 7,
+     "quick_win_score": 27.0,
+     "quick_win": true
+    },
+    {
+     "id": "dns",
+     "title": "Falhas de DNS",
+     "theme": "Rede e domínio",
+     "page": "saude",
+     "severity": "erro",
+     "level": "alta",
+     "score": 24.0,
+     "criticality": 2,
+     "effort": "baixo",
+     "maintenance": true,
+     "affected_assets": 7,
+     "assets_checked": 9,
+     "scope": "ativos",
+     "occurrences": 10,
+     "assets_with_error": 7,
+     "assets_with_warning": 0,
+     "n_kpis": 3,
+     "insight": "7 de 9 computadores (78%) têm falha de resolução de nomes ou registro DNS incorreto.",
+     "impact": "Clientes podem perder conexão com servidores do 800xA quando o nome não resolve.",
+     "action": "Corrigir os servidores DNS preferencial/alternativo e o registro automático nas placas indicadas.",
+     "assets": [
+      "IV-259K-01",
+      "IV-259K-21",
+      "IV-259K-22",
+      "IV-259K-31",
+      "IV-259K-32",
+      "IV-259K-41",
+      "IV-259K-42"
+     ],
+     "kpis": [
+      {
+       "kpi": "Alternate DNS Server Functionality, xA",
+       "errors": 4,
+       "warnings": 0,
+       "uncertain": 0,
+       "devices": [
+        "IV-259K-01",
+        "IV-259K-21",
+        "IV-259K-31",
+        "IV-259K-41"
+       ]
+      },
+      {
+       "kpi": "DNS Name Resolution, xA",
+       "errors": 3,
+       "warnings": 0,
+       "uncertain": 0,
+       "devices": [
+        "IV-259K-21",
+        "IV-259K-31",
+        "IV-259K-41"
+       ]
+      },
+      {
+       "kpi": "DNS Server Automatic Registration, xA",
+       "errors": 3,
+       "warnings": 0,
+       "uncertain": 0,
+       "devices": [
+        "IV-259K-22",
+        "IV-259K-32",
+        "IV-259K-42"
+       ]
+      }
+     ],
+     "evidence": [
+      "IV-259K-22 — Network Adapter: Rede Cliente Servidor Secundaria - 172.17.8.222 · DNS Registered: True",
+      "IV-259K-32 — Network Adapter: Rede Cliente Servidor Secundaria - 172.17.8.232 · DNS Registered: True",
+      "IV-259K-42 — Network Adapter: Rede Cliente Servidor Secundaria - 172.30.116.236 · DNS Registered: True",
+      "IV-259K-21 — Adapter Name: Rede Cliente Servidor Redudante - 172.17.8.221 · DNS reachable: False",
+      "IV-259K-31 — Adapter Name: Rede Cliente Servidor Secundaria - 172.17.8.231 · DNS reachable: False",
+      "IV-259K-41 — Adapter Name: Rede Cliente Servidor Secundaria - 172.17.8.241 · DNS reachable: False"
+     ],
+     "rank": 8,
+     "quick_win_score": 24.0,
+     "quick_win": true
+    },
+    {
+     "id": "eventos_log",
+     "title": "Erros críticos no log do Windows",
+     "theme": "Sistema operacional",
+     "page": "saude",
+     "severity": "erro",
+     "level": "alta",
+     "score": 38.9,
+     "criticality": 3,
+     "effort": "médio",
+     "maintenance": true,
+     "affected_assets": 9,
+     "assets_checked": 9,
+     "scope": "ativos",
+     "occurrences": 13,
+     "assets_with_error": 9,
+     "assets_with_warning": 0,
+     "n_kpis": 1,
+     "insight": "9 de 9 computadores (100%) registraram eventos críticos ou de erro do Windows (desligamentos inesperados, falhas de driver ou de serviço).",
+     "impact": "São sinais precoces de falha de hardware, driver ou energia, o tipo de problema que um modelo preditivo deve antecipar.",
+     "action": "Revisar os eventos listados nos detalhes, começando pelos 'Critical' (ex.: ID 41, desligamento inesperado) e pelos de maior contagem.",
+     "assets": [
+      "IV-259K-01",
+      "IV-259K-02",
+      "IV-259K-21",
+      "IV-259K-22",
+      "IV-259K-31",
+      "IV-259K-32",
+      "IV-259K-41",
+      "IV-259K-42",
+      "OS-259K-51"
+     ],
+     "kpis": [
+      {
+       "kpi": "Important Windows Log Events, xA",
+       "errors": 9,
+       "warnings": 0,
+       "uncertain": 0,
+       "devices": [
+        "IV-259K-01",
+        "IV-259K-02",
+        "IV-259K-21",
+        "IV-259K-22",
+        "IV-259K-31",
+        "IV-259K-32",
+        "IV-259K-41",
+        "IV-259K-42",
+        "OS-259K-51"
+       ]
+      }
+     ],
+     "evidence": [
+      "IV-259K-01 — Type: Error · Source: Application Error · Count: 1251",
+      "IV-259K-01 — Type: Error · Source: Service Control Manager · Count: 2501",
+      "IV-259K-02 — Type: Error · Source: Application Error · Count: 1251",
+      "IV-259K-02 — Type: Error · Source: Service Control Manager · Count: 2501",
+      "IV-259K-21 — Type: Error · Source: AfwCSLib · Count: 1",
+      "IV-259K-22 — Type: Error · Source: AfwCSLib · Count: 4",
+      "IV-259K-31 — Type: Error · Source: AfwCSLib · Count: 1",
+      "IV-259K-32 — Type: Critical · Source: Microsoft-Windows-Kernel-Power · Count: 1",
+      "IV-259K-32 — Type: Error · Source: AfwCSLib · Count: 1",
+      "IV-259K-41 — Type: Error · Source: AfwCSLib · Count: 1",
+      "IV-259K-42 — Type: Critical · Source: Microsoft-Windows-Kernel-Power · Count: 1",
+      "OS-259K-51 — Type: Critical · Source: Microsoft-Windows-Kernel-Power · Count: 1"
+     ],
+     "rank": 1,
+     "quick_win_score": 19.4,
+     "quick_win": false
+    },
+    {
+     "id": "rnrp",
+     "title": "Quedas na rede redundante (RNRP)",
+     "theme": "Rede e domínio",
+     "page": "saude",
+     "severity": "erro",
+     "level": "alta",
+     "score": 38.9,
+     "criticality": 3,
+     "effort": "médio",
+     "maintenance": true,
+     "affected_assets": 9,
+     "assets_checked": 9,
+     "scope": "ativos",
+     "occurrences": 9,
+     "assets_with_error": 9,
+     "assets_with_warning": 0,
+     "n_kpis": 1,
+     "insight": "9 de 9 computadores (100%) registraram quedas de caminho na rede redundante RNRP.",
+     "impact": "A rede está operando sem redundância em alguns momentos: uma segunda falha derruba a comunicação.",
+     "action": "Verificar cabos, switches e portas do caminho indicado no log RNRP.",
+     "assets": [
+      "IV-259K-01",
+      "IV-259K-02",
+      "IV-259K-21",
+      "IV-259K-22",
+      "IV-259K-31",
+      "IV-259K-32",
+      "IV-259K-41",
+      "IV-259K-42",
+      "OS-259K-51"
+     ],
+     "kpis": [
+      {
+       "kpi": "RNRP Event Logs, xA",
+       "errors": 9,
+       "warnings": 0,
+       "uncertain": 0,
+       "devices": [
+        "IV-259K-01",
+        "IV-259K-02",
+        "IV-259K-21",
+        "IV-259K-22",
+        "IV-259K-31",
+        "IV-259K-32",
+        "IV-259K-41",
+        "IV-259K-42",
+        "OS-259K-51"
+       ]
+      }
+     ],
+     "evidence": [
+      "IV-259K-01 — RNRP node errors: 26/1014:58:50.986 Netw_down area=20 path=1",
+      "IV-259K-02 — RNRP node errors: 15/1018:19:47.185 Netw_down area=20 path=0,15/1018:19:47.716 N",
+      "IV-259K-21 — RNRP node errors: 26/1014:56:36.142 Netw_down area=20 path=1",
+      "IV-259K-22 — RNRP node errors: 26/1014:58:44.137 Netw_down area=20 path=1",
+      "IV-259K-31 — RNRP node errors: 16/1013:38:55.952 Netw_up area=20 path=0,16/1013:38:56.473 Net",
+      "IV-259K-32 — RNRP node errors: 16/1013:38:56.479 Netw_up area=20 path=0,16/1013:38:57.511 Net",
+      "IV-259K-41 — RNRP node errors: 16/1013:38:55.951 Netw_up area=20 path=0,16/1013:38:56.983 Net",
+      "IV-259K-42 — RNRP node errors: 26/1010:44:53.274 Netw_down area=20 path=0,26/1010:44:53.789 N",
+      "OS-259K-51 — RNRP node errors: 16/1009:05:46.438 Netw_down area=20 path=0,16/1009:05:46.969 N"
+     ],
+     "rank": 2,
+     "quick_win_score": 19.4,
+     "quick_win": false
+    },
+    {
+     "id": "rede_config",
+     "title": "Placas de rede fora do padrão",
+     "theme": "Rede e domínio",
+     "page": "saude",
+     "severity": "erro",
+     "level": "baixa",
+     "score": 7.8,
+     "criticality": 1,
+     "effort": "baixo",
+     "maintenance": true,
+     "affected_assets": 2,
+     "assets_checked": 9,
+     "scope": "ativos",
+     "occurrences": 2,
+     "assets_with_error": 2,
+     "assets_with_warning": 0,
+     "n_kpis": 1,
+     "insight": "2 de 9 computadores (22%) têm placas de rede configuradas fora do padrão (NetBIOS, ordem de rotas, RSS, DHCP, máscara).",
+     "impact": "Pode causar lentidão ou perda de comunicação entre nós.",
+     "action": "Aplicar a configuração de rede recomendada pela ABB nas placas indicadas.",
+     "assets": [
+      "IV-259K-32",
+      "IV-259K-42"
+     ],
+     "kpis": [
+      {
+       "kpi": "Receive Side Scaling, xA",
+       "errors": 2,
+       "warnings": 0,
+       "uncertain": 0,
+       "devices": [
+        "IV-259K-32",
+        "IV-259K-42"
+       ]
+      }
+     ],
+     "evidence": [],
+     "rank": 11,
+     "quick_win_score": 7.8,
+     "quick_win": false
+    },
+    {
+     "id": "usuarios",
+     "title": "Usuários inconsistentes no 800xA",
+     "theme": "Segurança",
+     "page": "riscos",
+     "severity": "aviso",
+     "level": "baixa",
+     "score": 7.8,
+     "criticality": 2,
+     "effort": "baixo",
+     "maintenance": true,
+     "affected_assets": 1,
+     "assets_checked": 1,
+     "scope": "sistema",
+     "occurrences": 2,
+     "assets_with_error": 0,
+     "assets_with_warning": 1,
+     "n_kpis": 1,
+     "insight": "No sistema 800xA: 2 ocorrência(s) de “Usuários inconsistentes no 800xA”.",
+     "impact": "Contas órfãs dificultam a auditoria e podem manter acessos indevidos.",
+     "action": "Remover do User Structure os usuários que não existem no domínio.",
+     "assets": [
+      "800xA"
+     ],
+     "kpis": [
+      {
+       "kpi": "User Structure, xA",
+       "errors": 0,
+       "warnings": 1,
+       "uncertain": 0,
+       "devices": [
+        "800xA"
+       ]
+      }
+     ],
+     "evidence": [
+      "800xA — Error text: [Error]    User \"laplace\\c0683218\" is not member in the associated w",
+      "800xA — Error text: [Error]    User \"laplace\\81054791\" is not member in the associated w"
+     ],
+     "rank": 12,
+     "quick_win_score": 7.8,
+     "quick_win": false
+    },
+    {
+     "id": "rede_energia",
+     "title": "Economia de energia ativa nas placas de rede",
+     "theme": "Rede e domínio",
+     "page": "manutencao",
+     "severity": "aviso",
+     "level": "baixa",
+     "score": 4.5,
+     "criticality": 1,
+     "effort": "baixo",
+     "maintenance": true,
+     "affected_assets": 3,
+     "assets_checked": 9,
+     "scope": "ativos",
+     "occurrences": 3,
+     "assets_with_error": 0,
+     "assets_with_warning": 3,
+     "n_kpis": 1,
+     "insight": "3 de 9 computadores (33%) estão com economia de energia ligada nas placas de rede.",
+     "impact": "A placa pode desligar e causar queda momentânea de comunicação.",
+     "action": "Desativar 'Permitir que o computador desligue este dispositivo' nas placas indicadas.",
+     "assets": [
+      "IV-259K-32",
+      "IV-259K-42",
+      "OS-259K-51"
+     ],
+     "kpis": [
+      {
+       "kpi": "Power Savings (Network Cards), xA",
+       "errors": 0,
+       "warnings": 3,
+       "uncertain": 0,
+       "devices": [
+        "IV-259K-32",
+        "IV-259K-42",
+        "OS-259K-51"
+       ]
+      }
+     ],
+     "evidence": [],
+     "rank": 13,
+     "quick_win_score": 4.5,
+     "quick_win": false
+    },
+    {
+     "id": "disco_saude",
+     "title": "Saúde dos discos sem verificação",
+     "theme": "Infraestrutura",
+     "page": "saude",
+     "severity": "incerto",
+     "level": "baixa",
+     "score": 4.2,
+     "criticality": 2,
+     "effort": "baixo",
+     "maintenance": true,
+     "affected_assets": 8,
+     "assets_checked": 9,
+     "scope": "ativos",
+     "occurrences": 9,
+     "assets_with_error": 0,
+     "assets_with_warning": 0,
+     "n_kpis": 1,
+     "insight": "8 de 9 computadores (89%) não informaram fragmentação, integridade ou setores defeituosos do disco.",
+     "impact": "Sem esse dado, uma falha de disco pode não ser percebida a tempo.",
+     "action": "Habilitar a coleta (serviço de desfragmentação/SMART) e rodar o chkdsk agendado.",
+     "assets": [
+      "IV-259K-01",
+      "IV-259K-02",
+      "IV-259K-21",
+      "IV-259K-22",
+      "IV-259K-31",
+      "IV-259K-32",
+      "IV-259K-42",
+      "OS-259K-51"
+     ],
+     "kpis": [
+      {
+       "kpi": "Disk Fragmentation, xA FL",
+       "errors": 0,
+       "warnings": 0,
+       "uncertain": 8,
+       "devices": [
+        "IV-259K-01",
+        "IV-259K-02",
+        "IV-259K-21",
+        "IV-259K-22",
+        "IV-259K-31",
+        "IV-259K-32",
+        "IV-259K-42",
+        "OS-259K-51"
+       ]
+      }
+     ],
+     "evidence": [],
+     "rank": 14,
+     "quick_win_score": 4.2,
+     "quick_win": false
+    }
+   ],
+   "hidden_risk": [
+    {
+     "name": "OS-259K-51",
+     "role": "Operator Client, Member Workstation",
+     "virtual": false,
+     "cpu": 0.2,
+     "ram": 28.93,
+     "disk": 9.66,
+     "log_events": 39.0,
+     "services_stopped": 12,
+     "score_now": 3,
+     "risk_pred": 4.55,
+     "risk_level": "médio"
+    }
+   ],
+   "controllers_hot": [],
+   "risk_ranking": [
+    {
+     "name": "IV-259K-31",
+     "role": "Engineering Client, Member Server",
+     "virtual": true,
+     "cpu": 0.16,
+     "ram": 17.39,
+     "disk": 37.94,
+     "log_events": 1.0,
+     "services_stopped": 11,
+     "score_now": 8,
+     "risk_pred": 6.66,
+     "risk_level": "alto"
+    },
+    {
+     "name": "IV-259K-01",
+     "role": "",
+     "virtual": true,
+     "cpu": 26.62,
+     "ram": 47.94,
+     "disk": 40.9,
+     "log_events": 3752.0,
+     "services_stopped": 10,
+     "score_now": 6,
+     "risk_pred": null,
+     "risk_level": "n/a (sem 800xA)"
+    },
+    {
+     "name": "IV-259K-02",
+     "role": "",
+     "virtual": true,
+     "cpu": 31.24,
+     "ram": 48.21,
+     "disk": 42.68,
+     "log_events": 3752.0,
+     "services_stopped": 10,
+     "score_now": 4,
+     "risk_pred": null,
+     "risk_level": "n/a (sem 800xA)"
+    },
+    {
+     "name": "IV-259K-41",
+     "role": "Engineering Client, Member Server",
+     "virtual": true,
+     "cpu": 2.89,
+     "ram": 18.46,
+     "disk": 35.61,
+     "log_events": 1.0,
+     "services_stopped": 10,
+     "score_now": 8,
+     "risk_pred": 6.11,
+     "risk_level": "alto"
+    },
+    {
+     "name": "IV-259K-21",
+     "role": "Engineering Client, AC 800M, Member Server",
+     "virtual": true,
+     "cpu": 0.71,
+     "ram": 19.07,
+     "disk": 31.28,
+     "log_events": 1.0,
+     "services_stopped": 10,
+     "score_now": 6,
+     "risk_pred": 5.8,
+     "risk_level": "alto"
+    },
+    {
+     "name": "IV-259K-32",
+     "role": "Engineering Client, Member Server",
+     "virtual": true,
+     "cpu": 0.35,
+     "ram": 18.15,
+     "disk": 44.64,
+     "log_events": 2.0,
+     "services_stopped": 11,
+     "score_now": 9,
+     "risk_pred": 5.03,
+     "risk_level": "alto"
+    },
+    {
+     "name": "IV-259K-42",
+     "role": "Engineering Client, Member Server",
+     "virtual": true,
+     "cpu": 1.22,
+     "ram": 21.6,
+     "disk": 51.73,
+     "log_events": 1.0,
+     "services_stopped": 10,
+     "score_now": 9,
+     "risk_pred": 4.94,
+     "risk_level": "médio"
+    },
+    {
+     "name": "OS-259K-51",
+     "role": "Operator Client, Member Workstation",
+     "virtual": false,
+     "cpu": 0.2,
+     "ram": 28.93,
+     "disk": 9.66,
+     "log_events": 39.0,
+     "services_stopped": 12,
+     "score_now": 3,
+     "risk_pred": 4.55,
+     "risk_level": "médio"
+    },
+    {
+     "name": "IV-259K-22",
+     "role": "Engineering Client, AC 800M, Member Server",
+     "virtual": true,
+     "cpu": 1.99,
+     "ram": 21.91,
+     "disk": 36.42,
+     "log_events": 4.0,
+     "services_stopped": 9,
+     "score_now": 4,
+     "risk_pred": 4.08,
+     "risk_level": "médio"
+    }
+   ]
+  }
+ },
+ "assets": [
+  {
+   "name": "IV-259K-32",
+   "type": "Computador",
+   "role": "Engineering Client, Member Server",
+   "issues": 15,
+   "errors": 12,
+   "warnings": 2,
+   "groups": 12,
+   "score": 69.0,
+   "level": "crítica",
+   "themes": [
+    "Atualizações",
+    "Infraestrutura",
+    "Rede e domínio",
+    "Segurança",
+    "Sistema operacional"
+   ],
+   "top_issues": [
+    "Antivírus ausente ou desatualizado",
+    "Erros críticos no log do Windows",
+    "Quedas na rede redundante (RNRP)",
+    "Política de senhas e contas fraca",
+    "Acesso remoto inseguro"
+   ],
+   "security_errors": 6,
+   "risk_pred": 5.03,
+   "risk_level": "alto",
+   "score_now": 9,
+   "hidden_risk": false,
+   "obsolete": false
+  },
+  {
+   "name": "IV-259K-01",
+   "type": "Computador",
+   "role": "",
+   "issues": 11,
+   "errors": 10,
+   "warnings": 0,
+   "groups": 9,
+   "score": 61.5,
+   "level": "crítica",
+   "themes": [
+    "Infraestrutura",
+    "Rede e domínio",
+    "Segurança",
+    "Sistema operacional"
+   ],
+   "top_issues": [
+    "Controlador de domínio com alertas",
+    "Erros críticos no log do Windows",
+    "Quedas na rede redundante (RNRP)",
+    "Política de senhas e contas fraca",
+    "Acesso remoto inseguro"
+   ],
+   "security_errors": 4,
+   "risk_pred": null,
+   "risk_level": "n/a (sem 800xA)",
+   "score_now": 6,
+   "hidden_risk": false,
+   "obsolete": false
+  },
+  {
+   "name": "IV-259K-42",
+   "type": "Computador",
+   "role": "Engineering Client, Member Server",
+   "issues": 14,
+   "errors": 11,
+   "warnings": 2,
+   "groups": 11,
+   "score": 60.0,
+   "level": "crítica",
+   "themes": [
+    "Atualizações",
+    "Infraestrutura",
+    "Rede e domínio",
+    "Segurança",
+    "Sistema operacional"
+   ],
+   "top_issues": [
+    "Antivírus ausente ou desatualizado",
+    "Erros críticos no log do Windows",
+    "Quedas na rede redundante (RNRP)",
+    "Política de senhas e contas fraca",
+    "Acesso remoto inseguro"
+   ],
+   "security_errors": 6,
+   "risk_pred": 4.94,
+   "risk_level": "médio",
+   "score_now": 9,
+   "hidden_risk": false,
+   "obsolete": false
+  },
+  {
+   "name": "IV-259K-02",
+   "type": "Computador",
+   "role": "",
+   "issues": 7,
+   "errors": 6,
+   "warnings": 0,
+   "groups": 7,
+   "score": 55.0,
+   "level": "crítica",
+   "themes": [
+    "Infraestrutura",
+    "Rede e domínio",
+    "Segurança",
+    "Sistema operacional"
+   ],
+   "top_issues": [
+    "Controlador de domínio com alertas",
+    "Erros críticos no log do Windows",
+    "Quedas na rede redundante (RNRP)",
+    "Acesso remoto inseguro",
+    "Serviços obrigatórios parados"
+   ],
+   "security_errors": 1,
+   "risk_pred": null,
+   "risk_level": "n/a (sem 800xA)",
+   "score_now": 4,
+   "hidden_risk": false,
+   "obsolete": false
+  },
+  {
+   "name": "IV-259K-22",
+   "type": "Computador",
+   "role": "Engineering Client, AC 800M, Member Server",
+   "issues": 11,
+   "errors": 9,
+   "warnings": 1,
+   "groups": 8,
+   "score": 46.5,
+   "level": "crítica",
+   "themes": [
+    "Atualizações",
+    "Infraestrutura",
+    "Rede e domínio",
+    "Segurança",
+    "Sistema operacional"
+   ],
+   "top_issues": [
+    "Antivírus ausente ou desatualizado",
+    "Erros críticos no log do Windows",
+    "Quedas na rede redundante (RNRP)",
+    "Política de senhas e contas fraca",
+    "Acesso remoto inseguro"
+   ],
+   "security_errors": 6,
+   "risk_pred": 4.08,
+   "risk_level": "médio",
+   "score_now": 4,
+   "hidden_risk": false,
+   "obsolete": false
+  },
+  {
+   "name": "IV-259K-31",
+   "type": "Computador",
+   "role": "Engineering Client, Member Server",
+   "issues": 12,
+   "errors": 10,
+   "warnings": 1,
+   "groups": 8,
+   "score": 46.5,
+   "level": "crítica",
+   "themes": [
+    "Atualizações",
+    "Infraestrutura",
+    "Rede e domínio",
+    "Segurança",
+    "Sistema operacional"
+   ],
+   "top_issues": [
+    "Erros críticos no log do Windows",
+    "Quedas na rede redundante (RNRP)",
+    "Política de senhas e contas fraca",
+    "Acesso remoto inseguro",
+    "Sincronização de horário com falha"
+   ],
+   "security_errors": 5,
+   "risk_pred": 6.66,
+   "risk_level": "alto",
+   "score_now": 8,
+   "hidden_risk": false,
+   "obsolete": false
+  },
+  {
+   "name": "IV-259K-41",
+   "type": "Computador",
+   "role": "Engineering Client, Member Server",
+   "issues": 11,
+   "errors": 10,
+   "warnings": 1,
+   "groups": 7,
+   "score": 45.5,
+   "level": "crítica",
+   "themes": [
+    "Atualizações",
+    "Rede e domínio",
+    "Segurança",
+    "Sistema operacional"
+   ],
+   "top_issues": [
+    "Erros críticos no log do Windows",
+    "Quedas na rede redundante (RNRP)",
+    "Política de senhas e contas fraca",
+    "Acesso remoto inseguro",
+    "Sincronização de horário com falha"
+   ],
+   "security_errors": 5,
+   "risk_pred": 6.11,
+   "risk_level": "alto",
+   "score_now": 8,
+   "hidden_risk": false,
+   "obsolete": false
+  },
+  {
+   "name": "IV-259K-21",
+   "type": "Computador",
+   "role": "Engineering Client, AC 800M, Member Server",
+   "issues": 11,
+   "errors": 9,
+   "warnings": 1,
+   "groups": 7,
+   "score": 37.5,
+   "level": "alta",
+   "themes": [
+    "Atualizações",
+    "Infraestrutura",
+    "Rede e domínio",
+    "Segurança",
+    "Sistema operacional"
+   ],
+   "top_issues": [
+    "Erros críticos no log do Windows",
+    "Quedas na rede redundante (RNRP)",
+    "Política de senhas e contas fraca",
+    "Acesso remoto inseguro",
+    "Falhas de DNS"
+   ],
+   "security_errors": 5,
+   "risk_pred": 5.8,
+   "risk_level": "alto",
+   "score_now": 6,
+   "hidden_risk": false,
+   "obsolete": false
+  },
+  {
+   "name": "OS-259K-51",
+   "type": "Computador",
+   "role": "Operator Client, Member Workstation",
+   "issues": 11,
+   "errors": 6,
+   "warnings": 2,
+   "groups": 8,
+   "score": 34.5,
+   "level": "alta",
+   "themes": [
+    "Atualizações",
+    "Infraestrutura",
+    "Rede e domínio",
+    "Segurança",
+    "Sistema operacional"
+   ],
+   "top_issues": [
+    "Erros críticos no log do Windows",
+    "Quedas na rede redundante (RNRP)",
+    "Política de senhas e contas fraca",
+    "Acesso remoto inseguro",
+    "Rollups do 800xA pendentes"
+   ],
+   "security_errors": 4,
+   "risk_pred": 4.55,
+   "risk_level": "médio",
+   "score_now": 3,
+   "hidden_risk": true,
+   "obsolete": false
+  },
+  {
+   "name": "800xA",
+   "type": "Sistema 800xA",
+   "role": "",
+   "issues": 2,
+   "errors": 0,
+   "warnings": 1,
+   "groups": 2,
+   "score": 4.5,
+   "level": "baixa",
+   "themes": [
+    "800xA",
+    "Segurança"
+   ],
+   "top_issues": [
+    "Usuários inconsistentes no 800xA",
+    "Licenças do 800xA insuficientes"
+   ],
+   "security_errors": 0,
+   "risk_pred": null,
+   "risk_level": null,
+   "score_now": null,
+   "hidden_risk": false,
+   "obsolete": false
+  }
+ ],
+ "groups": [
+  {
+   "id": "eventos_log",
+   "title": "Erros críticos no log do Windows",
+   "theme": "Sistema operacional",
+   "page": "saude",
+   "severity": "erro",
+   "level": "alta",
+   "score": 38.9,
+   "criticality": 3,
+   "effort": "médio",
+   "maintenance": true,
+   "affected_assets": 9,
+   "assets_checked": 9,
+   "scope": "ativos",
+   "occurrences": 13,
+   "assets_with_error": 9,
+   "assets_with_warning": 0,
+   "n_kpis": 1,
+   "insight": "9 de 9 computadores (100%) registraram eventos críticos ou de erro do Windows (desligamentos inesperados, falhas de driver ou de serviço).",
+   "impact": "São sinais precoces de falha de hardware, driver ou energia, o tipo de problema que um modelo preditivo deve antecipar.",
+   "action": "Revisar os eventos listados nos detalhes, começando pelos 'Critical' (ex.: ID 41, desligamento inesperado) e pelos de maior contagem.",
+   "assets": [
+    "IV-259K-01",
+    "IV-259K-02",
+    "IV-259K-21",
+    "IV-259K-22",
+    "IV-259K-31",
+    "IV-259K-32",
+    "IV-259K-41",
+    "IV-259K-42",
+    "OS-259K-51"
+   ],
+   "kpis": [
+    {
+     "kpi": "Important Windows Log Events, xA",
+     "errors": 9,
+     "warnings": 0,
+     "uncertain": 0,
+     "devices": [
+      "IV-259K-01",
+      "IV-259K-02",
+      "IV-259K-21",
+      "IV-259K-22",
+      "IV-259K-31",
+      "IV-259K-32",
+      "IV-259K-41",
+      "IV-259K-42",
+      "OS-259K-51"
+     ]
+    }
+   ],
+   "evidence": [
+    "IV-259K-01 — Type: Error · Source: Application Error · Count: 1251",
+    "IV-259K-01 — Type: Error · Source: Service Control Manager · Count: 2501",
+    "IV-259K-02 — Type: Error · Source: Application Error · Count: 1251",
+    "IV-259K-02 — Type: Error · Source: Service Control Manager · Count: 2501",
+    "IV-259K-21 — Type: Error · Source: AfwCSLib · Count: 1",
+    "IV-259K-22 — Type: Error · Source: AfwCSLib · Count: 4",
+    "IV-259K-31 — Type: Error · Source: AfwCSLib · Count: 1",
+    "IV-259K-32 — Type: Critical · Source: Microsoft-Windows-Kernel-Power · Count: 1",
+    "IV-259K-32 — Type: Error · Source: AfwCSLib · Count: 1",
+    "IV-259K-41 — Type: Error · Source: AfwCSLib · Count: 1",
+    "IV-259K-42 — Type: Critical · Source: Microsoft-Windows-Kernel-Power · Count: 1",
+    "OS-259K-51 — Type: Critical · Source: Microsoft-Windows-Kernel-Power · Count: 1"
+   ],
+   "rank": 1,
+   "quick_win_score": 19.4,
+   "quick_win": false
+  },
+  {
+   "id": "rnrp",
+   "title": "Quedas na rede redundante (RNRP)",
+   "theme": "Rede e domínio",
+   "page": "saude",
+   "severity": "erro",
+   "level": "alta",
+   "score": 38.9,
+   "criticality": 3,
+   "effort": "médio",
+   "maintenance": true,
+   "affected_assets": 9,
+   "assets_checked": 9,
+   "scope": "ativos",
+   "occurrences": 9,
+   "assets_with_error": 9,
+   "assets_with_warning": 0,
+   "n_kpis": 1,
+   "insight": "9 de 9 computadores (100%) registraram quedas de caminho na rede redundante RNRP.",
+   "impact": "A rede está operando sem redundância em alguns momentos: uma segunda falha derruba a comunicação.",
+   "action": "Verificar cabos, switches e portas do caminho indicado no log RNRP.",
+   "assets": [
+    "IV-259K-01",
+    "IV-259K-02",
+    "IV-259K-21",
+    "IV-259K-22",
+    "IV-259K-31",
+    "IV-259K-32",
+    "IV-259K-41",
+    "IV-259K-42",
+    "OS-259K-51"
+   ],
+   "kpis": [
+    {
+     "kpi": "RNRP Event Logs, xA",
+     "errors": 9,
+     "warnings": 0,
+     "uncertain": 0,
+     "devices": [
+      "IV-259K-01",
+      "IV-259K-02",
+      "IV-259K-21",
+      "IV-259K-22",
+      "IV-259K-31",
+      "IV-259K-32",
+      "IV-259K-41",
+      "IV-259K-42",
+      "OS-259K-51"
+     ]
+    }
+   ],
+   "evidence": [
+    "IV-259K-01 — RNRP node errors: 26/1014:58:50.986 Netw_down area=20 path=1",
+    "IV-259K-02 — RNRP node errors: 15/1018:19:47.185 Netw_down area=20 path=0,15/1018:19:47.716 N",
+    "IV-259K-21 — RNRP node errors: 26/1014:56:36.142 Netw_down area=20 path=1",
+    "IV-259K-22 — RNRP node errors: 26/1014:58:44.137 Netw_down area=20 path=1",
+    "IV-259K-31 — RNRP node errors: 16/1013:38:55.952 Netw_up area=20 path=0,16/1013:38:56.473 Net",
+    "IV-259K-32 — RNRP node errors: 16/1013:38:56.479 Netw_up area=20 path=0,16/1013:38:57.511 Net",
+    "IV-259K-41 — RNRP node errors: 16/1013:38:55.951 Netw_up area=20 path=0,16/1013:38:56.983 Net",
+    "IV-259K-42 — RNRP node errors: 26/1010:44:53.274 Netw_down area=20 path=0,26/1010:44:53.789 N",
+    "OS-259K-51 — RNRP node errors: 16/1009:05:46.438 Netw_down area=20 path=0,16/1009:05:46.969 N"
+   ],
+   "rank": 2,
+   "quick_win_score": 19.4,
+   "quick_win": false
+  },
+  {
+   "id": "sec_remoto",
+   "title": "Acesso remoto inseguro",
+   "theme": "Segurança",
+   "page": "riscos",
+   "severity": "erro",
+   "level": "alta",
+   "score": 38.9,
+   "criticality": 3,
+   "effort": "baixo",
+   "maintenance": false,
+   "affected_assets": 9,
+   "assets_checked": 9,
+   "scope": "ativos",
+   "occurrences": 9,
+   "assets_with_error": 9,
+   "assets_with_warning": 0,
+   "n_kpis": 1,
+   "insight": "9 de 9 computadores (100%) permitem acesso remoto (WinRM/Área de Trabalho Remota) sem criptografia ou com redirecionamento de dispositivos.",
+   "impact": "Credenciais e arquivos podem trafegar sem proteção e pendrives/clipboard viram vetor de ataque.",
+   "action": "Bloquear redirecionamento de unidades e clipboard e exigir criptografia no RDP e no WinRM.",
+   "assets": [
+    "IV-259K-01",
+    "IV-259K-02",
+    "IV-259K-21",
+    "IV-259K-22",
+    "IV-259K-31",
+    "IV-259K-32",
+    "IV-259K-41",
+    "IV-259K-42",
+    "OS-259K-51"
+   ],
+   "kpis": [
+    {
+     "kpi": "Do not allow Clipboard redirection",
+     "errors": 9,
+     "warnings": 0,
+     "uncertain": 0,
+     "devices": [
+      "IV-259K-01",
+      "IV-259K-02",
+      "IV-259K-21",
+      "IV-259K-22",
+      "IV-259K-31",
+      "IV-259K-32",
+      "IV-259K-41",
+      "IV-259K-42",
+      "OS-259K-51"
+     ]
+    }
+   ],
+   "evidence": [],
+   "rank": 3
+  },
+  {
+   "id": "sec_contas",
+   "title": "Política de senhas e contas fraca",
+   "theme": "Segurança",
+   "page": "riscos",
+   "severity": "erro",
+   "level": "alta",
+   "score": 37.5,
+   "criticality": 3,
+   "effort": "baixo",
+   "maintenance": false,
+   "affected_assets": 8,
+   "assets_checked": 9,
+   "scope": "ativos",
+   "occurrences": 30,
+   "assets_with_error": 8,
+   "assets_with_warning": 0,
+   "n_kpis": 4,
+   "insight": "8 de 9 computadores (89%) têm política de senha, contas administrativas ou direitos de usuário fora do recomendado.",
+   "impact": "Senhas fracas e administradores em excesso facilitam acesso indevido.",
+   "action": "Aplicar a GPO de contas e senhas da ABB e revisar o grupo Administradores.",
+   "assets": [
+    "IV-259K-01",
+    "IV-259K-21",
+    "IV-259K-22",
+    "IV-259K-31",
+    "IV-259K-32",
+    "IV-259K-41",
+    "IV-259K-42",
+    "OS-259K-51"
+   ],
+   "kpis": [
+    {
+     "kpi": "Minimum password age",
+     "errors": 8,
+     "warnings": 0,
+     "uncertain": 0,
+     "devices": [
+      "IV-259K-01",
+      "IV-259K-21",
+      "IV-259K-22",
+      "IV-259K-31",
+      "IV-259K-32",
+      "IV-259K-41",
+      "IV-259K-42",
+      "OS-259K-51"
+     ]
+    },
+    {
+     "kpi": "Minimum password length",
+     "errors": 8,
+     "warnings": 0,
+     "uncertain": 0,
+     "devices": [
+      "IV-259K-01",
+      "IV-259K-21",
+      "IV-259K-22",
+      "IV-259K-31",
+      "IV-259K-32",
+      "IV-259K-41",
+      "IV-259K-42",
+      "OS-259K-51"
+     ]
+    },
+    {
+     "kpi": "Accounts: Administrator account status",
+     "errors": 7,
+     "warnings": 0,
+     "uncertain": 0,
+     "devices": [
+      "IV-259K-01",
+      "IV-259K-21",
+      "IV-259K-22",
+      "IV-259K-31",
+      "IV-259K-32",
+      "IV-259K-41",
+      "IV-259K-42"
+     ]
+    },
+    {
+     "kpi": "Administrators",
+     "errors": 7,
+     "warnings": 0,
+     "uncertain": 0,
+     "devices": [
+      "IV-259K-21",
+      "IV-259K-22",
+      "IV-259K-31",
+      "IV-259K-32",
+      "IV-259K-41",
+      "IV-259K-42",
+      "OS-259K-51"
+     ]
+    }
+   ],
+   "evidence": [],
+   "rank": 4
+  },
+  {
+   "id": "tempo",
+   "title": "Sincronização de horário com falha",
+   "theme": "Rede e domínio",
+   "page": "riscos",
+   "severity": "erro",
+   "level": "alta",
+   "score": 34.3,
+   "criticality": 3,
+   "effort": "baixo",
+   "maintenance": true,
+   "affected_assets": 6,
+   "assets_checked": 11,
+   "scope": "ativos",
+   "occurrences": 6,
+   "assets_with_error": 6,
+   "assets_with_warning": 0,
+   "n_kpis": 2,
+   "insight": "6 de 11 ativos (55%) têm sincronização de horário ausente, duplicada ou com desvio.",
+   "impact": "Alarmes e eventos ficam com horário errado, o que prejudica análise de ocorrências e a sequência de eventos.",
+   "action": "Deixar uma única fonte de tempo (serviço de tempo do 800xA ou SNTP) e corrigir os desvios.",
+   "assets": [
+    "IV-259K-01",
+    "IV-259K-02",
+    "IV-259K-31",
+    "IV-259K-32",
+    "IV-259K-41",
+    "IV-259K-42"
+   ],
+   "kpis": [
+    {
+     "kpi": "Double Time Synchronization, xA",
+     "errors": 4,
+     "warnings": 0,
+     "uncertain": 0,
+     "devices": [
+      "IV-259K-31",
+      "IV-259K-32",
+      "IV-259K-41",
+      "IV-259K-42"
+     ]
+    },
+    {
+     "kpi": "Time synchronization Quality, xA",
+     "errors": 2,
+     "warnings": 0,
+     "uncertain": 0,
+     "devices": [
+      "IV-259K-01",
+      "IV-259K-02"
+     ]
+    }
+   ],
+   "evidence": [
+    "IV-259K-31 — 800xA Time Service Running: True · Windows Time Service Running: True",
+    "IV-259K-32 — 800xA Time Service Running: True · Windows Time Service Running: True",
+    "IV-259K-41 — 800xA Time Service Running: True · Windows Time Service Running: True",
+    "IV-259K-42 — 800xA Time Service Running: True · Windows Time Service Running: True",
+    "IV-259K-01 — Time difference [s]: 210",
+    "IV-259K-02 — Time difference [s]: 211"
+   ],
+   "rank": 5,
+   "quick_win_score": 34.3,
+   "quick_win": true
+  },
+  {
+   "id": "antimalware",
+   "title": "Antivírus ausente ou desatualizado",
+   "theme": "Segurança",
+   "page": "riscos",
+   "severity": "erro",
+   "level": "alta",
+   "score": 27.0,
+   "criticality": 3,
+   "effort": "baixo",
+   "maintenance": true,
+   "affected_assets": 3,
+   "assets_checked": 9,
+   "scope": "ativos",
+   "occurrences": 3,
+   "assets_with_error": 3,
+   "assets_with_warning": 0,
+   "n_kpis": 1,
+   "insight": "3 de 9 computadores (33%) estão sem antivírus reconhecido ou com vacinas desatualizadas.",
+   "impact": "Máquinas sem proteção atualizada são a principal porta de entrada de malware na rede de controle.",
+   "action": "Instalar/atualizar o antivírus homologado e liberar a atualização das vacinas.",
+   "assets": [
+    "IV-259K-22",
+    "IV-259K-32",
+    "IV-259K-42"
+   ],
+   "kpis": [
+    {
+     "kpi": "Antimalware Update Status",
+     "errors": 3,
+     "warnings": 0,
+     "uncertain": 0,
+     "devices": [
+      "IV-259K-22",
+      "IV-259K-32",
+      "IV-259K-42"
+     ]
+    }
+   ],
+   "evidence": [
+    "IV-259K-22 — Name: Symantec Endpoint Protection · Dat file age (days): 24",
+    "IV-259K-32 — Name: Symantec Endpoint Protection · Dat file age (days): 24",
+    "IV-259K-42 — Name: Symantec Endpoint Protection · Dat file age (days): 24"
+   ],
+   "rank": 6,
+   "quick_win_score": 27.0,
+   "quick_win": true
+  },
+  {
+   "id": "servicos",
+   "title": "Serviços obrigatórios parados",
+   "theme": "Sistema operacional",
+   "page": "saude",
+   "severity": "erro",
+   "level": "alta",
+   "score": 27.0,
+   "criticality": 3,
+   "effort": "baixo",
+   "maintenance": true,
+   "affected_assets": 3,
+   "assets_checked": 9,
+   "scope": "ativos",
+   "occurrences": 3,
+   "assets_with_error": 3,
+   "assets_with_warning": 0,
+   "n_kpis": 1,
+   "insight": "3 de 9 computadores (33%) têm serviços obrigatórios do 800xA ou do Windows parados ou com início incorreto.",
+   "impact": "Funções do sistema (comunicação, histórico, alarmes) podem não estar rodando.",
+   "action": "Iniciar os serviços indicados e corrigir o tipo de inicialização para 'Automático'.",
+   "assets": [
+    "IV-259K-01",
+    "IV-259K-02",
+    "IV-259K-32"
+   ],
+   "kpis": [
+    {
+     "kpi": "Mandatory Windows Services, xA",
+     "errors": 3,
+     "warnings": 0,
+     "uncertain": 0,
+     "devices": [
+      "IV-259K-01",
+      "IV-259K-02",
+      "IV-259K-32"
+     ]
+    }
+   ],
+   "evidence": [
+    "IV-259K-01 — Display name: ABB 800xA System Installer Agent · Status: Start Pending · Startup type: Auto",
+    "IV-259K-02 — Display name: ABB 800xA System Installer Agent · Status: Stopped · Startup type: Auto",
+    "IV-259K-32 — Display name: ABB DLW ValidateNode · Status: Stopped · Startup type: Auto"
+   ],
+   "rank": 7,
+   "quick_win_score": 27.0,
+   "quick_win": true
+  },
+  {
+   "id": "dns",
+   "title": "Falhas de DNS",
+   "theme": "Rede e domínio",
+   "page": "saude",
+   "severity": "erro",
+   "level": "alta",
+   "score": 24.0,
+   "criticality": 2,
+   "effort": "baixo",
+   "maintenance": true,
+   "affected_assets": 7,
+   "assets_checked": 9,
+   "scope": "ativos",
+   "occurrences": 10,
+   "assets_with_error": 7,
+   "assets_with_warning": 0,
+   "n_kpis": 3,
+   "insight": "7 de 9 computadores (78%) têm falha de resolução de nomes ou registro DNS incorreto.",
+   "impact": "Clientes podem perder conexão com servidores do 800xA quando o nome não resolve.",
+   "action": "Corrigir os servidores DNS preferencial/alternativo e o registro automático nas placas indicadas.",
+   "assets": [
+    "IV-259K-01",
+    "IV-259K-21",
+    "IV-259K-22",
+    "IV-259K-31",
+    "IV-259K-32",
+    "IV-259K-41",
+    "IV-259K-42"
+   ],
+   "kpis": [
+    {
+     "kpi": "Alternate DNS Server Functionality, xA",
+     "errors": 4,
+     "warnings": 0,
+     "uncertain": 0,
+     "devices": [
+      "IV-259K-01",
+      "IV-259K-21",
+      "IV-259K-31",
+      "IV-259K-41"
+     ]
+    },
+    {
+     "kpi": "DNS Name Resolution, xA",
+     "errors": 3,
+     "warnings": 0,
+     "uncertain": 0,
+     "devices": [
+      "IV-259K-21",
+      "IV-259K-31",
+      "IV-259K-41"
+     ]
+    },
+    {
+     "kpi": "DNS Server Automatic Registration, xA",
+     "errors": 3,
+     "warnings": 0,
+     "uncertain": 0,
+     "devices": [
+      "IV-259K-22",
+      "IV-259K-32",
+      "IV-259K-42"
+     ]
+    }
+   ],
+   "evidence": [
+    "IV-259K-22 — Network Adapter: Rede Cliente Servidor Secundaria - 172.17.8.222 · DNS Registered: True",
+    "IV-259K-32 — Network Adapter: Rede Cliente Servidor Secundaria - 172.17.8.232 · DNS Registered: True",
+    "IV-259K-42 — Network Adapter: Rede Cliente Servidor Secundaria - 172.30.116.236 · DNS Registered: True",
+    "IV-259K-21 — Adapter Name: Rede Cliente Servidor Redudante - 172.17.8.221 · DNS reachable: False",
+    "IV-259K-31 — Adapter Name: Rede Cliente Servidor Secundaria - 172.17.8.231 · DNS reachable: False",
+    "IV-259K-41 — Adapter Name: Rede Cliente Servidor Secundaria - 172.17.8.241 · DNS reachable: False"
+   ],
+   "rank": 8,
+   "quick_win_score": 24.0,
+   "quick_win": true
+  },
+  {
+   "id": "dominio",
+   "title": "Controlador de domínio com alertas",
+   "theme": "Rede e domínio",
+   "page": "riscos",
+   "severity": "erro",
+   "level": "alta",
+   "score": 23.3,
+   "criticality": 3,
+   "effort": "médio",
+   "maintenance": false,
+   "affected_assets": 2,
+   "assets_checked": 2,
+   "scope": "ativos",
+   "occurrences": 2,
+   "assets_with_error": 2,
+   "assets_with_warning": 0,
+   "n_kpis": 1,
+   "insight": "2 de 2 computadores (100%) têm alertas no controlador de domínio (autodiagnóstico, catálogo global, FSMO ou SYSVOL).",
+   "impact": "Falha no domínio impede logon e autenticação em todo o sistema.",
+   "action": "Rodar dcdiag e corrigir os testes que falharam; garantir catálogo global nos dois DCs.",
+   "assets": [
+    "IV-259K-01",
+    "IV-259K-02"
+   ],
+   "kpis": [
+    {
+     "kpi": "DC Self Diagnostics, xA",
+     "errors": 2,
+     "warnings": 0,
+     "uncertain": 0,
+     "devices": [
+      "IV-259K-01",
+      "IV-259K-02"
+     ]
+    }
+   ],
+   "evidence": [],
+   "rank": 9
+  },
+  {
+   "id": "rollups",
+   "title": "Rollups do 800xA pendentes",
+   "theme": "Atualizações",
+   "page": "atualizacoes",
+   "severity": "aviso",
+   "level": "média",
+   "score": 12.0,
+   "criticality": 2,
+   "effort": "médio",
+   "maintenance": false,
+   "affected_assets": 7,
+   "assets_checked": 7,
+   "scope": "ativos",
+   "occurrences": 44,
+   "assets_with_error": 0,
+   "assets_with_warning": 7,
+   "n_kpis": 1,
+   "insight": "7 de 7 computadores (100%) têm pacotes de correção (rollups) do 800xA disponíveis e não instalados.",
+   "impact": "Correções de falhas conhecidas do 800xA não estão aplicadas.",
+   "action": "Planejar a instalação dos rollups numa parada programada, começando pelos servidores.",
+   "assets": [
+    "IV-259K-21",
+    "IV-259K-22",
+    "IV-259K-31",
+    "IV-259K-32",
+    "IV-259K-41",
+    "IV-259K-42",
+    "OS-259K-51"
+   ],
+   "kpis": [
+    {
+     "kpi": "ABB Software Rollups, xA",
+     "errors": 0,
+     "warnings": 7,
+     "uncertain": 0,
+     "devices": [
+      "IV-259K-21",
+      "IV-259K-22",
+      "IV-259K-31",
+      "IV-259K-32",
+      "IV-259K-41",
+      "IV-259K-42",
+      "OS-259K-51"
+     ]
+    }
+   ],
+   "evidence": [
+    "IV-259K-21 — Name: ABB OPC Server for AC 800M 6.1.1-0 · LatestRollup: ABB OPC Server for AC 800M 6.1.1-2",
+    "IV-259K-21 — Name: ABB 800xA Base 6.1.1-1 · LatestRollup: ABB 800xA Base 6.1.1-2",
+    "IV-259K-21 — Name: ABB Control Builder M Professional 6.1.1-0 · LatestRollup: ABB Control Builder M Professional 6.1.1-2",
+    "IV-259K-21 — Name: ABB MMS Server for AC 800M 6.1.1-0 · LatestRollup: ABB MMS Server for AC 800M 6.1.1-2",
+    "IV-259K-21 — Name: ABB AC 800M Connect 6.1.1-0 · LatestRollup: ABB AC 800M Connect 6.1.1-2",
+    "IV-259K-21 — Name: ABB Base Software for SoftControl 6.1.1-0 · LatestRollup: ABB Base Software for SoftControl 6.1.1-2",
+    "IV-259K-21 — Name: ABB 800xA SoftPointServer 6.1.1-1 · LatestRollup: ABB 800xA SoftPoint Server 6.1.1-2",
+    "IV-259K-21 — Name: ABB 800xA PLCConnect 6.1.1-1 · LatestRollup: ABB 800xA PLC Connect 6.1.1-2",
+    "IV-259K-22 — Name: ABB Control Builder M Professional 6.1.1-0 · LatestRollup: ABB Control Builder M Professional 6.1.1-2",
+    "IV-259K-22 — Name: ABB OPC Server for AC 800M 6.1.1-0 · LatestRollup: ABB OPC Server for AC 800M 6.1.1-2",
+    "IV-259K-22 — Name: ABB 800xA SoftPointServer 6.1.1-1 · LatestRollup: ABB 800xA SoftPoint Server 6.1.1-2",
+    "IV-259K-22 — Name: ABB MMS Server for AC 800M 6.1.1-0 · LatestRollup: ABB MMS Server for AC 800M 6.1.1-2"
+   ],
+   "rank": 10
+  },
+  {
+   "id": "rede_config",
+   "title": "Placas de rede fora do padrão",
+   "theme": "Rede e domínio",
+   "page": "saude",
+   "severity": "erro",
+   "level": "baixa",
+   "score": 7.8,
+   "criticality": 1,
+   "effort": "baixo",
+   "maintenance": true,
+   "affected_assets": 2,
+   "assets_checked": 9,
+   "scope": "ativos",
+   "occurrences": 2,
+   "assets_with_error": 2,
+   "assets_with_warning": 0,
+   "n_kpis": 1,
+   "insight": "2 de 9 computadores (22%) têm placas de rede configuradas fora do padrão (NetBIOS, ordem de rotas, RSS, DHCP, máscara).",
+   "impact": "Pode causar lentidão ou perda de comunicação entre nós.",
+   "action": "Aplicar a configuração de rede recomendada pela ABB nas placas indicadas.",
+   "assets": [
+    "IV-259K-32",
+    "IV-259K-42"
+   ],
+   "kpis": [
+    {
+     "kpi": "Receive Side Scaling, xA",
+     "errors": 2,
+     "warnings": 0,
+     "uncertain": 0,
+     "devices": [
+      "IV-259K-32",
+      "IV-259K-42"
+     ]
+    }
+   ],
+   "evidence": [],
+   "rank": 11,
+   "quick_win_score": 7.8,
+   "quick_win": false
+  },
+  {
+   "id": "usuarios",
+   "title": "Usuários inconsistentes no 800xA",
+   "theme": "Segurança",
+   "page": "riscos",
+   "severity": "aviso",
+   "level": "baixa",
+   "score": 7.8,
+   "criticality": 2,
+   "effort": "baixo",
+   "maintenance": true,
+   "affected_assets": 1,
+   "assets_checked": 1,
+   "scope": "sistema",
+   "occurrences": 2,
+   "assets_with_error": 0,
+   "assets_with_warning": 1,
+   "n_kpis": 1,
+   "insight": "No sistema 800xA: 2 ocorrência(s) de “Usuários inconsistentes no 800xA”.",
+   "impact": "Contas órfãs dificultam a auditoria e podem manter acessos indevidos.",
+   "action": "Remover do User Structure os usuários que não existem no domínio.",
+   "assets": [
+    "800xA"
+   ],
+   "kpis": [
+    {
+     "kpi": "User Structure, xA",
+     "errors": 0,
+     "warnings": 1,
+     "uncertain": 0,
+     "devices": [
+      "800xA"
+     ]
+    }
+   ],
+   "evidence": [
+    "800xA — Error text: [Error]    User \"laplace\\c0683218\" is not member in the associated w",
+    "800xA — Error text: [Error]    User \"laplace\\81054791\" is not member in the associated w"
+   ],
+   "rank": 12,
+   "quick_win_score": 7.8,
+   "quick_win": false
+  },
+  {
+   "id": "rede_energia",
+   "title": "Economia de energia ativa nas placas de rede",
+   "theme": "Rede e domínio",
+   "page": "manutencao",
+   "severity": "aviso",
+   "level": "baixa",
+   "score": 4.5,
+   "criticality": 1,
+   "effort": "baixo",
+   "maintenance": true,
+   "affected_assets": 3,
+   "assets_checked": 9,
+   "scope": "ativos",
+   "occurrences": 3,
+   "assets_with_error": 0,
+   "assets_with_warning": 3,
+   "n_kpis": 1,
+   "insight": "3 de 9 computadores (33%) estão com economia de energia ligada nas placas de rede.",
+   "impact": "A placa pode desligar e causar queda momentânea de comunicação.",
+   "action": "Desativar 'Permitir que o computador desligue este dispositivo' nas placas indicadas.",
+   "assets": [
+    "IV-259K-32",
+    "IV-259K-42",
+    "OS-259K-51"
+   ],
+   "kpis": [
+    {
+     "kpi": "Power Savings (Network Cards), xA",
+     "errors": 0,
+     "warnings": 3,
+     "uncertain": 0,
+     "devices": [
+      "IV-259K-32",
+      "IV-259K-42",
+      "OS-259K-51"
+     ]
+    }
+   ],
+   "evidence": [],
+   "rank": 13,
+   "quick_win_score": 4.5,
+   "quick_win": false
+  },
+  {
+   "id": "disco_saude",
+   "title": "Saúde dos discos sem verificação",
+   "theme": "Infraestrutura",
+   "page": "saude",
+   "severity": "incerto",
+   "level": "baixa",
+   "score": 4.2,
+   "criticality": 2,
+   "effort": "baixo",
+   "maintenance": true,
+   "affected_assets": 8,
+   "assets_checked": 9,
+   "scope": "ativos",
+   "occurrences": 9,
+   "assets_with_error": 0,
+   "assets_with_warning": 0,
+   "n_kpis": 1,
+   "insight": "8 de 9 computadores (89%) não informaram fragmentação, integridade ou setores defeituosos do disco.",
+   "impact": "Sem esse dado, uma falha de disco pode não ser percebida a tempo.",
+   "action": "Habilitar a coleta (serviço de desfragmentação/SMART) e rodar o chkdsk agendado.",
+   "assets": [
+    "IV-259K-01",
+    "IV-259K-02",
+    "IV-259K-21",
+    "IV-259K-22",
+    "IV-259K-31",
+    "IV-259K-32",
+    "IV-259K-42",
+    "OS-259K-51"
+   ],
+   "kpis": [
+    {
+     "kpi": "Disk Fragmentation, xA FL",
+     "errors": 0,
+     "warnings": 0,
+     "uncertain": 8,
+     "devices": [
+      "IV-259K-01",
+      "IV-259K-02",
+      "IV-259K-21",
+      "IV-259K-22",
+      "IV-259K-31",
+      "IV-259K-32",
+      "IV-259K-42",
+      "OS-259K-51"
+     ]
+    }
+   ],
+   "evidence": [],
+   "rank": 14,
+   "quick_win_score": 4.2,
+   "quick_win": false
+  },
+  {
+   "id": "licenca",
+   "title": "Licenças do 800xA insuficientes",
+   "theme": "800xA",
+   "page": "riscos",
+   "severity": "incerto",
+   "level": "baixa",
+   "score": 3.0,
+   "criticality": 3,
+   "effort": "médio",
+   "maintenance": false,
+   "affected_assets": 1,
+   "assets_checked": 1,
+   "scope": "sistema",
+   "occurrences": 1,
+   "assets_with_error": 0,
+   "assets_with_warning": 0,
+   "n_kpis": 1,
+   "insight": "No sistema 800xA: 1 ocorrência(s) de “Licenças do 800xA insuficientes”.",
+   "impact": "Funções licenciadas (ex.: servidor OPC) podem ser negadas durante a operação.",
+   "action": "Conferir as licenças no Central License Server e adquirir/realocar as que faltam.",
+   "assets": [
+    "800xA"
+   ],
+   "kpis": [
+    {
+     "kpi": "Licensed Tags Utilization, xA",
+     "errors": 0,
+     "warnings": 0,
+     "uncertain": 1,
+     "devices": [
+      "800xA"
+     ]
+    }
+   ],
+   "evidence": [],
+   "rank": 15
+  },
+  {
+   "id": "patches",
+   "title": "Patches de segurança atrasados",
+   "theme": "Atualizações",
+   "page": "atualizacoes",
+   "severity": "incerto",
+   "level": "baixa",
+   "score": 3.0,
+   "criticality": 3,
+   "effort": "médio",
+   "maintenance": false,
+   "affected_assets": 1,
+   "assets_checked": 9,
+   "scope": "ativos",
+   "occurrences": 2,
+   "assets_with_error": 0,
+   "assets_with_warning": 0,
+   "n_kpis": 2,
+   "insight": "1 de 9 computadores (11%) estão sem patches de segurança recentes ou sem data de instalação conhecida.",
+   "impact": "Vulnerabilidades já conhecidas continuam abertas.",
+   "action": "Aplicar os patches qualificados pela ABB para a versão do 800xA (lista mensal de compatibilidade).",
+   "assets": [
+    "OS-259K-51"
+   ],
+   "kpis": [
+    {
+     "kpi": "Last Security Patch Installation",
+     "errors": 0,
+     "warnings": 0,
+     "uncertain": 1,
+     "devices": [
+      "OS-259K-51"
+     ]
+    },
+    {
+     "kpi": "Last Security Patch Installation, xA",
+     "errors": 0,
+     "warnings": 0,
+     "uncertain": 1,
+     "devices": [
+      "OS-259K-51"
+     ]
+    }
+   ],
+   "evidence": [],
+   "rank": 16
+  }
+ ]
+}

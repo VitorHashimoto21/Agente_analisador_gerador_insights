@@ -1,73 +1,110 @@
-# Agente analisador e gerador de insights: EDA dos KPIs ABB 800xA
+# Agente analisador e gerador de insights para ABB System 800xA
 
-Análise exploratória dos KPIs de saúde de sistemas de controle **ABB System 800xA** de três clientes fictícios (Halliday, Laplace e Resnick). O objetivo é identificar as variáveis mais importantes e as correlações que vão alimentar um **modelo preditivo de rede neural**, seguindo o fluxo do projeto [ML-Preditiva](https://github.com/LucasVieira-eng/ML-Preditiva) (NASA Turbofan).
+Programa desktop que lê as exportações de KPIs do **MCS Analyzer** (ABB System 800xA) e transforma centenas de verificações técnicas em **poucas áreas de atenção acionáveis**, com linguagem simples, prioridade e plano de ação. Também inclui um **modelo preditivo (rede neural)** de risco por computador.
 
-## Estrutura
+- **Motor em Python:** análise de dados, agente e modelo.
+- **Interface em JavaFX:** robustez para o software final.
+- Projeto derivado do [ML-Preditiva](https://github.com/LucasVieira-eng/ML-Preditiva). Lá o modelo usava a base NASA Turbofan; aqui usa a base 800xA dos clientes (fictícios) Halliday, Laplace e Resnick.
 
-```
-data/800xA/brutos/        exportações "todos os KPIs" (.xlsx) e relatórios Performance Detailed (.docx)
-data/800xA/processado/    tabelas geradas pela EDA (CSV)
-src/EDA_800xA/            scripts da análise
-plots/                    gráficos EDA_*.png
-```
+![Janela](docs/screenshots/00_janela.png)
 
-| Script | O que faz |
+## O que o agente faz
+
+| Funcionalidade | Como foi implementada |
 |---|---|
-| `parse.py` | Lê as ~300 abas de cada planilha e gera uma tabela longa (cliente, KPI, dispositivo, resultado, campos). |
-| `build.py` | Monta uma linha por computador e uma por controlador AC 800M, com as features numéricas e os alvos. |
-| `analysis.py` | Qualidade dos dados, correlação de Spearman, informação mútua, importância por permutação (MLP e Random Forest), PCA, validação cruzada e curva de aprendizado. |
-| `plots.py` | Gera os 19 gráficos em `plots/`. |
+| Ler automaticamente os KPIs com erro, aviso ou alerta | `ingest.py` lê todas as ~300 abas de cada planilha e usa só os resultados Error, Warning e Uncertain. |
+| Correlacionar KPIs relacionados e eliminar redundâncias | `catalog.py` liga cada KPI a uma **causa** (ex.: os KPIs de disco do sistema e de disco temporário do 800xA viram "Disco quase cheio"). O agente também descobre pelos dados **KPIs que falham exatamente nas mesmas máquinas** ("causa comum"), por exemplo 56 regras de segurança falhando nos mesmos 34 computadores, o que indica uma GPO não aplicada. |
+| Agrupar desvios por tema | 8 temas: Infraestrutura, Sistema operacional, Rede e domínio, 800xA, Controladores, Virtualização, Segurança e Atualizações. |
+| Identificar onde há maior concentração de inconsistências | Pontuação por tema e por ativo; mostra quanto do risco está nos 20% de ativos mais afetados. |
+| Detectar ativos que concentram problemas | Ranking de ativos com nível crítico, alto, médio ou baixo. |
+| Gerar insights automáticos em linguagem simples | Regras e textos prontos: "6 de 46 computadores (13%) estão com o disco acima do limite da ABB", seguido de *Por que importa* e *O que fazer*. |
+| Direcionar visualmente a atenção | Cartões ordenados por prioridade, com cor **e** rótulo de severidade, mais gráficos por tema e por ativo. |
+| Ocultar a complexidade técnica | KPIs, ativos e evidências ficam no painel recolhido "Detalhes técnicos". |
+| Comparar avaliações anteriores (tendências e recorrências) | `trend.py`: o check roda sempre. Com uma só coleta do cliente, a tela avisa; com 2 ou mais, mostra o que é novo, o que foi resolvido, o que é recorrente e a variação do índice de saúde. |
+| Resumir centenas de KPIs em poucas áreas | Ex.: Halliday tem 1.367 ocorrências → 823 verificações com problema → 26 causas → 8 prioridades. |
+| Analisar equipamentos obsoletos | `obsolescence.py`: Windows fora do homologado ou sem suporte, data de fim de suporte, último patch e controladores AC 800M com upgrade de hardware disponível. |
+| Modelo **preditivo** (não preventivo) | `model.py`: rede neural MLP que estima o risco de cada computador e aponta o **risco se formando** (previsto bem acima do atual). |
+
+## As 5 páginas
+
+1. **Visão geral – prioridades:** índice de saúde, as 8 prioridades com ação, concentração por tema e por ativo, causas comuns, tendência e informações do modelo.
+2. **Saúde do sistema:** saúde por tema; problemas de recursos, Windows, rede, 800xA e controladores; tabela de computadores com risco previsto; tabela dos AC 800M.
+3. **Vulnerabilidades e riscos operacionais:** falhas de segurança por tipo, ativos mais expostos, causa comum, licenças, backup, redundância, sincronização de horário e domínio.
+4. **Atualizações tecnológicas:** patches, Windows Update, versão do Windows, rollups do 800xA, software de terceiros e tabela de obsolescência.
+5. **Oportunidades de manutenção:** ações ordenadas por impacto/esforço (com "ganho rápido"), gráfico risco previsto × situação atual, máquinas com risco se formando e controladores com carga alta.
+
+| Visão geral | Saúde | Riscos |
+|---|---|---|
+| ![](docs/screenshots/01_visao_geral.png) | ![](docs/screenshots/02_saude.png) | ![](docs/screenshots/03_riscos.png) |
+
+| Atualizações | Manutenção |
+|---|---|
+| ![](docs/screenshots/04_atualizacoes.png) | ![](docs/screenshots/05_manutencao.png) |
 
 ## Como rodar
 
+Pré-requisitos: **Python 3.10+**, **Java 21** e **Maven**.
+
 ```bash
+# 1) motor (gera output/*.json; treina o modelo na primeira vez)
+cd engine
 pip install -r requirements.txt
-bash src/EDA_800xA/run_all.sh        # ~3 min; usa data/800xA/brutos (ou defina KPI_DIR)
+python -m agente800xa analyze --input ../data/800xA/brutos --out ../output
+
+# 2) interface
+cd ../app-javafx
+mvn javafx:run
 ```
 
-## Dados
+- A pasta `output/` já vem com a análise dos 3 clientes, então a interface abre direto.
+- Para analisar novas coletas, use **Importar coletas…** e escolha a pasta com os `.xlsx`. O app chama o motor Python sozinho.
+- Se o Python não estiver no PATH, defina `AGENTE_PYTHON` com o caminho do executável.
+- Para tendência: coloque na pasta de entrada mais de uma exportação do **mesmo cliente** (com datas de coleta diferentes). O nome do cliente vem do arquivo (`Cliente_<Nome>_...xlsx`).
+- Testes do motor: `cd engine && python -m pytest -q tests`. Inclui um teste que simula uma segunda coleta para validar a tendência.
 
-- Cada planilha é **uma única coleta** (MCS-DC, analisada no MCS Analyzer 26.7.332), não uma série temporal.
-- Unidade de análise: **89 computadores** (46 Halliday, 9 Laplace, 34 Resnick) e **70 controladores AC 800M**.
-- Os totais de erros e avisos de performance batem com os relatórios Word: Halliday 12/7, Laplace 10/2, Resnick 9/13.
-- 43 features numéricas foram extraídas. Sobram 33 depois de descartar 6 constantes e 4 redundantes (|ρ| ≥ 0,85).
+## Arquitetura
 
-## Alvo
+```
+data/800xA/brutos/*.xlsx ──► engine (Python)                                  ──► output/*.json ──► app-javafx (JavaFX)
+                              ingest → catalog/agrupamento → modelo (MLP)
+                              → obsolescência → tendência → insights
+```
 
-**Score de saúde** = 2 × (KPIs de performance em Error) + (KPIs em Warning), por computador.
-A versão usada (`health_score_nl`) **exclui os KPIs calculados diretamente a partir de uma feature** (ex.: *System Disk Utilization* vem do % de disco). Sem isso, o modelo só reaprende os limiares da ABB. Um alvo binário "tem erro?" ficaria desbalanceado (82% positivos).
+```
+engine/agente800xa/
+  ingest.py        leitura das planilhas (com cache)
+  catalog.py       temas, causas, textos simples, ações, criticidade e esforço
+  features.py      features numéricas por computador e controlador
+  model.py         rede neural MLP (scikit-learn): treino, validação e previsão de risco
+  obsolescence.py  equipamentos e software obsoletos ou fora do homologado
+  trend.py         check de histórico e comparação entre avaliações
+  agent.py         priorização, causas comuns, concentração e montagem das 5 páginas
+  __main__.py      linha de comando (analyze / train)
+app-javafx/        interface (Json.java, Ui.java, Pages.java, App.java, EngineRunner.java)
+src/EDA_800xA/     análise exploratória que fundamentou as escolhas (gráficos em plots/)
+```
 
-## Principais resultados
+## Modelo preditivo
 
-**Features mais relevantes** (média do ranking de Spearman, informação mútua e permutação em MLP e RF):
+- **Alvo:** score de saúde = 2 × KPIs de performance em erro + KPIs em aviso. Ficam de fora os KPIs calculados a partir das próprias entradas, para evitar vazamento.
+- **Rede:** MLP 16-8 com regularização L2 forte e as 8 features mais informativas, selecionadas dentro do pipeline.
+- **Desempenho:** com 89 computadores, a validação cruzada dá MAE ≈ 1,3 contra 1,7 de prever a média.
+- **Como é usado:** a máquina com risco previsto ≥ 1,5 ponto acima do atual é marcada como **risco se formando**. Nós sem 800xA (controladores de domínio) ficam fora do modelo.
+- **Limitação:** cada cliente tem uma só coleta, então hoje o modelo estima o risco atual. Com coletas periódicas, o mesmo pipeline pode ter como alvo "problemas na próxima coleta" (previsão no tempo, como o RUL do turbofan). A EDA em `src/EDA_800xA` e `plots/` documenta a escolha das variáveis e os limites (efeito cliente forte).
 
-1. Softwares de terceiros instalados (ρ = −0,48)
-2. Conexões TCP estabelecidas (ρ = −0,40)
-3. Memória virtual do maior processo
-4. Memória virtual total dos processos (ρ = +0,37)
-5. Tipos de evento crítico no log do Windows (ρ = +0,47)
-6. RAM usada (ρ = −0,24)
-7. Serviços monitorados (ρ = −0,52)
-8. Núcleos de CPU, nº de processos, tamanho do disco C:
+## Próximos passos
 
-Várias delas variam muito entre clientes (Kruskal-Wallis p < 0,01): parte do sinal é o **efeito cliente**.
+- Agendar coletas periódicas do MCS-DC para alimentar a tendência e treinar a previsão no tempo.
+- Revisar o catálogo de textos e ações com especialistas ABB.
+- Exportar relatório (PDF) de cada página para enviar ao cliente.
+- Persistir o histórico num banco (ex.: SQLite) em vez de pastas de planilhas.
 
-**Modelos de base** (MAE em pontos de score; 5-fold repetido 3×):
+---
 
-| Modelo | 5-fold | Deixa um cliente de fora |
-|---|---|---|
-| Média (referência) | 1,69 | 2,46 |
-| MLP 32-16, todas as features | 1,50 (R² −1,16) | 3,89 |
-| MLP 16-8 regularizada + 8 features selecionadas no fold | **1,22** | 3,03 |
-| Random Forest | 1,19 | 2,99 |
+### Análise exploratória (base do modelo)
 
-- A rede neural grande decora os 89 exemplos. Pequena, com L2 forte e seleção de features, ela empata com a Random Forest.
-- **Nenhum modelo generaliza para um cliente novo.** A curva de aprendizado ainda cai: mais dados devem ajudar.
-- Controladores AC 800M: só 2 de 70 têm erro, então ainda não há alvo para treinar.
+Os scripts `src/EDA_800xA/` (`run_all.sh`) geram as tabelas de `data/800xA/processado/` e os 19 gráficos de `plots/`. Principais achados:
 
-## Próximos passos para a rede neural
-
-1. **Coletar periodicamente** (MCS-DC diário/semanal) e montar uma série temporal por máquina. Aí dá para usar a CNN/LSTM/TCN do ML-Preditiva com janelas e um alvo "ciclos até o próximo Error", o análogo do RUL do turbofan.
-2. Enquanto houver uma coleta só: MLP pequena (16-8), `StandardScaler`, `log1p` nas features de cauda longa, perda Huber, 8–12 features da lista acima.
-3. Validar deixando um cliente de fora e tratar o efeito cliente (one-hot/embedding do cliente ou z-score dentro do cliente).
-4. Separar populações: controladores de domínio sem 800xA aparecem como outliers no PCA.
+- **Variáveis mais relevantes:** softwares de terceiros, conexões estabelecidas, memória virtual dos processos, eventos críticos do log, RAM usada e serviços monitorados.
+- **Rede neural:** só supera a média quando é pequena, regularizada e recebe poucas features.
+- **Generalização:** nenhum modelo generaliza bem para um cliente novo (efeito cliente).

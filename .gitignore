@@ -1,5 +1,12 @@
 __pycache__/
 *.pyc
+.pytest_cache/
 data/800xA/processado/*.pkl
+output/.cache/
+engine/models/*.joblib
+app-javafx/target/
 .ipynb_checkpoints/
 .venv/
+.idea/
+*.iml
+.vscode/

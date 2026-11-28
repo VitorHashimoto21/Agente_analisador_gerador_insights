@@ -1,0 +1,8 @@
+pandas>=2.0
+numpy
+openpyxl
+scikit-learn>=1.3
+joblib
+scipy
+matplotlib
+pytest

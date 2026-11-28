@@ -1,0 +1,25 @@
+{
+ "clients": [
+  {
+   "client": "Halliday",
+   "file": "analysis_Halliday.json",
+   "collected_at": "2026-10-14T11:00:00",
+   "health_index": 93.6,
+   "collections": 1
+  },
+  {
+   "client": "Laplace",
+   "file": "analysis_Laplace.json",
+   "collected_at": "2026-11-01T09:00:22",
+   "health_index": 95.7,
+   "collections": 1
+  },
+  {
+   "client": "Resnick",
+   "file": "analysis_Resnick.json",
+   "collected_at": "2026-10-01T09:00:23",
+   "health_index": 72.5,
+   "collections": 1
+  }
+ ]
+}
