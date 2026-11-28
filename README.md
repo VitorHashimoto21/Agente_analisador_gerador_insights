@@ -45,6 +45,10 @@ Programa desktop que lê as exportações de KPIs do **MCS Analyzer** (ABB Syste
 
 Pré-requisitos: **Python 3.10+**, **Java 21** e **Maven**.
 
+**Windows:** dê dois cliques em `executar.bat` (ou rode-o no cmd). Ele instala as dependências, gera a análise e abre a interface.
+
+Manualmente (Linux/macOS, ou no Windows a partir da pasta do projeto):
+
 ```bash
 # 1) motor (gera output/*.json; treina o modelo na primeira vez)
 cd engine
