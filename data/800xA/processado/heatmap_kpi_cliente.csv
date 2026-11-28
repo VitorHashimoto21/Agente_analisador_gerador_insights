@@ -1,0 +1,71 @@
+client,kpi,rate_pct
+Halliday,"800xA Temp Disk Utilization, xA",13.6
+Halliday,"Alternate DNS Server Functionality, xA",0.0
+Halliday,"Auto-Start Processes, xA",11.4
+Halliday,"DNS Name Resolution, xA",2.6
+Halliday,"DNS Server Automatic Registration, xA",13.6
+Halliday,"DNS Server IP Addresses, xA",2.5
+Halliday,"Discarded Incoming Packets, xA",2.2
+Halliday,"Double Time Synchronization, xA",2.3
+Halliday,"Global Catalog Settings, xA",0.0
+Halliday,"Important Windows Log Events, xA",63.0
+Halliday,"Licensed OPC DA Surrogate Server Utilization, xA",0.0
+Halliday,"Mandatory Windows Services, xA",4.3
+Halliday,"NetBIOS for Client/Server Network, xA",2.6
+Halliday,"Non-System Disks Utilization, xA",0.0
+Halliday,"Power Savings (Network Cards), xA",5.0
+Halliday,"Processes Virtual RAM, xA",0.0
+Halliday,"RNRP Event Logs, xA",0.0
+Halliday,"Receive Side Scaling, xA",0.0
+Halliday,"Routing Order, xA",0.0
+Halliday,"System Disk Utilization, xA",13.0
+Halliday,"Time synchronization Quality, xA",0.0
+Halliday,Windows Connection Manager Service,2.3
+Halliday,"Windows SID, xA",6.8
+Halliday,"Windows Update, xA",80.4
+Laplace,"800xA Temp Disk Utilization, xA",0.0
+Laplace,"Alternate DNS Server Functionality, xA",50.0
+Laplace,"Auto-Start Processes, xA",0.0
+Laplace,"DC Self Diagnostics, xA",100.0
+Laplace,"DNS Name Resolution, xA",42.9
+Laplace,"DNS Server Automatic Registration, xA",42.9
+Laplace,"DNS Server IP Addresses, xA",0.0
+Laplace,"Discarded Incoming Packets, xA",0.0
+Laplace,"Double Time Synchronization, xA",57.1
+Laplace,"Global Catalog Settings, xA",0.0
+Laplace,"Important Windows Log Events, xA",100.0
+Laplace,"Mandatory Windows Services, xA",33.3
+Laplace,"NetBIOS for Client/Server Network, xA",0.0
+Laplace,"Non-System Disks Utilization, xA",0.0
+Laplace,"Power Savings (Network Cards), xA",33.3
+Laplace,"Processes Virtual RAM, xA",0.0
+Laplace,"RNRP Event Logs, xA",100.0
+Laplace,"Receive Side Scaling, xA",22.2
+Laplace,"Routing Order, xA",0.0
+Laplace,"System Disk Utilization, xA",0.0
+Laplace,"Time synchronization Quality, xA",22.2
+Laplace,Windows Connection Manager Service,0.0
+Laplace,"Windows SID, xA",0.0
+Laplace,"Windows Update, xA",0.0
+Resnick,"800xA Temp Disk Utilization, xA",6.2
+Resnick,"Alternate DNS Server Functionality, xA",0.0
+Resnick,"Auto-Start Processes, xA",3.2
+Resnick,"DNS Name Resolution, xA",0.0
+Resnick,"DNS Server Automatic Registration, xA",21.9
+Resnick,"DNS Server IP Addresses, xA",0.0
+Resnick,"Discarded Incoming Packets, xA",2.9
+Resnick,"Double Time Synchronization, xA",0.0
+Resnick,"Global Catalog Settings, xA",100.0
+Resnick,"Important Windows Log Events, xA",58.8
+Resnick,"Licensed OPC DA Surrogate Server Utilization, xA",9.4
+Resnick,"Mandatory Windows Services, xA",21.2
+Resnick,"NetBIOS for Client/Server Network, xA",34.4
+Resnick,"Non-System Disks Utilization, xA",7.1
+Resnick,"Power Savings (Network Cards), xA",41.2
+Resnick,"Processes Virtual RAM, xA",2.9
+Resnick,"RNRP Event Logs, xA",38.2
+Resnick,"Receive Side Scaling, xA",0.0
+Resnick,"Routing Order, xA",6.5
+Resnick,"System Disk Utilization, xA",5.9
+Resnick,"Time synchronization Quality, xA",5.9
+Resnick,"Windows SID, xA",6.2

@@ -1,0 +1,44 @@
+feature,label,missing_pct,n_unique,std,skew,zero_variance,decision
+cpu_load_avg,CPU média (%),0.0,83,6.933,2.53,False,usar log1p
+cpu_cores,Núcleos de CPU,0.0,6,7.882,1.212,False,manter
+cpu_core_max,CPU núcleo máx. (%),0.0,87,9.721,2.402,False,usar log1p
+cpu_core_std,CPU desvio entre núcleos,0.0,88,2.432,3.639,False,descartar (redundante)
+ram_total_gib,RAM total (GiB),0.0,8,13.567,2.124,False,usar log1p
+ram_used_pct,RAM usada (%),0.0,88,13.047,0.472,False,manter
+vram_max_gib,Mem. virtual máx. (GiB),0.0,14,15.685,2.0,False,descartar (redundante)
+vram_used_pct,Mem. virtual usada (%),0.0,89,11.866,0.696,False,manter
+sysdisk_size_gib,Disco C: tamanho (GiB),0.0,21,196.639,1.853,False,manter
+sysdisk_used_pct,Disco C: uso (%),0.0,89,19.389,1.078,False,manter
+datadisk_used_pct_max,Discos de dados uso máx. (%),66.292,29,24.521,1.444,False,tratar ausência (só VM / só alguns)
+tempdisk_used_pct,Disco temp. 800xA uso (%),6.742,83,19.85,1.095,False,descartar (redundante)
+net_adapters,Placas de rede,0.0,5,1.068,0.773,False,manter
+net_in_errors,Pacotes c/ erro (entrada),0.0,6,433.75,9.18,False,usar log1p
+net_out_errors,Pacotes c/ erro (saída),0.0,1,0.0,0.0,True,descartar (constante)
+net_in_discards,Pacotes descartados (entrada),0.0,34,32510.577,9.229,False,usar log1p
+net_out_discards,Pacotes descartados (saída),0.0,1,0.0,0.0,True,descartar (constante)
+n_processes,Processos,0.0,66,50.676,2.712,False,usar log1p
+proc_vmem_total_gib,Mem. virtual dos processos (GiB),0.0,89,88964.695,2.39,False,usar log1p
+proc_vmem_max_gib,Mem. virtual maior processo (GiB),0.0,8,3464.73,9.23,False,usar log1p
+time_diff_s,Desvio de relógio (s),0.0,4,31.368,6.436,False,usar log1p
+log_event_types,Tipos de evento crítico no log,0.0,8,1.76,2.739,False,usar log1p
+log_event_count,Eventos de erro no log,0.0,35,784.416,3.315,False,usar log1p
+log_critical_count,Eventos Critical no log,0.0,8,4.35,7.745,False,usar log1p
+services_monitored,Serviços monitorados,1.124,13,2.542,0.56,False,manter
+services_stopped,Serviços parados,0.0,10,1.841,-2.501,False,usar log1p
+crash_folder_gib,Pasta de crash (GiB),0.0,1,0.0,0.0,True,descartar (constante)
+exception_folder_gib,Pasta de exceções (GiB),6.742,1,0.0,0.0,True,descartar (constante)
+autostart_procs,Processos de auto-start,0.0,8,2.045,-1.024,False,manter
+abb_sw_packages,Pacotes ABB instalados,0.0,14,10.521,-2.986,False,usar log1p
+abb_rollups_pending,Rollups ABB pendentes,0.0,11,4.122,-0.201,False,manter
+thirdparty_sw,Softwares de terceiros,0.0,37,17.982,3.145,False,usar log1p
+ports_listening,Portas em escuta,0.0,71,792.939,2.447,False,usar log1p
+ports_established,Conexões estabelecidas,0.0,76,134.714,3.405,False,usar log1p
+ports_time_wait,Conexões TIME_WAIT,0.0,31,16.946,2.342,False,usar log1p
+firewall_rules,Regras de firewall,0.0,85,1037.331,2.992,False,usar log1p
+is_virtual,É máquina virtual,0.0,2,0.5,-0.203,False,manter
+vm_cpu_load_pct,VM: carga CPU (%),44.944,31,34.61,3.081,False,tratar ausência (só VM / só alguns)
+vm_active_mem_pct,VM: memória ativa (%),44.944,43,7.177,1.797,False,tratar ausência (só VM / só alguns)
+vm_stolen_ms,VM: CPU stolen (ms),44.944,1,0.0,0.0,True,descartar (constante)
+role_server,Papel: servidor,0.0,2,0.486,-0.535,False,manter
+role_client,Papel: cliente/estação,0.0,2,0.446,-1.038,False,descartar (redundante)
+role_dc,Papel: controlador de domínio,0.0,1,0.0,0.0,True,descartar (constante)

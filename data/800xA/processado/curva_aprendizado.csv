@@ -1,0 +1,13 @@
+model,n_train,mae_treino,mae_validacao
+MLP 16-8 + seleção,21,0.887,1.645
+MLP 16-8 + seleção,31,0.855,1.39
+MLP 16-8 + seleção,41,0.862,1.378
+MLP 16-8 + seleção,51,0.823,1.226
+MLP 16-8 + seleção,61,0.804,1.236
+MLP 16-8 + seleção,71,0.798,1.227
+Random Forest,21,0.719,1.45
+Random Forest,31,0.666,1.402
+Random Forest,41,0.661,1.284
+Random Forest,51,0.615,1.18
+Random Forest,61,0.586,1.182
+Random Forest,71,0.567,1.161

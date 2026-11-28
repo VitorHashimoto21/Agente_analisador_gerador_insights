@@ -1,0 +1,260 @@
+L2,kpi,devices,errors,warnings,problem_rate_pct
+Security,Do not allow Clipboard redirection,89,89,0,100.0
+Security,Minimum password age,86,86,0,100.0
+Security,Minimum password length,86,86,0,100.0
+Security,Do not allow drive redirection,89,80,0,89.9
+Performance,"Important Windows Log Events, xA",89,58,0,65.2
+Security,Administrators,89,51,0,57.3
+Security,Network access: Do not allow storage of passwords and credentials for network authentication,89,48,0,53.9
+Security,Deny access to this computer from the network,89,46,0,51.7
+Security,Network access: Allow anonymous SID/Name translation,89,46,0,51.7
+Security,Network access: Do not allow anonymous enumeration of SAM accounts,89,46,0,51.7
+Security,Network access: Do not allow anonymous enumeration of SAM accounts and shares,89,46,0,51.7
+Security,Network access: Let Everyone permissions apply to anonymous users,89,46,0,51.7
+Security,Don't search the Web or display Web results in Search,89,39,0,43.8
+Performance,"Windows Update, xA",55,37,0,67.3
+Security,Allow Basic authentication - WinRM Client,89,34,0,38.2
+Security,Allow Basic authentication - WinRM Service,89,34,0,38.2
+Security,"Allow Windows to automatically connect to suggested open hotspots, to networks shared by contacts, and to hotspots offering paid services",89,34,0,38.2
+Security,Allow indexing of encrypted files,89,34,0,38.2
+Security,Allow unencrypted traffic - WinRM Client,89,34,0,38.2
+Security,Allow unencrypted traffic - WinRM Service,89,34,0,38.2
+Security,Allow user control over installs,89,34,0,38.2
+Security,Audit Account Lockout,89,34,0,38.2
+Security,Audit Audit Policy Change,89,34,0,38.2
+Security,Audit Authentication Policy Change,89,34,0,38.2
+Security,Audit Computer Account Management,89,34,0,38.2
+Security,Audit Credential Validation,89,34,0,38.2
+Security,Audit Directory Service Access,89,34,0,38.2
+Security,Audit Directory Service Changes,89,34,0,38.2
+Security,Audit IPsec Driver,89,34,0,38.2
+Security,Audit Logoff,89,34,0,38.2
+Security,Audit Logon,89,34,0,38.2
+Security,Audit Network Policy Server,89,34,0,38.2
+Security,Audit Other Account Management Events,89,34,0,38.2
+Security,Audit Other System Events,89,34,0,38.2
+Security,Audit Security Group Management,89,34,0,38.2
+Security,Audit Security State Change,89,34,0,38.2
+Security,Audit Security System Extension,89,34,0,38.2
+Security,Audit Sensitive Privilege Use,89,34,0,38.2
+Security,Audit Special Logon,89,34,0,38.2
+Security,Audit System Integrity,89,34,0,38.2
+Security,Audit User Account Management,89,34,0,38.2
+Security,Boot-Start Driver Initialization Policy,89,34,0,38.2
+Security,Collection: Disable WDigest credential storage in memory,89,34,0,38.2
+Security,Collection: Prevent Dropping NETBIOS Name,89,34,0,38.2
+Security,Collection: Securing LDAP authentication over SSL/TLS,89,34,0,38.2
+Security,Configure Password Manager,89,34,0,38.2
+Security,Configure Solicited Remote Assistance,89,34,0,38.2
+Security,Configure enhanced anti-spoofing,89,34,0,38.2
+Security,Configure registry policy processing,89,34,0,38.2
+Security,Disallow Autoplay for non-volume devices,89,34,0,38.2
+Security,Disallow Digest authentication,89,34,0,38.2
+Security,Disallow WinRM from storing RunAs credentials,89,34,0,38.2
+Security,Enable insecure guest logons,89,34,0,38.2
+Security,Enumerate administrator accounts on elevation,89,34,0,38.2
+Security,Enumerate local users on domain-joined computers,89,34,0,38.2
+Security,Hardened UNC Paths,89,34,0,38.2
+Security,Network security: LDAP client signing requirements,89,34,0,38.2
+Security,Prohibit use of Internet Connection Sharing on your DNS domain network,89,34,0,38.2
+Security,Require a password when a computer wakes (on battery),89,34,0,38.2
+Security,Require a password when a computer wakes (plugged in),89,34,0,38.2
+Security,Require secure RPC communication,89,34,0,38.2
+Security,Set client connection encryption level,89,34,0,38.2
+Security,Set the default behavior for AutoRun,89,34,0,38.2
+Security,Shut down the system,89,34,0,38.2
+Security,Turn off Data Execution Prevention for Explorer,89,34,0,38.2
+Security,Turn off Microsoft consumer experiences,89,34,0,38.2
+Security,Turn off heap termination on corruption,89,34,0,38.2
+Security,Turn on convenience PIN sign-in,89,34,0,38.2
+Security,Domain Profile Settings,89,31,0,34.8
+Security,Last Security Patch Installation,89,23,0,25.8
+Software,"Last Security Patch Installation, xA",89,23,0,25.8
+Performance,"RNRP Event Logs, xA",83,22,0,26.5
+Software,"Operating System, xA",83,19,0,22.9
+Performance,"DNS Server Automatic Registration, xA",83,16,0,19.3
+Performance,"Mandatory Windows Services, xA",88,12,0,13.6
+Security,Accounts: Administrator account status,86,8,0,9.3
+Security,Public Profile Settings,89,7,0,7.9
+Performance,"800xA Temp Disk Utilization, xA",83,5,3,9.6
+Performance,"System Disk Utilization, xA",89,5,3,9.0
+Performance,"Double Time Synchronization, xA",83,5,0,6.0
+Performance,"Windows SID, xA",83,5,0,6.0
+Security,Windows Firewall: Protect all network connections (Domain Profile),89,5,0,5.6
+Performance,"Alternate DNS Server Functionality, xA",56,4,0,7.1
+Performance,"DNS Name Resolution, xA",77,4,0,5.2
+Performance,"Time synchronization Quality, xA",89,4,0,4.5
+Security,Antimalware Update Status,89,3,0,3.4
+Performance,"DC Self Diagnostics, xA",2,2,0,100.0
+Performance,"Receive Side Scaling, xA",83,2,0,2.4
+Performance,"Routing Order, xA",76,2,0,2.6
+Security,Domain controller: LDAP server signing requirements,89,2,0,2.2
+Security,Enable computer and user accounts to be trusted for delegation,89,2,0,2.2
+Performance,Windows Connection Manager Service,51,1,0,2.0
+Software,"ABB Software Rollups, xA",83,0,83,100.0
+Software,"ABB Software Consistency, xA",83,0,32,38.6
+Security,Third-party software,53,0,27,50.9
+Software,"Third-Party Software, xA",51,0,27,52.9
+Security,Windows OS Lifecycle,89,0,20,22.5
+Performance,"Power Savings (Network Cards), xA",83,0,19,22.9
+Performance,"NetBIOS for Client/Server Network, xA",77,0,12,15.6
+Performance,"Auto-Start Processes, xA",82,0,6,7.3
+Performance,"Licensed OPC DA Surrogate Server Utilization, xA",70,0,3,4.3
+Performance,"Discarded Incoming Packets, xA",89,0,2,2.2
+Performance,"Global Catalog Settings, xA",6,0,2,33.3
+Performance,"DNS Server IP Addresses, xA",83,0,1,1.2
+Performance,"Non-System Disks Utilization, xA",30,0,1,3.3
+Performance,"Processes Virtual RAM, xA",89,0,1,1.1
+Performance,"Active Memory, VMw",49,0,0,0.0
+Performance,"Aspect Server - Database Fragmentation, xA",5,0,0,0.0
+Performance,"Aspect Server - Number of objects, xA",5,0,0,0.0
+Performance,"Aspect Server - Replication, xA",5,0,0,0.0
+Performance,"Ballooned Memory, VMw",49,0,0,0.0
+Performance,"CPU Effective Speed, VMw",49,0,0,0.0
+Performance,"CPU Limitation, VMw",49,0,0,0.0
+Performance,"CPU Load, VMw",49,0,0,0.0
+Performance,"CPU Load, xA",89,0,0,0.0
+Performance,"CPU Reservation, VMw",49,0,0,0.0
+Performance,"CPU Stolen Time, VMw",49,0,0,0.0
+Performance,"Crash File Size, xA",89,0,0,0.0
+Performance,"Daylight Saving, xA",89,0,0,0.0
+Performance,"Discarded Outgoing Packets, xA",89,0,0,0.0
+Performance,"Disk Bad Sectors, xA",89,0,0,0.0
+Performance,"Disk File System Integrity, xA",89,0,0,0.0
+Performance,"Disk Fragmentation, xA FL",89,0,0,0.0
+Performance,"Erroneous Incoming Packets, xA",89,0,0,0.0
+Performance,"Erroneous Outgoing Packets, xA",89,0,0,0.0
+Performance,"Error Reporting File Size, xA",89,0,0,0.0
+Performance,"Error Reporting, xA",33,0,0,0.0
+Performance,"Exception File Size, xA",83,0,0,0.0
+Performance,"FSD Cache Size, xA",89,0,0,0.0
+Performance,"FSD Cache Utilization, xA",83,0,0,0.0
+Performance,"FSMO Roles Configuration, xA",6,0,0,0.0
+Performance,"FSMO Roles Operation, xA",6,0,0,0.0
+Performance,"Graphic Card RAM Size, xA",45,0,0,0.0
+Performance,"Memory Limitation, VMw",49,0,0,0.0
+Performance,"Memory Reservation, VMw",49,0,0,0.0
+Performance,"Missing Time Synchronization, xA",83,0,0,0.0
+Performance,"NetBIOS for Control Network, xA",14,0,0,0.0
+Performance,"Network Adapter Emulation, VMw",62,0,0,0.0
+Performance,"New Crash Files, xA",89,0,0,0.0
+Performance,"New Exception Files, xA",83,0,0,0.0
+Performance,"Overhead Memory, VMw",49,0,0,0.0
+Performance,"Physical RAM Utilization, xA",89,0,0,0.0
+Performance,"Power Savings, xA",83,0,0,0.0
+Performance,"Preferred DNS Server Functionality, xA",83,0,0,0.0
+Performance,"RNRP IP Address Subnet Mask, xA",77,0,0,0.0
+Performance,"RNRP Network uses DHCP, xA",83,0,0,0.0
+Performance,"Swapped Memory, VMw",49,0,0,0.0
+Performance,SysVol Replication,6,0,0,0.0
+Performance,"System Language, xA",83,0,0,0.0
+Performance,"System Locale, xA",83,0,0,0.0
+Performance,"Time Zone, xA",89,0,0,0.0
+Performance,"Unplugged Cable, xA",89,0,0,0.0
+Performance,"User Format, xA",83,0,0,0.0
+Performance,"Virtual RAM Utilization, xA",89,0,0,0.0
+Security,Accounts: Block Microsoft accounts,89,0,0,0.0
+Security,Accounts: Guest account status,86,0,0,0.0
+Security,Accounts: Limit local account use of blank passwords to console logon only,89,0,0,0.0
+Security,Accounts: Rename administrator account,86,0,0,0.0
+Security,Accounts: Rename guest account,86,0,0,0.0
+Security,Add workstations to a domain,89,0,0,0.0
+Security,Allow Telemetry,89,0,0,0.0
+Security,Allow log on locally,89,0,0,0.0
+Security,Allow log on through Remote Desktop Services,89,0,0,0.0
+Security,Allow or Disallow use of the Offline Files feature,89,0,0,0.0
+Security,Always install with elevated privileges,89,0,0,0.0
+Security,Audit Force audit policy subcategory settings (Windows Vista or later) to override audit policy category settings,89,0,0,0.0
+Security,Backup files and directories,89,0,0,0.0
+Security,Change the system time,89,0,0,0.0
+Security,Change the time zone,89,0,0,0.0
+Security,Collection: Force UAC for remote admin share access,89,0,0,0.0
+Security,Control Device Reactivation for Retail devices,89,0,0,0.0
+Security,Create a pagefile,89,0,0,0.0
+Security,Debug programs,89,0,0,0.0
+Security,Deny log on as a batch job,89,0,0,0.0
+Security,Deny log on as a service,89,0,0,0.0
+Security,Devices: Allow undock without having to log on,89,0,0,0.0
+Security,Disable Windows Error Reporting,89,0,0,0.0
+Security,Do not allow COM port redirection,89,0,0,0.0
+Security,Do not allow LPT port redirection,89,0,0,0.0
+Security,Do not allow Sound Recorder to run,89,0,0,0.0
+Security,Do not allow Windows Messenger to be run,89,0,0,0.0
+Security,Do not allow client printer redirection,89,0,0,0.0
+Security,Do not allow passwords to be saved,89,0,0,0.0
+Security,Do not allow supported Plug and Play device redirection,89,0,0,0.0
+Security,Do not display network selection UI,89,0,0,0.0
+Security,Do not sync,89,0,0,0.0
+Security,Domain controller: Refuse machine account password changes,89,0,0,0.0
+Security,Domain member: Digitally encrypt or sign secure channel data (always),89,0,0,0.0
+Security,Domain member: Digitally encrypt secure channel data (when possible),89,0,0,0.0
+Security,Domain member: Digitally sign secure channel data (when possible),89,0,0,0.0
+Security,Domain member: Require strong (Windows 2000 or later) session key,89,0,0,0.0
+Security,Enforce password history,86,0,0,0.0
+Security,Enforce user logon restrictions,6,0,0,0.0
+Security,Force shutdown from a remote system,89,0,0,0.0
+Security,Impersonate a client after authentication,89,0,0,0.0
+Security,Installed Antimalware,89,0,0,0.0
+Security,Interactive logon: Do not display last user name,89,0,0,0.0
+Security,Interactive logon: Do not require CTRL+ALT+DEL,89,0,0,0.0
+Security,Interactive logon: Message text for users attempting to log on,89,0,0,0.0
+Security,Interactive logon: Message title for users attempting to log on,89,0,0,0.0
+Security,Interactive logon: Number of previous logons to cache (in case domain controller is not available),89,0,0,0.0
+Security,Interactive logon: Require Domain Controller authentication to unlock workstation,89,0,0,0.0
+Security,Intranet Sites: Include all local (intranet) sites not listed in other zones,89,0,0,0.0
+Security,Log on as a batch job,89,0,0,0.0
+Security,Log on as a service,89,0,0,0.0
+Security,Maximum lifetime for service ticket,6,0,0,0.0
+Security,Maximum lifetime for user ticket,6,0,0,0.0
+Security,Maximum lifetime for user ticket renewal,6,0,0,0.0
+Security,Maximum password age,86,0,0,0.0
+Security,Maximum tolerance for computer clock synchronization,6,0,0,0.0
+Security,Microsoft network client: Digitally sign communications (always),89,0,0,0.0
+Security,Microsoft network client: Send unencrypted password to third-party SMB servers,89,0,0,0.0
+Security,Microsoft network server: Digitally sign communications (always),89,0,0,0.0
+Security,Network access: Restrict anonymous access to Named Pipes and Shares,89,0,0,0.0
+Security,Network security: Allow LocalSystem NULL session fallback,89,0,0,0.0
+Security,Network security: Do not store LAN Manager hash value on next password change,89,0,0,0.0
+Security,Network security: LAN Manager authentication level,89,0,0,0.0
+Security,Network security: Minimum session security for NTLM SSP based (including secure RPC) clients,89,0,0,0.0
+Security,Network security: Minimum session security for NTLM SSP based (including secure RPC) servers,89,0,0,0.0
+Security,Password must meet complexity requirements,86,0,0,0.0
+Security,Prevent Windows Media DRM Internet Access,89,0,0,0.0
+Security,Prevent enabling lock screen camera,89,0,0,0.0
+Security,Prevent the computer from joining a homegroup,89,0,0,0.0
+Security,Prevent the usage of OneDrive for file storage,89,0,0,0.0
+Security,Private Profile Settings,89,0,0,0.0
+Security,Profiles,89,0,0,0.0
+Security,Recovery console: Allow automatic administrative logon,89,0,0,0.0
+Security,Remove 'Make Available Offline' command,89,0,0,0.0
+Security,Remove 'Work offline' command,89,0,0,0.0
+Security,Restrict Internet communication,89,0,0,0.0
+Security,Security Patch Status,46,0,0,0.0
+Security,Service Auto-start,89,0,0,0.0
+Security,Shutdown: Allow system to be shut down without having to log on,89,0,0,0.0
+Security,Sign-in last interactive user automatically after a system-initiated restart,89,0,0,0.0
+Security,Store passwords using reversible encryption,86,0,0,0.0
+Security,Turn off Autoplay,89,0,0,0.0
+Security,Turn off Help and Support Center 'Did you know?' content,89,0,0,0.0
+Security,Turn off Help and Support Center Microsoft Knowledge Base search,89,0,0,0.0
+Security,Turn off Internet Connection Wizard if URL connection is referring to Microsoft.com,89,0,0,0.0
+Security,Turn off Internet download for Web publishing and online ordering wizards,89,0,0,0.0
+Security,Turn off KMS Client Online AVS Validation,89,0,0,0.0
+Security,Turn off Registration if URL connection is referring to Microsoft.com,89,0,0,0.0
+Security,Turn off Search Companion content file updates,89,0,0,0.0
+Security,Turn off Windows Customer Experience Improvement Program,89,0,0,0.0
+Security,Turn off Windows Error Reporting,89,0,0,0.0
+Security,Turn off Windows Mobility Center,89,0,0,0.0
+Security,Turn off Windows Network Connectivity Status Indicator active tests,89,0,0,0.0
+Security,Turn off Windows Update device driver searching,89,0,0,0.0
+Security,Turn off access to the Store,89,0,0,0.0
+Security,Turn off downloading of print drivers over HTTP,89,0,0,0.0
+Security,Turn off handwriting personalization data sharing,89,0,0,0.0
+Security,Turn off handwriting recognition error reporting,89,0,0,0.0
+Security,Turn off picture password sign-in,89,0,0,0.0
+Security,Turn off printing over HTTP,89,0,0,0.0
+Security,Turn off the 'Order Prints' picture task,89,0,0,0.0
+Security,Turn off the 'Publish to Web' task for files and folders,89,0,0,0.0
+Security,Turn off the Windows Messenger Customer Experience Improvement Program,89,0,0,0.0
+Security,Windows Firewall: Protect all network connections (Standard Profile),89,0,0,0.0
+Software,"Security Patch Status, xA",46,0,0,0.0

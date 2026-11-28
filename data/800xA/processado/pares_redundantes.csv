@@ -1,0 +1,6 @@
+a,b,a_label,b_label,rho
+sysdisk_used_pct,tempdisk_used_pct,Disco C: uso (%),Disco temp. 800xA uso (%),1.0
+ram_total_gib,vram_max_gib,RAM total (GiB),Mem. virtual máx. (GiB),0.945
+n_processes,proc_vmem_total_gib,Processos,Mem. virtual dos processos (GiB),0.943
+log_event_types,log_event_count,Tipos de evento crítico no log,Eventos de erro no log,0.908
+ram_used_pct,vram_used_pct,RAM usada (%),Mem. virtual usada (%),0.899
