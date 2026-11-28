@@ -5,6 +5,7 @@ Fluxo usado pela interface (biblioteca acumulativa, nada é sobrescrito):
                                   --library ../biblioteca --out ../output
     python -m agente800xa analyze --library ../biblioteca --out ../output          (reanalisa tudo o que já foi enviado)
     python -m agente800xa clear   --library ../biblioteca                           (esvazia a biblioteca)
+    python -m agente800xa report  --client Laplace --out Relatorio.pdf              (relatório PDF de uma página)
 
 Análise direta de arquivos/pastas, sem biblioteca:
     python -m agente800xa analyze --input ../data/800xA/brutos --out ../output
@@ -50,7 +51,17 @@ def main(argv=None):
         p.add_argument("--retrain", action="store_true")
     c = sub.add_parser("clear")
     c.add_argument("--library", required=True)
+    r = sub.add_parser("report", help="gera o relatório executivo de uma página (PDF) de um cliente já analisado")
+    r.add_argument("--client", required=True)
+    r.add_argument("--out", required=True, help="caminho do PDF")
+    r.add_argument("--output-dir", default=os.path.join(ROOT, "output"), help="pasta com analysis_<cliente>.json")
     args = ap.parse_args(argv)
+
+    if args.cmd == "report":
+        from . import report
+        path = report.build_for_client(args.output_dir, args.client, args.out)
+        print(f"[ok] relatório salvo em {path}")
+        return
 
     if args.cmd == "clear":
         lib.clear(args.library)
