@@ -93,15 +93,6 @@ public class App extends Application {
     @Override
     public void start(Stage stage) throws Exception {
         root = findRoot();
-        Ui.feedback = (cause, rating, comment, text) -> {
-            String client = analysis == null ? "" : str(analysis, "client");
-            Thread th = new Thread(() -> {
-                try { EngineRunner.feedback(root, client, cause, rating, comment, text); }
-                catch (Exception ex) { Platform.runLater(() -> status.setText("Não foi possível salvar o feedback: " + ex.getMessage())); }
-            }, "feedback");
-            th.setDaemon(true);
-            th.start();
-        };
         List<String> raw = getParameters().getRaw();
         int snap = raw.indexOf("--snapshot");
         shell.setTop(topBar());
@@ -139,12 +130,10 @@ public class App extends Application {
         retrainBtn.setText("Reanalisar");
         retrainBtn.setOnAction(e -> runEngine(List.of(), false));
         retrainBtn.setDisable(libraryCount() == 0);
-        Button aiBtn = new Button("IA generativa…");
-        aiBtn.setOnAction(e -> aiSettings());
         Region sp = new Region();
         HBox.setHgrow(sp, Priority.ALWAYS);
         Label cl = new Label("Cliente:");
-        HBox bar = new HBox(12, brand, sp, status, collectedLabel, cl, clientBox, importBtn, retrainBtn, aiBtn);
+        HBox bar = new HBox(12, brand, sp, status, collectedLabel, cl, clientBox, importBtn, retrainBtn);
         bar.setAlignment(Pos.CENTER_LEFT);
         bar.setPadding(new Insets(10, 18, 10, 18));
         bar.getStyleClass().add("top-bar");
@@ -418,65 +407,6 @@ public class App extends Application {
         t.setOnSucceeded(e -> { busy = false; indexJson = null; retrainBtn.setDisable(true); status.setText("Biblioteca esvaziada."); showWelcome(); });
         t.setOnFailed(e -> { busy = false; status.setText("Não foi possível limpar a biblioteca."); });
         new Thread(t, "clear").start();
-    }
-
-    // ---------------- configuração da IA generativa ----------------
-    private File aiConfigFile() { return new File(root, "config/ia.json"); }
-
-    private Map<String, Object> readAiConfig() {
-        try {
-            File f = aiConfigFile();
-            if (f.exists()) return obj(Json.parse(Files.readString(f.toPath(), StandardCharsets.UTF_8)));
-        } catch (Exception ignored) { }
-        return new LinkedHashMap<>();
-    }
-
-    private static String jsonStr(String s) {
-        StringBuilder b = new StringBuilder("\"");
-        for (char c : s.toCharArray()) {
-            if (c == '"' || c == '\\') b.append('\\').append(c);
-            else if (c < 0x20) b.append(String.format("\\u%04x", (int) c));
-            else b.append(c);
-        }
-        return b.append('"').toString();
-    }
-
-    private void aiSettings() {
-        Map<String, Object> cfg = readAiConfig();
-        javafx.scene.control.Dialog<javafx.scene.control.ButtonType> d = new javafx.scene.control.Dialog<>();
-        d.setTitle("IA generativa");
-        d.setHeaderText("Textos individuais por causa e contexto com o Qwen3 8B local (Ollama)");
-        javafx.scene.control.CheckBox on = new javafx.scene.control.CheckBox("Usar IA generativa nas análises");
-        on.setSelected(!Boolean.FALSE.equals(cfg.get("enabled")));
-        // aceita as chaves antigas (local_model/local_url) e ignora modelos de nuvem de versões anteriores
-        String savedModel = !str(cfg, "local_model").isEmpty() ? str(cfg, "local_model") : str(cfg, "model");
-        if (savedModel.isEmpty() || savedModel.startsWith("claude")) savedModel = "qwen3:8b";
-        String savedUrl = !str(cfg, "local_url").isEmpty() ? str(cfg, "local_url") : str(cfg, "url");
-        if (savedUrl.isEmpty()) savedUrl = "http://localhost:11434";
-        javafx.scene.control.TextField model = new javafx.scene.control.TextField(savedModel);
-        javafx.scene.control.TextField url = new javafx.scene.control.TextField(savedUrl);
-        Label info = Ui.muted("Roda no próprio computador pelo Ollama (ollama.com): nada sai da máquina, não há custo por uso e\n"
-                + "funciona sem internet. O executar.bat instala o Ollama e baixa o qwen3:8b (~5 GB) na primeira vez.\n"
-                + "Com GPU de 8 GB ou mais, cada análise leva poucos minutos; só com CPU, bem mais.\n"
-                + "Outro modelo do Ollama (ex.: qwen3:14b) pode ser usado: rode antes  ollama pull <modelo>.");
-        info.setMaxWidth(520);
-        VBox box = new VBox(10, on, new Label("Modelo no Ollama:"), model, new Label("Endereço do Ollama:"), url, info);
-        box.setPadding(new Insets(10));
-        d.getDialogPane().setContent(box);
-        d.getDialogPane().getButtonTypes().addAll(javafx.scene.control.ButtonType.CANCEL, javafx.scene.control.ButtonType.OK);
-        d.getDialogPane().getStylesheets().addAll(shell.getScene().getStylesheets());
-        if (d.showAndWait().orElse(javafx.scene.control.ButtonType.CANCEL) != javafx.scene.control.ButtonType.OK) return;
-        String m = model.getText().isBlank() ? "qwen3:8b" : model.getText().trim();
-        String u = url.getText().isBlank() ? "http://localhost:11434" : url.getText().trim();
-        String json = "{\n \"enabled\": " + on.isSelected() + ",\n \"model\": " + jsonStr(m) + ",\n \"url\": " + jsonStr(u) + "\n}\n";
-        try {
-            aiConfigFile().getParentFile().mkdirs();
-            Files.writeString(aiConfigFile().toPath(), json, StandardCharsets.UTF_8);
-            status.setText(!on.isSelected() ? "IA generativa desligada."
-                    : "IA local (" + m + ") configurada. Deixe o Ollama aberto e use “Reanalisar” para gerar os textos.");
-        } catch (Exception ex) {
-            status.setText("Não foi possível salvar a configuração: " + ex.getMessage());
-        }
     }
 
     // ---------------- capturas de tela (documentação / testes) ----------------

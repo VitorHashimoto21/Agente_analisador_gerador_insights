@@ -20,9 +20,7 @@ import sys
 from collections import defaultdict
 from glob import glob
 
-from . import genai
 from . import library as lib
-from . import memory
 from . import model as mdl
 from .agent import analyze_client
 from .context import read_report
@@ -50,23 +48,9 @@ def main(argv=None):
         p.add_argument("--reference", default=os.path.join(ROOT, "data", "800xA", "brutos"),
                        help="base de referência usada para treinar o modelo")
         p.add_argument("--retrain", action="store_true")
-        p.add_argument("--no-ai", action="store_true", help="não usar IA generativa (só regras)")
-        p.add_argument("--knowledge", default=os.path.join(ROOT, "conhecimento"), help="memória de experiências e feedback")
     c = sub.add_parser("clear")
     c.add_argument("--library", required=True)
-    f = sub.add_parser("feedback", help="registra a avaliação do usuário sobre um texto gerado")
-    f.add_argument("--client", required=True)
-    f.add_argument("--cause", required=True)
-    f.add_argument("--rating", choices=["up", "down"], required=True)
-    f.add_argument("--comment", default="")
-    f.add_argument("--text", default="")
-    f.add_argument("--knowledge", default=os.path.join(ROOT, "conhecimento"))
     args = ap.parse_args(argv)
-
-    if args.cmd == "feedback":
-        memory.record_feedback(args.knowledge, args.client, args.cause, args.rating, args.comment, args.text)
-        print("[ok] feedback registrado; será usado nas próximas análises")
-        return
 
     if args.cmd == "clear":
         lib.clear(args.library)
@@ -127,7 +111,7 @@ def main(argv=None):
     meta = bundle.get("meta", bundle)
 
     # ---------- 3-5) insights, dashboard, roadmap ----------
-    step(3, "Gerando insights" + ("" if args.no_ai else " (regras + IA generativa)"))
+    step(3, "Gerando insights")
     by_client, ctx_by_client = defaultdict(list), defaultdict(list)
     for c in cols:
         by_client[c.client].append(c)
@@ -138,18 +122,9 @@ def main(argv=None):
     for client, cs in sorted(by_client.items()):
         res = analyze_client(cs, model=bundle if "pipeline" in bundle else None, model_meta=meta,
                              contexts=ctx_by_client.get(client))
-        if args.no_ai:
-            res["genai"] = {"available": False, "reason": "Análise rodada sem IA generativa (--no-ai)."}
-        else:
-            ids = [i["id"] for ph in res["pages"]["roadmap"]["phases"] for i in ph["items"]]
-            les = memory.lessons(args.knowledge, ids, client, (res.get("collected_at") or "")[:10])
-            res = genai.enrich(res, ROOT, cache, les)
-        res["memory"] = memory.stats(args.knowledge)
-        memory.record_analysis(args.knowledge, res)
         results.append((client, res))
         print(f"[ok] {client}: índice {res['summary']['health_index']} · {res['summary']['groups']} causas · "
-              f"contexto Word {'sim' if res['context'] else 'não'} · tendência {'sim' if res['trend']['available'] else 'não'} · "
-              f"IA {'sim' if res['genai'].get('available') else 'não'}")
+              f"contexto Word {'sim' if res['context'] else 'não'} · tendência {'sim' if res['trend']['available'] else 'não'}")
     step(4, "Montando o dashboard")
     index = []
     for client, res in results:
