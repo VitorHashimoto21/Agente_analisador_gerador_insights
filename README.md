@@ -38,7 +38,7 @@ O agente combina três camadas de IA: **machine learning** (rede neural que esti
 - **Quem decide o quê:** o sistema especialista continua decidindo o que é problema, a gravidade, a prioridade e a fase. A IA redige e contextualiza, e recebe instruções para usar só os fatos fornecidos.
 - **Como o agente aprende:** `conhecimento/experiencias.jsonl` guarda o que cada análise encontrou e o que foi resolvido ou persistiu na coleta seguinte. `conhecimento/feedback.jsonl` guarda as avaliações 👍/👎 e os comentários feitos nos cards. Nas próximas análises, o agente busca as experiências e o feedback das mesmas causas e os envia à IA, que adapta os textos (por exemplo, não repete um passo que alguém disse que não se aplica). É aprendizado por memória e retorno do usuário; o modelo de linguagem em si não é retreinado.
 - **Dois provedores:** **Claude** (Anthropic, nuvem, melhor texto) ou **Qwen3 8B local** pelo [Ollama](https://ollama.com): roda no próprio computador, nada sai da máquina, sem custo por uso e funciona offline. O 8B escreve textos mais simples; o agente usa lotes menores (3 causas por chamada), pede JSON ao Ollama, desliga o modo de raciocínio do Qwen3 (`/no_think`) e padroniza respostas fora do formato. Com GPU de 8 GB ou mais, uma análise leva poucos minutos; só com CPU, bem mais.
-- **IA local, instalação:** rode `instalar_ia_local.bat` (instala o Ollama, baixa o `qwen3:8b`, ~5 GB, e configura o agente) ou, manualmente, instale o Ollama e rode `ollama pull qwen3:8b`. No app: **IA generativa…** → Provedor → *Qwen3 8B local*. Outro modelo do Ollama (ex.: `qwen3:14b`) pode ser digitado no campo do modelo. Se o Ollama estiver fechado, a análise continua com os textos das regras e a tela avisa.
+- **IA local, instalação:** é automática. Na primeira vez, o `executar.bat` instala o Ollama, baixa o `qwen3:8b` (~5 GB) e deixa o agente usando a IA local. Também dá para rodar só `instalar_ia_local.bat` ou, manualmente, instale o Ollama e rode `ollama pull qwen3:8b`. No app: **IA generativa…** → Provedor → *Qwen3 8B local*. Outro modelo do Ollama (ex.: `qwen3:14b`) pode ser digitado no campo do modelo. Se o Ollama estiver fechado, a análise continua com os textos das regras e a tela avisa.
 - **Configuração do Claude:** no app, **IA generativa…** → chave da API da Anthropic (console.anthropic.com) e modelo (`claude-sonnet-5-5` recomendado; `claude-haiku-5-5` mais barato; `claude-opus-5-5` mais completo). A chave fica só no computador, em `config/ia.json` (fora do Git); a variável `ANTHROPIC_API_KEY` também funciona. Por variável de ambiente: `AGENTE_LLM_PROVIDER=local|claude`, `AGENTE_LLM_MODEL` e `OLLAMA_HOST`.
 - **Sem chave ou sem internet:** a análise funciona normalmente com os textos das regras.
 - **Custo e cache:** uma análise faz cerca de 1 chamada a cada 6 causas, mais 1 do resumo, e custa cerca de R$ 0,70 com o Sonnet 5.5. Reanalisar sem mudanças usa o cache (`output/.cache/genai`) e não chama a API. Estimativa mensal e anual por cenário em [docs/custos_ia.md](docs/custos_ia.md).
@@ -68,11 +68,18 @@ O agente combina três camadas de IA: **machine learning** (rede neural que esti
 
 ## Como rodar
 
-Pré-requisito: **Python 3.10+**. No Windows, o `executar.bat` baixa Java 21 e Maven portáteis se não estiverem instalados.
+Pré-requisito: só **Windows 10/11 com internet na primeira vez**. O `executar.bat` baixa o que faltar:
 
-**Windows:** dê dois cliques em `executar.bat`. Ele instala as bibliotecas do Python e abre o app **vazio**.
+| O quê | Como | Tamanho |
+|---|---|---|
+| Python 3.12 (se não houver 3.10+) | winget ou instalador do python.org, só para o usuário | ~25 MB |
+| Ollama + modelo Qwen3 8B (IA local) | winget ou instalador do ollama.com; `ollama pull qwen3:8b` | ~5,5 GB |
+| Java 21 e Maven | portáteis, na pasta `.tools` (o PATH do sistema não muda) | ~200 MB |
+| Bibliotecas do Python e JavaFX | pip e Maven | ~300 MB |
 
-**IA local (opcional):** dê dois cliques em `instalar_ia_local.bat` uma vez (Ollama + Qwen3 8B).
+Nas próximas vezes ele só confere, inicia o Ollama se estiver fechado e abre o app. Quem configurou o Claude no app não recebe o Ollama; para pular a IA local de propósito, defina `AGENTE_SEM_IA_LOCAL=1`.
+
+**Windows:** dê dois cliques em `executar.bat`. Na primeira vez ele prepara tudo (pode levar de 10 a 30 minutos, quase todo o tempo é o download do modelo) e abre o app **vazio**, já com a IA local ligada.
 
 **Usar o app:**
 1. Clique em **Enviar arquivos…** (ou arraste os arquivos para a janela).

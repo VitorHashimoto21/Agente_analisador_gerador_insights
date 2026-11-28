@@ -194,9 +194,16 @@ class _FakeOllama(BaseHTTPRequestHandler):
     def do_GET(self):
         self._send({"models": [{"name": "qwen3:8b"}]})
 
+    fail_gpu = False   # simula GPU sem suporte: erro 500 enquanto o pedido não for só CPU (num_gpu=0)
+
     def do_POST(self):
         req = _json.loads(self.rfile.read(int(self.headers["Content-Length"])))
         _FakeOllama.bodies.append(req)
+        if _FakeOllama.fail_gpu and req["options"].get("num_gpu") != 0:
+            self.send_response(500)
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+            return
         user = req["messages"][-1]["content"]
         body = _json.loads(user.split("DADOS:\n", 1)[1].rsplit("\n/no_think", 1)[0])
         if "causas" in body:   # 8B às vezes devolve "como_fazer" como texto: o agente deve normalizar
@@ -211,6 +218,7 @@ class _FakeOllama(BaseHTTPRequestHandler):
 @pytest.fixture
 def fake_ollama():
     _FakeOllama.bodies = []
+    _FakeOllama.fail_gpu = False
     srv = HTTPServer(("127.0.0.1", 0), _FakeOllama)
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     yield f"http://127.0.0.1:{srv.server_port}"
@@ -252,3 +260,14 @@ def test_genai_local_without_ollama_falls_back(cols, tmp_path, monkeypatch):
 def test_genai_local_model_missing(tmp_path, fake_ollama):
     assert genai.OllamaClient(fake_ollama).check("qwen3:8b") is None
     assert "ollama pull qwen3:14b" in genai.OllamaClient(fake_ollama).check("qwen3:14b")
+
+
+def test_genai_local_gpu_failure_falls_back_to_cpu(fake_ollama):
+    _FakeOllama.fail_gpu = True
+    c = genai.OllamaClient(fake_ollama)
+    msg = [{"role": "user", "content": "x\n\nDADOS:\n{}"}]
+    for _ in range(2):
+        r = c.create("qwen3:8b", 100, "sys", msg)
+        assert "Resumo local." in r.content[0].text
+    gpus = [b["options"].get("num_gpu") for b in _FakeOllama.bodies]
+    assert gpus == [None, 0, 0]          # 1ª falha na GPU, repete na CPU e as seguintes já vão direto na CPU

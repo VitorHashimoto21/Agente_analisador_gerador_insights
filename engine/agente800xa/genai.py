@@ -84,9 +84,10 @@ class OllamaClient:
     Usa só a biblioteca padrão (urllib): a IA local não exige nenhum pacote a mais no Python.
     """
 
-    def __init__(self, base_url: str = DEFAULT_LOCAL_URL, timeout: float = 900, num_ctx: int = LOCAL_CTX):
+    def __init__(self, base_url: str = DEFAULT_LOCAL_URL, timeout: float = 1800, num_ctx: int = LOCAL_CTX):
         self.base_url, self.timeout, self.num_ctx = base_url.rstrip("/"), timeout, num_ctx
         self.messages = self
+        self.cpu_only = False  # vira True se a GPU falhar; vale para as próximas chamadas desta análise
 
     def _req(self, path: str, body: dict | None = None, timeout: float | None = None) -> dict:
         data = json.dumps(body).encode() if body is not None else None
@@ -116,10 +117,20 @@ class OllamaClient:
             # "/no_think" desliga o modo de raciocínio do Qwen3: mais rápido e devolve só o JSON
             extra = "\n/no_think" if m["role"] == "user" else ""
             msgs.append({"role": m["role"], "content": m["content"] + extra})
-        out = self._req("/api/chat", {
-            "model": model, "messages": msgs, "stream": False, "format": "json", "think": False,
-            "options": {"num_ctx": self.num_ctx, "num_predict": max_tokens, "temperature": 0.3},
-        })
+        body = {"model": model, "messages": msgs, "stream": False, "format": "json", "think": False,
+                "options": {"num_ctx": self.num_ctx, "num_predict": max_tokens, "temperature": 0.3}}
+        if self.cpu_only:
+            body["options"]["num_gpu"] = 0
+        try:
+            out = self._req("/api/chat", body)
+        except urllib.error.HTTPError as exc:
+            # GPU sem suporte (driver antigo, VRAM pequena...) derruba o Ollama com erro 500 ao carregar o
+            # modelo. Tenta de novo só na CPU (num_gpu=0): mais lento, mas funciona em qualquer máquina.
+            if exc.code != 500 or self.cpu_only:
+                raise
+            self.cpu_only = True
+            body["options"]["num_gpu"] = 0
+            out = self._req("/api/chat", body)
         return SimpleNamespace(content=[SimpleNamespace(text=(out.get("message") or {}).get("content", ""))])
 
 
