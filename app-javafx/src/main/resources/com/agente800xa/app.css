@@ -1,62 +1,105 @@
-/* Tema claro, sóbrio. Cores de severidade sempre acompanhadas de texto (badge). */
+/*
+ * Tema ABB — identidade visual do Agente 800xA.
+ *
+ * Princípios
+ *  - Base branca e cinzas neutros; o vermelho ABB (#FF000F) é a assinatura da marca e aparece pouco:
+ *    logo, filete do cabeçalho, item ativo do menu e ação principal.
+ *  - Geometria reta (cantos de 2 px), sem sombras e sem gradientes decorativos.
+ *  - Severidade sempre com rótulo em texto (badge), nunca só cor. Contraste de texto >= 4,5:1.
+ *  - Gráficos de grandeza em grafite, para não competir com a marca nem com as cores de severidade.
+ */
 .root {
-    -fx-font-family: "Segoe UI", "Inter", "Helvetica", "Arial", sans-serif;
+    -fx-font-family: "Segoe UI", "Arial", "Helvetica", sans-serif;
     -fx-font-size: 13px;
-    -fx-background-color: #f4f5f7;
-    -c-ink: #1d2433;
-    -c-muted: #5b6474;
-    -c-line: #e1e4ea;
-    -c-brand: #ff000f;      /* vermelho de destaque */
-    -c-blue: #2563c9;
-    -c-crit: #c62828;
-    -c-high: #e8710a;
-    -c-med: #c99400;
+    -fx-background-color: #f5f5f5;
+    -c-ink: #262626;        /* texto principal */
+    -c-muted: #696969;      /* texto secundário (5,6:1 sobre branco) */
+    -c-line: #dcdcdc;       /* divisórias */
+    -c-soft: #f0f0f0;       /* fundos suaves */
+    -c-abb: #ff000f;        /* vermelho ABB: só marca */
+    -c-action: #da000e;     /* vermelho de ação (texto branco 5,3:1) */
+    -c-action-hover: #b8000b;
+    -c-graphite: #4b4b4b;   /* barras de gráfico */
+    -c-crit: #a8000b;
+    -c-high: #d65a00;
+    -c-med: #c49000;
     -c-low: #2e7d32;
+    -fx-focus-color: #262626;
+    -fx-faint-focus-color: #26262622;
 }
 
-.top-bar { -fx-background-color: #1d2433; }
-.app-title { -fx-text-fill: white; -fx-font-size: 18px; -fx-font-weight: bold; }
-.app-sub, .muted-light { -fx-text-fill: #b8c0cf; -fx-font-size: 12px; }
-.top-bar .button { -fx-background-color: #2f3a50; -fx-text-fill: white; -fx-background-radius: 6; }
-.top-bar .button:hover { -fx-background-color: #3d4b66; }
-.top-bar .label { -fx-text-fill: #dfe4ec; }
+/* ---------------- cabeçalho ---------------- */
+.top-bar { -fx-background-color: white; }
+.brand-divider { -fx-background-color: #bdbdbd; -fx-min-width: 1; -fx-pref-width: 1; -fx-max-width: 1; }
+.app-title { -fx-text-fill: -c-ink; -fx-font-size: 17px; -fx-font-weight: bold; }
+.app-sub { -fx-text-fill: -c-muted; -fx-font-size: 12px; }
+.top-bar .label { -fx-text-fill: -c-muted; }
+.top-bar .muted-light { -fx-text-fill: -c-muted; -fx-font-size: 12px; }
+.top-rule { -fx-background-color: -c-line; -fx-min-height: 1; -fx-pref-height: 1; -fx-max-height: 1; }
+.top-rule-accent { -fx-background-color: -c-abb; }
 
+/* ---------------- botões ---------------- */
+.button {
+    -fx-background-color: white; -fx-text-fill: -c-ink; -fx-border-color: #a8a8a8; -fx-border-width: 1;
+    -fx-background-radius: 2; -fx-border-radius: 2; -fx-padding: 6 14; -fx-cursor: hand;
+}
+.button:hover { -fx-background-color: -c-soft; -fx-border-color: -c-ink; }
+.button:pressed { -fx-background-color: #e4e4e4; }
+.button:focused { -fx-border-color: -c-ink; -fx-border-width: 2; -fx-padding: 5 13; }
+.button:disabled { -fx-opacity: 0.45; }
+.button.primary { -fx-background-color: -c-action; -fx-text-fill: white; -fx-border-color: -c-action; -fx-font-weight: bold; }
+.button.primary:hover { -fx-background-color: -c-action-hover; -fx-border-color: -c-action-hover; }
+.button.primary:focused { -fx-border-color: -c-ink; }
+.button.big { -fx-font-size: 15px; -fx-padding: 11 30; }
+.button.big:focused { -fx-padding: 10 29; }
+.button.danger { -fx-text-fill: -c-crit; -fx-border-color: -c-crit; }
+.button.danger:hover { -fx-background-color: #fbecec; }
+
+.combo-box { -fx-background-color: white; -fx-border-color: #a8a8a8; -fx-background-radius: 2; -fx-border-radius: 2; }
+.combo-box:focused { -fx-border-color: -c-ink; }
+.combo-box .list-cell { -fx-text-fill: -c-ink; }
+
+/* ---------------- navegação lateral ---------------- */
 .side-nav { -fx-background-color: white; -fx-border-color: transparent -c-line transparent transparent; }
+.nav-section { -fx-text-fill: -c-muted; -fx-font-size: 11.5px; -fx-padding: 4 14 8 14; }
 .nav-button {
-    -fx-background-color: transparent; -fx-alignment: center-left; -fx-padding: 10 12;
-    -fx-text-fill: -c-ink; -fx-font-size: 13.5px; -fx-background-radius: 6;
+    -fx-background-color: transparent; -fx-alignment: center-left; -fx-padding: 10 14 10 14;
+    -fx-text-fill: -c-ink; -fx-font-size: 13.5px; -fx-background-radius: 0;
+    -fx-border-color: transparent; -fx-border-width: 0 0 0 3; -fx-cursor: hand;
 }
-.nav-button:hover { -fx-background-color: #eef1f6; }
-.nav-button:selected { -fx-background-color: #e8effc; -fx-text-fill: -c-blue; -fx-font-weight: bold; }
+.nav-button:hover { -fx-background-color: -c-soft; }
+.nav-button:focused { -fx-border-color: transparent transparent transparent #a8a8a8; }
+.nav-button:selected { -fx-background-color: -c-soft; -fx-font-weight: bold; -fx-border-color: transparent transparent transparent -c-abb; }
 
-.content, .content > .viewport { -fx-background-color: #f4f5f7; }
-.h1 { -fx-font-size: 24px; -fx-font-weight: bold; -fx-text-fill: -c-ink; }
-.h2 { -fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: -c-ink; -fx-padding: 8 0 0 0; }
-.headline { -fx-font-size: 15px; -fx-text-fill: -c-ink; -fx-background-color: #e8effc; -fx-padding: 12 14; -fx-background-radius: 8; }
+/* ---------------- conteúdo ---------------- */
+.content, .content > .viewport { -fx-background-color: #f5f5f5; }
+.h1 { -fx-font-size: 26px; -fx-font-weight: bold; -fx-text-fill: -c-ink; }
+.h2 { -fx-font-size: 16.5px; -fx-font-weight: bold; -fx-text-fill: -c-ink; -fx-padding: 10 0 0 0; }
+.headline {
+    -fx-font-size: 15px; -fx-text-fill: -c-ink; -fx-background-color: white; -fx-padding: 14 16;
+    -fx-border-color: transparent transparent transparent -c-ink; -fx-border-width: 0 0 0 3;
+}
 .body { -fx-text-fill: -c-ink; -fx-font-size: 13.5px; }
 .muted { -fx-text-fill: -c-muted; -fx-font-size: 12.5px; }
 .mono { -fx-font-family: "Consolas", "Menlo", monospace; -fx-font-size: 11.5px; -fx-text-fill: -c-muted; }
 
-.card {
-    -fx-background-color: white; -fx-background-radius: 10; -fx-border-color: -c-line; -fx-border-radius: 10;
-    -fx-padding: 14;
-}
-.cause { -fx-border-color: -c-line -c-line -c-line -c-blue; -fx-border-width: 1 1 1 4; }
+.card { -fx-background-color: white; -fx-background-radius: 2; -fx-border-color: -c-line; -fx-border-radius: 2; -fx-padding: 16; }
+.cause { -fx-border-color: -c-line -c-line -c-line -c-ink; -fx-border-width: 1 1 1 3; }
 
 .tile {
-    -fx-background-color: white; -fx-background-radius: 10; -fx-border-radius: 10; -fx-padding: 12 14;
-    -fx-border-color: -c-line -c-line -c-line -c-muted; -fx-border-width: 1 1 1 5;
+    -fx-background-color: white; -fx-background-radius: 2; -fx-border-radius: 2; -fx-padding: 14 16;
+    -fx-border-color: #7a7a7a -c-line -c-line -c-line; -fx-border-width: 3 1 1 1;
 }
 .tile-value { -fx-font-size: 24px; -fx-font-weight: bold; -fx-text-fill: -c-ink; }
 .tile-label { -fx-text-fill: -c-muted; -fx-font-size: 12px; }
-.tile.lvl-critica { -fx-border-color: -c-line -c-line -c-line -c-crit; }
-.tile.lvl-alta { -fx-border-color: -c-line -c-line -c-line -c-high; }
-.tile.lvl-media { -fx-border-color: -c-line -c-line -c-line -c-med; }
-.tile.lvl-baixa { -fx-border-color: -c-line -c-line -c-line -c-low; }
+.tile.lvl-critica { -fx-border-color: -c-crit -c-line -c-line -c-line; }
+.tile.lvl-alta { -fx-border-color: -c-high -c-line -c-line -c-line; }
+.tile.lvl-media { -fx-border-color: -c-med -c-line -c-line -c-line; }
+.tile.lvl-baixa { -fx-border-color: -c-low -c-line -c-line -c-line; }
 
 .insight {
-    -fx-background-color: white; -fx-background-radius: 10; -fx-border-radius: 10; -fx-padding: 14 16;
-    -fx-border-width: 1 1 1 5; -fx-border-color: -c-line;
+    -fx-background-color: white; -fx-background-radius: 2; -fx-border-radius: 2; -fx-padding: 16 18;
+    -fx-border-width: 1 1 1 4; -fx-border-color: -c-line;
 }
 .insight.lvl-critica { -fx-border-color: -c-line -c-line -c-line -c-crit; }
 .insight.lvl-alta { -fx-border-color: -c-line -c-line -c-line -c-high; }
@@ -64,63 +107,81 @@
 .insight.lvl-baixa { -fx-border-color: -c-line -c-line -c-line -c-low; }
 .card-title { -fx-font-size: 15px; -fx-font-weight: bold; -fx-text-fill: -c-ink; }
 .rank { -fx-font-size: 13px; -fx-font-weight: bold; -fx-text-fill: -c-muted; -fx-min-width: 18; }
-.action { -fx-text-fill: #0f3d8a; -fx-font-size: 13.5px; -fx-font-weight: bold; }
+.action { -fx-text-fill: -c-ink; -fx-font-size: 13.5px; -fx-font-weight: bold; }
 
-.badge { -fx-font-size: 10.5px; -fx-font-weight: bold; -fx-padding: 2 7; -fx-background-radius: 10; -fx-text-fill: white; }
+.badge { -fx-font-size: 11px; -fx-font-weight: bold; -fx-padding: 2 8; -fx-background-radius: 2; -fx-text-fill: white; }
 .badge.lvl-critica { -fx-background-color: -c-crit; }
 .badge.lvl-alta { -fx-background-color: -c-high; }
-.badge.lvl-media { -fx-background-color: -c-med; -fx-text-fill: #1d2433; }
+.badge.lvl-media { -fx-background-color: -c-med; -fx-text-fill: #262626; }
 .badge.lvl-baixa { -fx-background-color: -c-low; }
-.chip { -fx-font-size: 11px; -fx-padding: 2 8; -fx-background-radius: 10; -fx-background-color: #eef1f6; -fx-text-fill: -c-muted; }
-.chip-ok { -fx-background-color: #e3f3e5; -fx-text-fill: #1f6b26; -fx-font-weight: bold; }
+.chip { -fx-font-size: 11.5px; -fx-padding: 2 8; -fx-background-radius: 2; -fx-background-color: -c-soft; -fx-text-fill: -c-muted; }
+.chip-ok { -fx-background-color: #e6f2e7; -fx-text-fill: #1f6b26; -fx-font-weight: bold; }
+.chip-warn { -fx-background-color: #fdf0e3; -fx-text-fill: #8f4200; -fx-font-weight: bold; }
 
-.link-button { -fx-background-color: transparent; -fx-text-fill: -c-blue; -fx-padding: 0; -fx-cursor: hand; }
-.link-button:hover { -fx-underline: true; }
+.link-button { -fx-background-color: transparent; -fx-border-color: transparent; -fx-text-fill: -c-action; -fx-padding: 0; -fx-cursor: hand; -fx-font-weight: bold; }
+.link-button:hover { -fx-underline: true; -fx-background-color: transparent; }
+.link-button:focused { -fx-border-color: transparent; -fx-underline: true; -fx-padding: 0; }
 
-.details > .title { -fx-background-color: #f7f8fa; -fx-text-fill: -c-muted; }
-.details > .content { -fx-background-color: #fbfcfd; -fx-border-color: -c-line; }
+.details > .title { -fx-background-color: #f7f7f7; -fx-text-fill: -c-muted; -fx-background-radius: 0; }
+.details > .content { -fx-background-color: #fbfbfb; -fx-border-color: -c-line; }
 
-.table-view { -fx-background-color: white; -fx-border-color: -c-line; -fx-font-size: 12.5px; }
-.table-view .column-header { -fx-background-color: #f2f4f7; }
+/* ---------------- tabelas ---------------- */
+.table-view { -fx-background-color: white; -fx-border-color: -c-line; -fx-font-size: 12.5px; -fx-table-cell-border-color: #ececec; }
+.table-view .column-header-background { -fx-background-color: #262626; }
+.table-view .column-header { -fx-background-color: #262626; -fx-border-color: transparent #3d3d3d transparent transparent; -fx-size: 30; }
+.table-view .column-header .label { -fx-text-fill: white; -fx-font-weight: bold; -fx-alignment: center-left; }
+.table-view .filler { -fx-background-color: #262626; }
+.table-row-cell:odd { -fx-background-color: #fafafa; }
+.table-row-cell:selected { -fx-background-color: #ececec; }
+.table-row-cell:selected .text { -fx-fill: #262626; }
 .cell-lvl-critica { -fx-text-fill: -c-crit; -fx-font-weight: bold; }
-.cell-lvl-alta { -fx-text-fill: -c-high; -fx-font-weight: bold; }
-.cell-lvl-media { -fx-text-fill: #8a6700; }
+.cell-lvl-alta { -fx-text-fill: #b04a00; -fx-font-weight: bold; }
+.cell-lvl-media { -fx-text-fill: #7d5c00; }
 .cell-lvl-baixa { -fx-text-fill: -c-low; }
 
+/* ---------------- gráficos ---------------- */
 .chart-card { -fx-padding: 0; }
 .chart-title { -fx-font-size: 13.5px; -fx-font-weight: bold; -fx-text-fill: -c-ink; }
 .chart-plot-background { -fx-background-color: white; }
-.chart-vertical-grid-lines, .chart-horizontal-grid-lines { -fx-stroke: #edf0f4; }
+.chart-vertical-grid-lines, .chart-horizontal-grid-lines { -fx-stroke: #eeeeee; }
+.chart-alternative-row-fill, .chart-alternative-column-fill { -fx-fill: transparent; }
 .axis-label { -fx-text-fill: -c-muted; -fx-font-size: 11.5px; }
 .axis { -fx-tick-label-fill: -c-muted; -fx-tick-label-font-size: 11.5px; }
-.default-color0.chart-bar { -fx-bar-fill: -c-blue; -fx-background-radius: 0 3 3 0; }
-.bar-primary { -fx-bar-fill: -c-blue; -fx-background-color: -c-blue; }
-.bar-secondary { -fx-bar-fill: #5b6474; -fx-background-color: #5b6474; }
+.default-color0.chart-bar { -fx-bar-fill: -c-graphite; -fx-background-radius: 0; }
+.bar-primary { -fx-bar-fill: -c-graphite; -fx-background-color: -c-graphite; }
+.bar-secondary { -fx-bar-fill: #9a9a9a; -fx-background-color: #9a9a9a; }
 .bar-critical { -fx-bar-fill: -c-crit; -fx-background-color: -c-crit; }
 .bar-ok { -fx-bar-fill: -c-low; -fx-background-color: -c-low; }
-.chart-symbol, .default-color0.chart-symbol { -fx-background-color: #2563c9; -fx-background-radius: 6; -fx-padding: 5; -fx-opacity: 0.85; }
+.chart-symbol, .default-color0.chart-symbol { -fx-background-color: #4b4b4b, white; -fx-background-insets: 0, 2; -fx-background-radius: 6; -fx-padding: 5; }
+.chart-pie-label { -fx-fill: -c-ink; }
 .pie-critical { -fx-pie-color: -c-crit; }
 .pie-high { -fx-pie-color: -c-high; }
 .pie-medium { -fx-pie-color: -c-med; }
 
-/* botões de ação, tela inicial e log do motor */
-.top-bar .button.primary, .button.primary { -fx-background-color: -c-blue; -fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 6; }
-.top-bar .button.primary:hover, .button.primary:hover { -fx-background-color: #1d4fa6; }
-.button.big { -fx-font-size: 15px; -fx-padding: 10 26; }
-.drop-zone { -fx-border-style: dashed; -fx-border-color: #9db4dd; -fx-border-width: 2; -fx-background-color: #fbfcff; }
+/* ---------------- tela inicial e processamento ---------------- */
+.welcome { -fx-background-image: url("fundo_abb.jpg"); -fx-background-size: cover; -fx-background-position: center center; }
+.welcome-card { -fx-background-color: white; -fx-border-color: -c-line; -fx-border-width: 1; }
+.welcome-title { -fx-font-size: 28px; -fx-font-weight: bold; -fx-text-fill: -c-ink; }
+.drop-zone { -fx-border-style: segments(6, 4); -fx-border-color: #a8a8a8; -fx-border-width: 1.5; -fx-background-color: #fafafa; }
+.drop-zone-label { -fx-text-fill: -c-muted; -fx-font-size: 13px; }
+.file-type { -fx-text-fill: -c-ink; -fx-font-weight: bold; -fx-font-size: 13px; }
 .log { -fx-font-family: "Consolas", "Menlo", monospace; -fx-font-size: 11.5px; }
+.progress-indicator { -fx-progress-color: -c-abb; }
 
-/* etapas, roadmap, ABB */
-.step { -fx-padding: 4 10; -fx-background-radius: 12; -fx-background-color: #eef1f6; -fx-text-fill: -c-muted; -fx-font-size: 12px; }
-.step-done { -fx-background-color: #e3f3e5; -fx-text-fill: #1f6b26; }
-.step-now { -fx-background-color: -c-blue; -fx-text-fill: white; -fx-font-weight: bold; }
-.button.danger { -fx-background-color: white; -fx-text-fill: -c-crit; -fx-border-color: -c-crit; -fx-border-radius: 6; -fx-background-radius: 6; }
-.chip-warn { -fx-background-color: #fff1de; -fx-text-fill: #9a5200; -fx-font-weight: bold; }
-.how { -fx-background-color: #f7f9fc; -fx-background-radius: 6; -fx-padding: 8 10; }
+.step { -fx-padding: 5 12; -fx-background-radius: 2; -fx-background-color: -c-soft; -fx-text-fill: -c-muted; -fx-font-size: 12px; }
+.step-done { -fx-background-color: #e6f2e7; -fx-text-fill: #1f6b26; }
+.step-now { -fx-background-color: #262626; -fx-text-fill: white; -fx-font-weight: bold; }
+
+/* ---------------- roadmap e recomendações ABB ---------------- */
+.how { -fx-background-color: #f7f7f7; -fx-background-radius: 0; -fx-padding: 10 12; }
 .how > .label:first-child { -fx-font-weight: bold; -fx-text-fill: -c-ink; }
-.abb-box { -fx-background-color: #fff8f0; -fx-background-radius: 6; -fx-padding: 8 10; -fx-border-color: #f5d9b8; -fx-border-radius: 6; }
+.abb-box {
+    -fx-background-color: white; -fx-padding: 10 12; -fx-border-color: -c-line -c-line -c-line -c-abb; -fx-border-width: 1 1 1 3;
+}
 .abb-kpi { -fx-font-weight: bold; -fx-text-fill: -c-ink; -fx-font-size: 12px; }
-.abb-rec { -fx-text-fill: #0f3d8a; -fx-font-size: 12.5px; }
+.abb-rec { -fx-text-fill: -c-ink; -fx-font-size: 12.5px; }
 .phase-agora { -fx-text-fill: -c-crit; }
-.phase-curto { -fx-text-fill: -c-high; }
+.phase-curto { -fx-text-fill: #b04a00; }
 
+.scroll-bar:vertical .thumb, .scroll-bar:horizontal .thumb { -fx-background-color: #c4c4c4; -fx-background-radius: 0; }
+.scroll-bar { -fx-background-color: transparent; }

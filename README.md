@@ -165,3 +165,7 @@ Os scripts `src/EDA_800xA/` (`run_all.sh`) geram as tabelas de `data/800xA/proce
 - **Variáveis mais relevantes:** softwares de terceiros, conexões estabelecidas, memória virtual dos processos, eventos críticos do log, RAM usada e serviços monitorados.
 - **Rede neural:** só supera a média quando é pequena, regularizada e recebe poucas features.
 - **Generalização:** nenhum modelo generaliza bem para um cliente novo (efeito cliente).
+
+## Identidade visual
+
+App e relatório PDF seguem a identidade ABB (logo, vermelho ABB `#FF000F` como assinatura, base branca e cinzas, a linha com curva da marca). Tokens e arquivos em [docs/branding/LEIAME.md](docs/branding/LEIAME.md).

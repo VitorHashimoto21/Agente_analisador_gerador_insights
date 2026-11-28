@@ -226,7 +226,7 @@ public final class Pages {
         pie.setPrefHeight(300);
         for (PieChart.Data d : pie.getData()) {
             String k = d.getName().split(" ")[0];
-            d.getNode().setStyle("-fx-pie-color: " + (k.equals("crítico") ? "#c62828" : k.equals("planejar") ? "#e8710a" : "#c99400") + ";");
+            d.getNode().setStyle("-fx-pie-color: " + (k.equals("crítico") ? "#a8000b" : k.equals("planejar") ? "#d65a00" : "#c49000") + ";");
         }
         List<Map<String, Object>> roll = maps(p, "rollups_by_asset");
         List<String> rc = new ArrayList<>(); List<Double> rv = new ArrayList<>();

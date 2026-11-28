@@ -29,6 +29,8 @@ import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.ToggleButton;
 import javafx.scene.control.ToggleGroup;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
 import javafx.scene.image.PixelReader;
 import javafx.scene.image.WritableImage;
 import javafx.scene.input.TransferMode;
@@ -36,6 +38,7 @@ import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
+import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.stage.FileChooser;
 import javafx.stage.Stage;
@@ -104,7 +107,8 @@ public class App extends Application {
         enableDragAndDrop();
         Scene scene = new Scene(shell, 1360, 860);
         scene.getStylesheets().add(getClass().getResource("/com/agente800xa/app.css").toExternalForm());
-        stage.setTitle("Agente 800xA – Insights");
+        stage.setTitle("ABB Agente 800xA – Insights");
+        stage.getIcons().add(new Image(getClass().getResourceAsStream("/com/agente800xa/abb_logo.png")));
         stage.setScene(scene);
         if (snap >= 0) {
             loadIndex();
@@ -116,12 +120,26 @@ public class App extends Application {
     }
 
     // ---------------- layout ----------------
+    static final double NAV_WIDTH = 236;
+
     private Node topBar() {
+        ImageView logo = new ImageView(new Image(getClass().getResourceAsStream("/com/agente800xa/abb_logo.png")));
+        logo.setFitHeight(28);
+        logo.setPreserveRatio(true);
+        logo.setSmooth(true);
+        Region divider = new Region();
+        divider.getStyleClass().add("brand-divider");
+        divider.setPrefHeight(34);
+        divider.setMaxHeight(34);
         Label title = new Label("Agente 800xA");
         title.getStyleClass().add("app-title");
-        Label sub = new Label("Insights de KPIs ABB System 800xA");
+        Label sub = new Label("Insights de KPIs do System 800xA");
         sub.getStyleClass().add("app-sub");
-        VBox brand = new VBox(0, title, sub);
+        VBox names = new VBox(0, title, sub);
+        names.setAlignment(Pos.CENTER_LEFT);
+        HBox brand = new HBox(16, logo, divider, names);
+        brand.setAlignment(Pos.CENTER_LEFT);
+        brand.setMinWidth(Region.USE_PREF_SIZE);
         clientBox.setOnAction(e -> { if (clientBox.getValue() != null) loadClient(clientBox.getValue()); });
         clientBox.setPrefWidth(180);
         clientBox.setPromptText("—");
@@ -135,24 +153,35 @@ public class App extends Application {
         reportBtn.setDisable(analysis == null);
         Region sp = new Region();
         HBox.setHgrow(sp, Priority.ALWAYS);
-        Label cl = new Label("Cliente:");
+        Label cl = new Label("Cliente");
         HBox bar = new HBox(12, brand, sp, status, collectedLabel, cl, clientBox, importBtn, retrainBtn, reportBtn);
         bar.setAlignment(Pos.CENTER_LEFT);
-        bar.setPadding(new Insets(10, 18, 10, 18));
+        bar.setPadding(new Insets(12, 20, 12, 22));
         bar.getStyleClass().add("top-bar");
         collectedLabel.getStyleClass().add("muted-light");
         status.getStyleClass().add("muted-light");
         status.setMaxWidth(420);
-        return bar;
+        // filete: trecho vermelho ABB alinhado ao menu lateral + linha cinza no resto
+        Region accent = new Region();
+        accent.getStyleClass().add("top-rule-accent");
+        accent.setMinSize(NAV_WIDTH, 3);
+        accent.setPrefSize(NAV_WIDTH, 3);
+        accent.setMaxHeight(3);
+        Region rule = new Region();
+        rule.getStyleClass().add("top-rule");
+        HBox.setHgrow(rule, Priority.ALWAYS);
+        HBox rules = new HBox(accent, rule);
+        rules.setAlignment(Pos.BOTTOM_LEFT);
+        rules.setStyle("-fx-background-color: white;");
+        return new VBox(bar, rules);
     }
 
     private Node sideNav() {
         VBox v = new VBox(4);
-        v.setPadding(new Insets(16, 10, 16, 10));
+        v.setPadding(new Insets(18, 0, 16, 0));
         v.getStyleClass().add("side-nav");
-        int n = 1;
         for (Map.Entry<String, String> e : PAGES.entrySet()) {
-            ToggleButton b = new ToggleButton(n++ + "  " + e.getValue());
+            ToggleButton b = new ToggleButton(e.getValue());
             b.setToggleGroup(nav);
             b.setMaxWidth(Double.MAX_VALUE);
             b.getStyleClass().add("nav-button");
@@ -161,28 +190,47 @@ public class App extends Application {
             v.getChildren().add(b);
         }
         navButtons.get("visao_geral").setSelected(true);
-        v.setPrefWidth(230);
+        v.setPrefWidth(NAV_WIDTH);
+        v.setMinWidth(NAV_WIDTH);
         return v;
     }
 
-    /** Tela inicial: nada analisado ainda. */
+    /** Tela inicial: nada analisado ainda. Fundo com a identidade ABB e o cartão de envio. */
     private void showWelcome() {
         analysis = null;
         reportBtn.setDisable(true);
         shell.setLeft(null);
         clientBox.getItems().clear();
         collectedLabel.setText("");
-        Label h = Ui.h1("Envie os arquivos da coleta (fingerprint) para começar");
-        Label t = Ui.text("Selecione o Excel com os dados (.xlsx “todos os KPIs”) e o Word com o contexto (.docx “Performance Detailed”) "
-                + "exportados do MCS Analyzer, ou arraste os arquivos para esta janela. O agente faz a análise preditiva, gera os insights, "
-                + "monta o dashboard e o roadmap de ações de cada cliente.");
-        t.setMaxWidth(640);
-        Label tip = Ui.muted("Dica: envie mais de uma coleta do mesmo cliente (datas diferentes) para ver a tendência entre avaliações.");
-        tip.setMaxWidth(640);
+        Label h = new Label("Envie a coleta do cliente para começar");
+        h.getStyleClass().add("welcome-title");
+        h.setWrapText(true);
+        Label t = Ui.text("O agente faz a análise preditiva, gera os insights, monta o dashboard e o roadmap de ações. "
+                + "Cada coleta exportada do MCS Analyzer tem dois arquivos; envie os dois juntos.");
+        t.setMaxWidth(600);
+
+        Label xl = new Label("Excel com os dados");
+        xl.getStyleClass().add("file-type");
+        Label xlh = Ui.muted("“Cliente X - todos os KPIs.xlsx”");
+        Label wd = new Label("Word com o contexto");
+        wd.getStyleClass().add("file-type");
+        Label wdh = Ui.muted("“…Performance_Detailed….docx”");
+        VBox c1 = new VBox(2, xl, xlh), c2 = new VBox(2, wd, wdh);
+        HBox types = new HBox(40, c1, c2);
+        types.setAlignment(Pos.CENTER);
         Button b = new Button("Enviar arquivos…");
         b.getStyleClass().addAll("primary", "big");
         b.setOnAction(e -> chooseFiles());
-        VBox box = new VBox(16, h, t, b, tip);
+        Label drop = new Label("ou arraste os arquivos para esta janela");
+        drop.getStyleClass().add("drop-zone-label");
+        VBox zone = new VBox(18, types, b, drop);
+        zone.setAlignment(Pos.CENTER);
+        zone.setPadding(new Insets(28, 24, 26, 24));
+        zone.getStyleClass().add("drop-zone");
+
+        Label tip = Ui.muted("Com duas ou mais coletas do mesmo cliente, em datas diferentes, o agente mostra a tendência entre as avaliações.");
+        tip.setMaxWidth(600);
+        VBox box = new VBox(18, h, t, zone, tip);
         int n = libraryCount();
         if (n > 0) {
             Button open = new Button("Abrir análise da biblioteca");
@@ -190,17 +238,24 @@ public class App extends Application {
             Button clr = new Button("Limpar biblioteca…");
             clr.getStyleClass().add("danger");
             clr.setOnAction(e -> confirmClear());
+            open.setMinWidth(Region.USE_PREF_SIZE);
+            clr.setMinWidth(Region.USE_PREF_SIZE);
+            Label lib = Ui.muted("Biblioteca: " + n + " arquivo(s) já enviados. Novos envios são somados, sem sobrescrever.");
             HBox libBtns = new HBox(10, open, clr);
-            libBtns.setAlignment(Pos.CENTER);
-            box.getChildren().addAll(Ui.muted("Biblioteca: " + n + " arquivo(s) já enviado(s). Novos envios são somados a eles, sem sobrescrever."), libBtns);
+            libBtns.setAlignment(Pos.CENTER_LEFT);
+            Region sep = new Region();
+            sep.getStyleClass().add("top-rule");
+            box.getChildren().addAll(sep, new VBox(10, lib, libBtns));
         }
-        box.setAlignment(Pos.CENTER);
-        box.getStyleClass().addAll("card", "drop-zone");
-        box.setMaxWidth(760);
-        box.setPadding(new Insets(40));
-        VBox wrap = new VBox(box);
-        wrap.setAlignment(Pos.CENTER);
-        wrap.setPadding(new Insets(80, 24, 24, 24));
+        box.setAlignment(Pos.CENTER_LEFT);
+        box.getStyleClass().add("welcome-card");
+        box.setMaxWidth(720);
+        box.setMaxHeight(Region.USE_PREF_SIZE);
+        box.setPadding(new Insets(36, 40, 32, 40));
+        StackPane wrap = new StackPane(box);
+        wrap.getStyleClass().add("welcome");
+        wrap.setPadding(new Insets(40, 24, 40, 24));
+        wrap.minHeightProperty().bind(content.heightProperty().subtract(2));
         content.setContent(wrap);
     }
 
