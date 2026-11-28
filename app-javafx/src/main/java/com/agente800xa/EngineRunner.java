@@ -40,6 +40,12 @@ public final class EngineRunner {
 
     public static File library(File root) { return new File(root, "biblioteca"); }
 
+    /** Registra o feedback do usuário na memória do agente (conhecimento/feedback.jsonl). */
+    public static int feedback(File root, String client, String cause, String rating, String comment, String text) throws Exception {
+        return run(root, List.of(pythonCommand(), "-m", "agente800xa", "feedback", "--client", client, "--cause", cause,
+                "--rating", rating, "--comment", comment == null ? "" : comment, "--text", text == null ? "" : text), l -> {});
+    }
+
     private static int run(File root, List<String> cmd, Consumer<String> log) throws Exception {
         ProcessBuilder pb = new ProcessBuilder(cmd).directory(new File(root, "engine")).redirectErrorStream(true);
         pb.environment().put("PYTHONIOENCODING", "utf-8");

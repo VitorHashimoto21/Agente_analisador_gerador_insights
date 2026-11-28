@@ -114,3 +114,58 @@ def test_roadmap_with_context(cols):
     assert any(i["id"] == "coleta" for i in items)          # nós não coletados (do Word) viram ação imediata
     assert any(i["abb"] for i in items)                      # recomendações ABB do Word anexadas
     assert a["context"]["company"]["Name of Plant"] == "Laplace Plant"
+
+
+# ---------------- IA generativa (cliente simulado) e memória ----------------
+import json as _json
+import re as _re
+from types import SimpleNamespace
+
+from agente800xa import genai, memory
+
+
+class FakeClaude:
+    """Imita anthropic.Anthropic().messages.create devolvendo JSON no formato pedido."""
+    def __init__(self):
+        self.messages = self
+        self.prompts = []
+
+    def create(self, model, max_tokens, system, messages):
+        txt = messages[0]["content"]
+        self.prompts.append(txt)
+        body = _json.loads(txt.split("DADOS:\n", 1)[1])
+        if "causas" in body:
+            out = {"causas": {c["id"]: {"insight": f"IA: {c['titulo']} afeta {c['ativos_afetados']} ativos.",
+                                        "por_que_importa": "impacto", "acao_imediata": "agir", "como_fazer": ["a", "b", "c"],
+                                        "risco_se_nao_agir": "risco", "confianca": "alta"} for c in body["causas"]}}
+        else:
+            out = {"resumo_executivo": "Resumo IA.", "roadmap_intro": "Intro IA.", "destaques": ["x"]}
+        return SimpleNamespace(content=[SimpleNamespace(text="```json\n" + _json.dumps(out, ensure_ascii=False) + "\n```")])
+
+
+def test_genai_enrich_and_memory(cols, tmp_path):
+    kdir = str(tmp_path / "conhecimento")
+    a = analyze_client([cols["Laplace"]])
+    memory.record_feedback(kdir, "Laplace", "dns", "down", "o passo de flushdns não se aplica aqui")
+    ids = [i["id"] for ph in a["pages"]["roadmap"]["phases"] for i in ph["items"]]
+    les = memory.lessons(kdir, ids, "Laplace", "2026-11-01")
+    assert "dns" in les and "não se aplica" in les["dns"]["feedback"][0]
+    fake = FakeClaude()
+    root = str(tmp_path)
+    os.environ.pop("ANTHROPIC_API_KEY", None)
+    out = genai.enrich(a, root, str(tmp_path / "cache"), les, log=lambda *_: None, client=fake)
+    assert out["genai"]["available"] and out["genai"]["summary"] == "Resumo IA."
+    items = [i for ph in out["pages"]["roadmap"]["phases"] for i in ph["items"]]
+    assert all(i.get("ai", {}).get("insight", "").startswith("IA:") for i in items)
+    assert any("não se aplica" in p for p in fake.prompts)          # feedback chegou ao prompt
+    n_calls = len(fake.prompts)
+    genai.enrich(analyze_client([cols["Laplace"]]), root, str(tmp_path / "cache"), les, log=lambda *_: None, client=fake)
+    assert len(fake.prompts) == n_calls                              # segunda vez: cache, sem chamar a API
+    memory.record_analysis(kdir, out)
+    assert memory.stats(kdir)["analyses"] == 1
+
+
+def test_genai_without_key_falls_back(cols, tmp_path):
+    os.environ.pop("ANTHROPIC_API_KEY", None)
+    a = genai.enrich(analyze_client([cols["Laplace"]]), str(tmp_path), str(tmp_path / "c"), {}, log=lambda *_: None)
+    assert a["genai"]["available"] is False and "chave" in a["genai"]["reason"].lower()

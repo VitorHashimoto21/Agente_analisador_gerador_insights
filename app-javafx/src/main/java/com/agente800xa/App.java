@@ -93,6 +93,15 @@ public class App extends Application {
     @Override
     public void start(Stage stage) throws Exception {
         root = findRoot();
+        Ui.feedback = (cause, rating, comment, text) -> {
+            String client = analysis == null ? "" : str(analysis, "client");
+            Thread th = new Thread(() -> {
+                try { EngineRunner.feedback(root, client, cause, rating, comment, text); }
+                catch (Exception ex) { Platform.runLater(() -> status.setText("Não foi possível salvar o feedback: " + ex.getMessage())); }
+            }, "feedback");
+            th.setDaemon(true);
+            th.start();
+        };
         List<String> raw = getParameters().getRaw();
         int snap = raw.indexOf("--snapshot");
         shell.setTop(topBar());
@@ -127,12 +136,15 @@ public class App extends Application {
         Button importBtn = new Button("Enviar arquivos…");
         importBtn.getStyleClass().add("primary");
         importBtn.setOnAction(e -> chooseFiles());
-        retrainBtn.setOnAction(e -> runEngine(List.of(), true));
+        retrainBtn.setText("Reanalisar");
+        retrainBtn.setOnAction(e -> runEngine(List.of(), false));
         retrainBtn.setDisable(libraryCount() == 0);
+        Button aiBtn = new Button("IA generativa…");
+        aiBtn.setOnAction(e -> aiSettings());
         Region sp = new Region();
         HBox.setHgrow(sp, Priority.ALWAYS);
         Label cl = new Label("Cliente:");
-        HBox bar = new HBox(12, brand, sp, status, collectedLabel, cl, clientBox, importBtn, retrainBtn);
+        HBox bar = new HBox(12, brand, sp, status, collectedLabel, cl, clientBox, importBtn, retrainBtn, aiBtn);
         bar.setAlignment(Pos.CENTER_LEFT);
         bar.setPadding(new Insets(10, 18, 10, 18));
         bar.getStyleClass().add("top-bar");
@@ -406,6 +418,61 @@ public class App extends Application {
         t.setOnSucceeded(e -> { busy = false; indexJson = null; retrainBtn.setDisable(true); status.setText("Biblioteca esvaziada."); showWelcome(); });
         t.setOnFailed(e -> { busy = false; status.setText("Não foi possível limpar a biblioteca."); });
         new Thread(t, "clear").start();
+    }
+
+    // ---------------- configuração da IA generativa ----------------
+    private File aiConfigFile() { return new File(root, "config/ia.json"); }
+
+    private Map<String, Object> readAiConfig() {
+        try {
+            File f = aiConfigFile();
+            if (f.exists()) return obj(Json.parse(Files.readString(f.toPath(), StandardCharsets.UTF_8)));
+        } catch (Exception ignored) { }
+        return new LinkedHashMap<>();
+    }
+
+    private static String jsonStr(String s) {
+        StringBuilder b = new StringBuilder("\"");
+        for (char c : s.toCharArray()) {
+            if (c == '"' || c == '\\') b.append('\\').append(c);
+            else if (c < 0x20) b.append(String.format("\\u%04x", (int) c));
+            else b.append(c);
+        }
+        return b.append('"').toString();
+    }
+
+    private void aiSettings() {
+        Map<String, Object> cfg = readAiConfig();
+        javafx.scene.control.Dialog<javafx.scene.control.ButtonType> d = new javafx.scene.control.Dialog<>();
+        d.setTitle("IA generativa");
+        d.setHeaderText("Textos individuais por causa e contexto com o Claude (Anthropic)");
+        javafx.scene.control.CheckBox on = new javafx.scene.control.CheckBox("Usar IA generativa nas análises");
+        on.setSelected(!Boolean.FALSE.equals(cfg.get("enabled")));
+        javafx.scene.control.PasswordField key = new javafx.scene.control.PasswordField();
+        key.setPromptText(str(cfg, "api_key").isEmpty() ? "sk-ant-..." : "chave já salva (deixe em branco para manter)");
+        ComboBox<String> model = new ComboBox<>();
+        model.getItems().addAll("claude-sonnet-5-5", "claude-haiku-5-5", "claude-opus-5-5");
+        model.setValue(str(cfg, "model").isEmpty() ? "claude-sonnet-5-5" : str(cfg, "model"));
+        Label info = Ui.muted("Sonnet: equilíbrio entre qualidade e custo (recomendado). Haiku: mais rápido e barato. Opus: mais completo.\n"
+                + "A chave é salva só neste computador, em config/ia.json. A variável de ambiente ANTHROPIC_API_KEY também funciona.\n"
+                + "O que é enviado à API: um resumo da análise (causas, contagens, nomes de ativos e trechos do relatório ABB), não os arquivos.");
+        info.setMaxWidth(520);
+        VBox box = new VBox(10, on, new Label("Chave da API (console.anthropic.com):"), key, new Label("Modelo:"), model, info);
+        box.setPadding(new Insets(10));
+        d.getDialogPane().setContent(box);
+        d.getDialogPane().getButtonTypes().addAll(javafx.scene.control.ButtonType.CANCEL, javafx.scene.control.ButtonType.OK);
+        d.getDialogPane().getStylesheets().addAll(shell.getScene().getStylesheets());
+        if (d.showAndWait().orElse(javafx.scene.control.ButtonType.CANCEL) != javafx.scene.control.ButtonType.OK) return;
+        String k = key.getText().isBlank() ? str(cfg, "api_key") : key.getText().trim();
+        String json = "{\n \"enabled\": " + on.isSelected() + ",\n \"api_key\": " + jsonStr(k) + ",\n \"model\": " + jsonStr(model.getValue()) + "\n}\n";
+        try {
+            aiConfigFile().getParentFile().mkdirs();
+            Files.writeString(aiConfigFile().toPath(), json, StandardCharsets.UTF_8);
+            status.setText(on.isSelected() ? (k.isEmpty() ? "IA ligada, mas sem chave." : "IA generativa configurada. Use “Reanalisar” para gerar os textos.")
+                    : "IA generativa desligada.");
+        } catch (Exception ex) {
+            status.setText("Não foi possível salvar a configuração: " + ex.getMessage());
+        }
     }
 
     // ---------------- capturas de tela (documentação / testes) ----------------

@@ -13,3 +13,5 @@ app-javafx/target/
 .tools/
 output/
 biblioteca/
+config/ia.json
+conhecimento/

@@ -2,7 +2,9 @@
 
 Programa desktop que recebe o **fingerprint** de cada coleta do **MCS Analyzer** (ABB System 800xA) — o **Excel** com os dados (“todos os KPIs”) e o **Word** com o contexto (“Performance Detailed”) — e transforma centenas de verificações técnicas em **poucas áreas de atenção acionáveis**.
 
-Fluxo automático a cada envio: **análise preditiva** (rede neural de risco por computador) → **insights** em linguagem simples → **dashboard** (7 páginas) → **roadmap de ações** (o que fazer agora, depois e como, de acordo com o contexto do cliente).
+Fluxo automático a cada envio: **análise preditiva** (rede neural de risco por computador) → **insights** escritos por **IA generativa (Claude, Anthropic)** para cada causa e contexto → **dashboard** (7 páginas) → **roadmap de ações** (o que fazer agora, depois e como).
+
+O agente combina três camadas de IA: **machine learning** (rede neural que estima o risco de cada ativo), **sistema especialista** (regras que agrupam KPIs por causa, detectam causa comum e priorizam) e **IA generativa** (textos individuais por causa, resumo executivo e passos adaptados ao cliente), com **memória de experiências e feedback** que alimenta as próximas análises.
 
 - **Motor em Python:** análise de dados, agente e modelo.
 - **Interface em JavaFX:** robustez para o software final.
@@ -30,9 +32,19 @@ Fluxo automático a cada envio: **análise preditiva** (rede neural de risco por
 | Analisar equipamentos obsoletos | `obsolescence.py`: Windows fora do homologado ou sem suporte, data de fim de suporte, último patch e controladores AC 800M com upgrade de hardware disponível. |
 | Modelo **preditivo** (não preventivo) | `model.py`: rede neural MLP que estima o risco de cada computador e aponta o **risco se formando** (previsto bem acima do atual). |
 
+## IA generativa e aprendizado
+
+- **O que a IA escreve:** para cada causa do roadmap, um insight específico do cliente (com números e ativos), por que importa, ação imediata, passo a passo adaptado (servidores/clientes/controladores, parada, recomendação da ABB), risco de não agir e o nível de confiança. Também o **resumo executivo** da Visão geral e a introdução do roadmap. Os textos aparecem com o selo **✦ IA generativa**.
+- **Quem decide o quê:** o sistema especialista continua decidindo o que é problema, a gravidade, a prioridade e a fase. A IA redige e contextualiza, e recebe instruções para usar só os fatos fornecidos.
+- **Como o agente aprende:** `conhecimento/experiencias.jsonl` guarda o que cada análise encontrou e o que foi resolvido ou persistiu na coleta seguinte. `conhecimento/feedback.jsonl` guarda as avaliações 👍/👎 e os comentários feitos nos cards. Nas próximas análises, o agente busca as experiências e o feedback das mesmas causas e os envia à IA, que adapta os textos (por exemplo, não repete um passo que alguém disse que não se aplica). É aprendizado por memória e retorno do usuário; o modelo de linguagem em si não é retreinado.
+- **Configuração:** no app, **IA generativa…** → chave da API da Anthropic (console.anthropic.com) e modelo (`claude-sonnet-5-5` recomendado; `claude-haiku-5-5` mais barato; `claude-opus-5-5` mais completo). A chave fica só no computador, em `config/ia.json` (fora do Git); a variável `ANTHROPIC_API_KEY` também funciona.
+- **Sem chave ou sem internet:** a análise funciona normalmente com os textos das regras.
+- **Custo e cache:** uma análise faz cerca de 1 chamada a cada 6 causas, mais 1 do resumo. Reanalisar sem mudanças usa o cache (`output/.cache/genai`) e não chama a API.
+- **Privacidade:** vai para a API um resumo estruturado da análise (causas, contagens, nomes de ativos e trechos do relatório ABB). Os arquivos originais não são enviados.
+
 ## As 7 páginas
 
-1. **Visão geral – prioridades:** índice de saúde, as 8 prioridades com ação, concentração por tema e por ativo, causas comuns, tendência e informações do modelo.
+1. **Visão geral:** resumo executivo da IA, índice de saúde, contexto do relatório, análise preditiva, tendência, concentração por tema e por ativo, causas comuns e informações do modelo. As prioridades ficam só no Roadmap.
 2. **Saúde do sistema:** saúde por tema; problemas de recursos, Windows, rede, 800xA e controladores; tabela de computadores com risco previsto; tabela dos AC 800M.
 3. **Vulnerabilidades e riscos operacionais:** falhas de segurança por tipo, ativos mais expostos, causa comum, licenças, backup, redundância, sincronização de horário e domínio.
 4. **Atualizações tecnológicas:** patches, Windows Update, versão do Windows, rollups do 800xA, software de terceiros e tabela de obsolescência.
@@ -101,6 +113,8 @@ engine/agente800xa/
   context.py       leitura do relatório Word (planta, nós, achados e recomendações da ABB)
   library.py       biblioteca de coletas: guarda Excel + Word por cliente/data, sem sobrescrever
   roadmap.py       roadmap de ações em 4 fases
+  genai.py         IA generativa (Claude): textos por causa, resumo executivo, cache
+  memory.py        memória de experiências e feedback do usuário
   playbook.py      como fazer cada ação: passos, responsável, janela/parada
   catalog.py       temas, causas, textos simples, ações, criticidade e esforço
   features.py      features numéricas por computador e controlador

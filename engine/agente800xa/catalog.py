@@ -13,7 +13,7 @@ THEMES = ["Infraestrutura", "Sistema operacional", "Rede e domínio", "800xA", "
           "Virtualização", "Segurança", "Atualizações"]
 
 PAGES = {
-    "visao_geral": "Visão geral – prioridades",
+    "visao_geral": "Visão geral",
     "saude": "Saúde do sistema",
     "riscos": "Vulnerabilidades e riscos operacionais",
     "atualizacoes": "Atualizações tecnológicas",
