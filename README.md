@@ -1,5 +1,7 @@
 # Agente analisador e gerador de insights para ABB System 800xA
 
+> ⚠️ **NÃO FAZER MERGE DESTA BRANCH NA `main`.** Ela guarda, só como registro, a versão com IA generativa (Claude Opus 5.5). A versão oficial do projeto é a `main`, sem IA. Se o GitHub sugerir "Compare & pull request" para esta branch, ignore.
+
 > **Branch de teste `teste/ia-claude-opus`** — esta versão liga a IA generativa (**Claude Opus 5.5**, API da Anthropic) por cima das regras, só para avaliar qualidade, tempo e custo. A versão principal (`main`) não tem IA.
 >
 > **Como testar:** crie uma chave em console.anthropic.com (a conta precisa ter créditos), abra o app pelo `executar.bat`, clique em **IA generativa…**, cole a chave, deixe o modelo `claude-opus-5-5` e o esforço `low`, e use **Reanalisar**. A chave fica só neste computador, em `config/ia.json` (fora do Git).
