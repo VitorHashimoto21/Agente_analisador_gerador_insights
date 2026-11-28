@@ -63,6 +63,11 @@ def compare(collections_of_client: list, health_fn) -> dict:
                "issues": int(len(k))} for c, k in zip(cols, keys)]
     delta = round(series[-1]["health_index"] - series[-2]["health_index"], 1)
     recurring = sorted(((d, k, n) for (d, k), n in streak.items() if n >= 2), key=lambda x: -x[2])
+    # previsão simples para a próxima coleta: extrapolação linear dos dois últimos pontos (limitada a 0-100)
+    h_next = max(0.0, min(100.0, series[-1]["health_index"] + delta))
+    i_next = max(0, series[-1]["issues"] + (series[-1]["issues"] - series[-2]["issues"]))
+    forecast = {"health_next": round(h_next, 1), "issues_next": int(i_next),
+                "method": "extrapolação linear das duas últimas coletas"}
     return {
         "available": True, "collections": len(cols), "series": series,
         "previous": series[-2]["date"], "current": series[-1]["date"], "health_delta": delta,
@@ -70,4 +75,5 @@ def compare(collections_of_client: list, health_fn) -> dict:
         "new_count": len(new), "resolved_count": len(resolved), "persistent_count": len(persistent),
         "new_by_group": by_group(new, t), "resolved_by_group": by_group(resolved, tp),
         "recurring": [{"asset": d, "kpi": k, "streak": n} for d, k, n in recurring[:50]],
+        "forecast": forecast,
     }

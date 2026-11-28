@@ -61,7 +61,7 @@ def test_trend_with_two_collections(cols):
 
 def test_analysis_structure(cols):
     a = analyze_client([cols["Halliday"]])
-    assert set(a["pages"]) == {"visao_geral", "saude", "riscos", "atualizacoes", "manutencao"}
+    assert set(a["pages"]) == {"visao_geral", "saude", "riscos", "atualizacoes", "manutencao", "roadmap"}
     s = a["summary"]
     assert s["computers"] == 46 and 0 < s["health_index"] <= 100
     pri = a["pages"]["visao_geral"]["priorities"]
@@ -69,3 +69,48 @@ def test_analysis_structure(cols):
     # redundância: dois KPIs de disco viram uma causa só
     disco = [g for g in a["groups"] if g["id"] == "disco"]
     assert len(disco) == 1 and disco[0]["n_kpis"] >= 2
+
+
+# ---------------- biblioteca, contexto Word e roadmap ----------------
+import shutil
+import tempfile
+
+from agente800xa import library
+from agente800xa.context import read_report
+from agente800xa.roadmap import PHASES
+
+
+def test_word_context():
+    r = read_report(os.path.join(RAW, "Cliente_Laplace_Performance_Detailed_AllResults_English.docx"))
+    assert r.client == "Laplace" and r.sid == "SID67890"
+    assert r.nodes.get("Number of nodes") == "13" and len(r.not_collected) == 2
+    assert any(f["recommendation"] for f in r.findings)
+
+
+def test_library_never_overwrites(tmp_path):
+    lib = str(tmp_path / "lib")
+    x = os.path.join(RAW, "Cliente_Laplace_-_todos_os_KPIs.xlsx")
+    w = os.path.join(RAW, "Cliente_Laplace_Performance_Detailed_AllResults_English.docx")
+    assert len(library.add_files(lib, [x, w], log=lambda *_: None, cache_dir=CACHE)) == 2
+    assert library.add_files(lib, [x], log=lambda *_: None, cache_dir=CACHE) == []  # repetido: ignorado
+    # mesmo nome, conteúdo diferente: guarda com sufixo, sem sobrescrever
+    alt = tmp_path / "Cliente_Laplace_Performance_Detailed_AllResults_English.docx"
+    shutil.copy(w, alt)
+    with open(alt, "ab") as fh:
+        fh.write(b"\0")
+    new = library.add_files(lib, [str(alt)], log=lambda *_: None, cache_dir=CACHE)
+    assert len(new) == 1 and new[0]["file"].endswith("_v2.docx")
+    cs = library.collections(lib)
+    assert len(cs) == 1 and cs[0]["excel"] and len(cs[0]["word"]) == 2
+
+
+def test_roadmap_with_context(cols):
+    ctx = read_report(os.path.join(RAW, "Cliente_Laplace_Performance_Detailed_AllResults_English.docx"))
+    a = analyze_client([cols["Laplace"]], contexts=[ctx])
+    rm = a["pages"]["roadmap"]
+    assert [p["key"] for p in rm["phases"]] == [p[0] for p in PHASES]
+    items = [i for p in rm["phases"] for i in p["items"]]
+    assert items and all(i["steps"] and i["owner"] and i["window"] for i in items)
+    assert any(i["id"] == "coleta" for i in items)          # nós não coletados (do Word) viram ação imediata
+    assert any(i["abb"] for i in items)                      # recomendações ABB do Word anexadas
+    assert a["context"]["company"]["Name of Plant"] == "Laplace Plant"

@@ -177,10 +177,33 @@ public final class Ui {
                 v.getChildren().add(l);
             }
         }
+        List<Map<String, Object>> abb = maps(g, "abb");
+        if (!abb.isEmpty()) v.getChildren().add(abbBox(abb));
         TitledPane tp = new TitledPane("Detalhes técnicos", v);
         tp.setExpanded(false);
         tp.getStyleClass().add("details");
         return tp;
+    }
+
+    /** Achados e recomendações do relatório Word da ABB (texto original do relatório). */
+    public static VBox abbBox(List<Map<String, Object>> abb) {
+        VBox v = new VBox(6);
+        v.getChildren().add(muted("Do relatório Word da ABB (texto original):"));
+        for (Map<String, Object> a : abb) {
+            Label k = new Label(str(a, "kpi"));
+            k.getStyleClass().add("abb-kpi");
+            Label f = new Label("Achado: " + str(a, "finding"));
+            f.setWrapText(true);
+            f.getStyleClass().add("body");
+            Label r = new Label("Recomendação: " + str(a, "recommendation"));
+            r.setWrapText(true);
+            r.getStyleClass().add("abb-rec");
+            VBox b = new VBox(3, k, f, r);
+            if (!str(a, "reference").isEmpty()) b.getChildren().add(muted("Referência: " + str(a, "reference")));
+            b.getStyleClass().add("abb-box");
+            v.getChildren().add(b);
+        }
+        return v;
     }
 
     // ---------------- tabelas ----------------

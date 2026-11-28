@@ -8,7 +8,7 @@ from datetime import datetime
 import numpy as np
 import pandas as pd
 
-from . import catalog, obsolescence, trend
+from . import catalog, obsolescence, roadmap, trend
 from .catalog import GROUPS, PAGES, SEVERITY_WEIGHT, group_of, level_of, meta
 from .features import computer_features, controller_features
 from .model import predict
@@ -111,15 +111,18 @@ def _merge_same_cause(groups: list) -> list:
         merged = dict(top)
         merged.update({
             "id": "+".join(g["id"] for g in gs), "merged": titles,
-            "title": f"{top['theme']}: {len(gs)} problemas com a mesma causa",
+            "title": (f"Política de segurança (GPO) não aplicada: {len(gs)} problemas com a mesma causa" if top["theme"] == "Segurança"
+                      else " + ".join(titles)),
             "insight": (f"{top['affected_assets']} de {top['assets_checked']} computadores falham, ao mesmo tempo, em: "
                         + "; ".join(t.lower() for t in titles) + "."),
             "impact": " ".join(dict.fromkeys(g["impact"] for g in gs)),
-            "action": ("Como os mesmos computadores falham em todos esses itens, a causa provável é uma política (GPO) "
-                       "ou imagem comum. Corrija na origem: " + " ".join(dict.fromkeys(g["action"] for g in gs)))
+            "action": ("Corrigir a política de segurança (GPO) comum a esses computadores: como todos falham nos mesmos itens, "
+                       f"uma correção na origem resolve os {len(gs)} problemas de uma vez.")
                       if top["theme"] == "Segurança" else " ".join(dict.fromkeys(g["action"] for g in gs)),
+            "member_actions": [{"title": g["title"], "action": g["action"]} for g in gs],
             "n_kpis": sum(g["n_kpis"] for g in gs), "kpis": [k for g in gs for k in g["kpis"]],
             "evidence": [e for g in gs for e in g["evidence"]][:12],
+            "abb": [a for g in gs for a in g.get("abb", [])][:4],
             "score": round(max(g["score"] for g in gs) + 2 * (len(gs) - 1), 1),
         })
         out.append(merged)
@@ -167,9 +170,20 @@ def _common_causes(w: pd.DataFrame, types: dict, min_kpis=3, min_assets=2):
     return sorted(out, key=lambda c: -c["n_kpis"] * c["n_assets"])
 
 
-def analyze_client(collections: list, model: dict | None = None, model_meta: dict | None = None) -> dict:
+def _match_context(contexts, cur):
+    if not contexts:
+        return None
+    day = cur.collected_at.date() if cur.collected_at else None
+    same = [c for c in contexts if c.collected_at and day and c.collected_at.date() == day]
+    if same:
+        return same[-1]
+    return None
+
+
+def analyze_client(collections: list, model: dict | None = None, model_meta: dict | None = None, contexts: list | None = None) -> dict:
     cols = sorted(collections, key=lambda c: c.collected_at or datetime.min)
     cur = cols[-1]
+    ctx = _match_context(contexts, cur)
     rows = cur.rows
     types = _asset_types(rows)
 
@@ -214,6 +228,7 @@ def analyze_client(collections: list, model: dict | None = None, model_meta: dic
             "occurrences": occ, "assets_with_error": n_err, "assets_with_warning": n_warn,
             "n_kpis": int(gi.kpi.nunique()), "insight": text, "impact": m["impact"], "action": m["action"],
             "assets": assets[:40], "kpis": kpis.to_dict("records"), "evidence": _evidence(rows, g, assets),
+            "abb": roadmap._abb(ctx, list(kpis.kpi)),
         })
     groups.sort(key=lambda d: -d["score"])
     for i, g in enumerate(groups, 1):
@@ -284,7 +299,8 @@ def analyze_client(collections: list, model: dict | None = None, model_meta: dic
     def page_groups(p):
         return [g for g in groups if g["page"] == p]
 
-    top = [dict(g) for g in _merge_same_cause(groups)[:8]]
+    merged_all = [dict(g) for g in _merge_same_cause(groups)]
+    top = [dict(g) for g in merged_all[:8]]
     for i, g in enumerate(top, 1):
         g["priority"] = i
     crit_n = sum(1 for g in groups if g["level"] in ("crítica", "alta"))
@@ -327,6 +343,22 @@ def analyze_client(collections: list, model: dict | None = None, model_meta: dic
     hidden = [r for r in pc_table if pred_map.get(r["name"], {}).get("hidden_risk") is True]
     ctrl_hot = [c for c in ctrl_table if (c["cpu"] or 0) >= 70 or (c["heap"] or 0) >= 60 or (c["cyclic"] or 0) >= 50]
 
+    roles = {d: (i.get("role") or "") for d, i in Pm.items()}
+    rmap = roadmap.build(merged_all, ctx, obs, tr, roles, types)
+    ranked = [r for r in pc_table if r["risk_pred"] is not None]
+    predictive = {
+        "model_available": bool((model_meta or {}).get("available")),
+        "top_risk": sorted(ranked, key=lambda r: -(r["risk_pred"] or 0))[:5],
+        "hidden_risk": hidden[:10],
+        "forecast": tr.get("forecast") if tr.get("available") else None,
+        "text": (f"O modelo estimou o risco de {len(ranked)} computadores: "
+                 f"{sum(1 for r in ranked if r['risk_level'] == 'alto')} com risco alto e {len(hidden)} com risco se formando "
+                 f"(previsto acima do atual)." if ranked else "Modelo indisponível para estes dados.")
+                + (f" Tendência: índice de saúde previsto para a próxima coleta ≈ {tr['forecast']['health_next']}."
+                   if tr.get("available") and tr.get("forecast") else
+                   " A previsão no tempo aparece quando houver duas ou mais coletas deste cliente."),
+    }
+
     def headline(gs, empty):
         if not gs:
             return empty
@@ -360,6 +392,7 @@ def analyze_client(collections: list, model: dict | None = None, model_meta: dic
             "opportunities": maint, "hidden_risk": hidden, "controllers_hot": ctrl_hot,
             "risk_ranking": pc_table[:20],
         },
+        "roadmap": {"title": "Roadmap de ações", "headline": rmap["summary"], **rmap},
     }
 
     out = {
@@ -376,6 +409,9 @@ def analyze_client(collections: list, model: dict | None = None, model_meta: dic
             "obsolete_assets": len(obs_assets), "hidden_risk_assets": len(hidden),
         },
         "trend": tr, "model": model_meta or {"available": False, "reason": "Modelo não treinado."},
+        "predictive": predictive,
+        "context": ctx.to_dict() if ctx else None,
+        "pipeline": ["leitura", "análise preditiva", "insights", "dashboard", "roadmap"],
         "pages": pages, "assets": assets, "groups": groups,
     }
     return _clean(out)

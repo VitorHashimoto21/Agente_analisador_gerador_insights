@@ -109,3 +109,17 @@
 .button.big { -fx-font-size: 15px; -fx-padding: 10 26; }
 .drop-zone { -fx-border-style: dashed; -fx-border-color: #9db4dd; -fx-border-width: 2; -fx-background-color: #fbfcff; }
 .log { -fx-font-family: "Consolas", "Menlo", monospace; -fx-font-size: 11.5px; }
+
+/* etapas, roadmap, ABB */
+.step { -fx-padding: 4 10; -fx-background-radius: 12; -fx-background-color: #eef1f6; -fx-text-fill: -c-muted; -fx-font-size: 12px; }
+.step-done { -fx-background-color: #e3f3e5; -fx-text-fill: #1f6b26; }
+.step-now { -fx-background-color: -c-blue; -fx-text-fill: white; -fx-font-weight: bold; }
+.button.danger { -fx-background-color: white; -fx-text-fill: -c-crit; -fx-border-color: -c-crit; -fx-border-radius: 6; -fx-background-radius: 6; }
+.chip-warn { -fx-background-color: #fff1de; -fx-text-fill: #9a5200; -fx-font-weight: bold; }
+.how { -fx-background-color: #f7f9fc; -fx-background-radius: 6; -fx-padding: 8 10; }
+.how > .label:first-child { -fx-font-weight: bold; -fx-text-fill: -c-ink; }
+.abb-box { -fx-background-color: #fff8f0; -fx-background-radius: 6; -fx-padding: 8 10; -fx-border-color: #f5d9b8; -fx-border-radius: 6; }
+.abb-kpi { -fx-font-weight: bold; -fx-text-fill: -c-ink; -fx-font-size: 12px; }
+.abb-rec { -fx-text-fill: #0f3d8a; -fx-font-size: 12.5px; }
+.phase-agora { -fx-text-fill: -c-crit; }
+.phase-curto { -fx-text-fill: -c-high; }

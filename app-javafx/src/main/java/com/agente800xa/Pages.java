@@ -63,6 +63,16 @@ public final class Pages {
                 tile(str(s, "critical_assets"), "Ativos que concentram problemas (nível crítico/alto)", "crítica"),
                 tile(str(s, "obsolete_assets"), "Equipamentos para modernizar ou fora do homologado", "média"),
                 tile(str(s, "hidden_risk_assets"), "Computadores com risco previsto acima do atual (modelo)", "média")));
+        Map<String, Object> ctx = obj(a, "context");
+        if (!ctx.isEmpty()) {
+            Map<String, Object> nodes = obj(ctx, "nodes");
+            v.getChildren().add(muted("Contexto (relatório Word): " + str(obj(ctx, "company"), "Name of Plant") + " · "
+                    + str(nodes, "Analyzed nodes") + " de " + str(nodes, "Number of nodes") + " nós analisados · relatório de "
+                    + str(obj(ctx, "report"), "Report Date")));
+        } else {
+            v.getChildren().add(muted("Sem relatório Word desta coleta: envie o Word para incluir o contexto e as recomendações da ABB."));
+        }
+        v.getChildren().add(predictiveBox(obj(a, "predictive"), nav));
         v.getChildren().add(trendBox(obj(a, "trend")));
         if (!str(p, "concentration").isEmpty()) v.getChildren().add(text(str(p, "concentration")));
 
@@ -88,6 +98,24 @@ public final class Pages {
         }
         v.getChildren().add(modelBox(obj(a, "model")));
         return v;
+    }
+
+    static Node predictiveBox(Map<String, Object> p, Consumer<String> nav) {
+        VBox b = card(h2("Análise preditiva"), text(str(p, "text")));
+        List<Map<String, Object>> top = maps(p, "top_risk");
+        if (!top.isEmpty()) {
+            List<String> names = new ArrayList<>();
+            for (Map<String, Object> r : top) names.add(str(r, "name") + " (" + fmt(num(r, "risk_pred"), 1) + ")");
+            b.getChildren().add(muted("Maior risco previsto: " + String.join(", ", names)));
+        }
+        if (nav != null) {
+            javafx.scene.control.Button go = new javafx.scene.control.Button("Ver roadmap de ações →");
+            go.getStyleClass().add("link-button");
+            go.setOnAction(e -> nav.accept("roadmap"));
+            b.getChildren().add(go);
+        }
+        b.getStyleClass().add("cause");
+        return b;
     }
 
     static VBox causeCard(Map<String, Object> c) {
@@ -250,6 +278,126 @@ public final class Pages {
                     numCol("Carga cíclica %", "cyclic", 110, 1), numCol("Heap %", "heap", 80, 1)));
         }
         v.getChildren().add(modelBox(obj(a, "model")));
+        return v;
+    }
+
+    // ================= 6. ROADMAP =================
+    public static Node roadmap(Map<String, Object> a, Consumer<String> nav) {
+        Map<String, Object> p = obj(a, "pages", "roadmap");
+        VBox v = page(p, "Gerado pelo agente a partir dos insights, do modelo preditivo e do contexto do relatório Word. "
+                + "Ordem: urgência e esforço; ações que se repetem entre coletas são antecipadas.");
+        List<Map<String, Object>> phases = maps(p, "phases");
+        List<javafx.scene.Node> tl = new ArrayList<>();
+        String[] lv = {"crítica", "alta", "média", "baixa"};
+        int k = 0;
+        for (Map<String, Object> ph : phases)
+            tl.add(tile(String.valueOf(list(ph, "items").size()), str(ph, "title") + " · " + str(ph, "window"), lv[Math.min(k++, 3)]));
+        v.getChildren().add(tiles(tl.toArray(new javafx.scene.Node[0])));
+        if (!bool(p, "has_context"))
+            v.getChildren().add(muted("Sem o relatório Word desta coleta: o roadmap usa só o playbook do agente. Envie o Word para incluir as recomendações da ABB."));
+        for (Map<String, Object> ph : phases) {
+            List<Map<String, Object>> items = maps(ph, "items");
+            if (items.isEmpty()) continue;
+            Label h = h2(str(ph, "title") + " — " + str(ph, "window"));
+            h.getStyleClass().add("phase-" + str(ph, "key"));
+            v.getChildren().add(h);
+            for (Map<String, Object> it : items) v.getChildren().add(roadmapCard(it));
+        }
+        return v;
+    }
+
+    static VBox roadmapCard(Map<String, Object> it) {
+        String level = str(it, "level");
+        HBox head = new HBox(10);
+        head.setAlignment(javafx.geometry.Pos.CENTER_LEFT);
+        Label n = new Label(str(it, "order"));
+        n.getStyleClass().add("rank");
+        Label t = new Label(str(it, "title"));
+        t.getStyleClass().add("card-title");
+        t.setWrapText(true);
+        HBox.setHgrow(t, Priority.ALWAYS);
+        head.getChildren().addAll(n, badge(level, level), t);
+        if (bool(it, "recurring")) { Label r = new Label("recorrente"); r.getStyleClass().addAll("chip", "chip-warn"); head.getChildren().add(r); }
+        HBox chips = new HBox(8);
+        for (String c : List.of("Responsável: " + str(it, "owner"), "Janela: " + str(it, "window"), "Esforço: " + str(it, "effort"))) {
+            Label l = new Label(c);
+            l.getStyleClass().add("chip");
+            chips.getChildren().add(l);
+        }
+        VBox box = new VBox(6, head, chips, text(str(it, "why")));
+        if (!str(it, "impact").isEmpty()) box.getChildren().add(muted("Por que importa: " + str(it, "impact")));
+        Label act = new Label("Ação imediata: " + str(it, "action"));
+        act.getStyleClass().add("action");
+        act.setWrapText(true);
+        box.getChildren().add(act);
+        VBox how = new VBox(3);
+        how.getChildren().add(new Label("Como fazer:"));
+        int i = 1;
+        for (Object s : list(it, "steps")) {
+            Label l = new Label(i++ + ". " + s);
+            l.setWrapText(true);
+            l.getStyleClass().add("body");
+            how.getChildren().add(l);
+        }
+        how.getStyleClass().add("how");
+        box.getChildren().add(how);
+        if (!str(it, "order_note").isEmpty()) box.getChildren().add(muted("No contexto deste cliente: " + str(it, "order_note")));
+        VBox det = new VBox(6);
+        List<Object> assets = list(it, "assets");
+        if (!assets.isEmpty()) {
+            Label al = muted("Ativos (" + assets.size() + "): " + String.join(", ", assets.stream().map(String::valueOf).toList()));
+            det.getChildren().add(al);
+        }
+        List<Map<String, Object>> abb = maps(it, "abb");
+        if (!abb.isEmpty()) det.getChildren().add(abbBox(abb));
+        if (!det.getChildren().isEmpty()) {
+            javafx.scene.control.TitledPane tp = new javafx.scene.control.TitledPane(
+                    abb.isEmpty() ? "Ativos" : "Ativos e recomendação da ABB (relatório)", det);
+            tp.setExpanded(false);
+            tp.getStyleClass().add("details");
+            box.getChildren().add(tp);
+        }
+        box.getStyleClass().addAll("insight", levelClass(level));
+        return box;
+    }
+
+    // ================= 7. ARQUIVOS E CONTEXTO =================
+    public static Node files(Map<String, Object> a, Object index, Runnable clearAction) {
+        VBox v = new VBox(14);
+        v.setPadding(new Insets(20, 24, 32, 24));
+        v.getChildren().addAll(h1("Arquivos enviados e contexto"),
+                muted("Cada envio é guardado na biblioteca por cliente e data da coleta. Nada é sobrescrito: arquivos repetidos são ignorados "
+                        + "e versões diferentes com o mesmo nome ganham sufixo _v2, _v3…"));
+        v.getChildren().add(table(maps(index, "library"), 12, col("Cliente", "client", 120), col("Data da coleta", "date", 110),
+                col("Excel (dados)", "excel_names", 300), col("Word (contexto)", "word_names", 330), col("Situação", "status", 200)));
+        javafx.scene.control.Button clear = new javafx.scene.control.Button("Limpar biblioteca…");
+        clear.getStyleClass().add("danger");
+        clear.setOnAction(e -> clearAction.run());
+        v.getChildren().add(clear);
+        Map<String, Object> ctx = obj(a, "context");
+        v.getChildren().add(h2("Contexto do cliente " + str(a, "client") + " (relatório Word)"));
+        if (ctx.isEmpty()) {
+            v.getChildren().add(card(muted("Não há relatório Word para a coleta mais recente deste cliente. Envie o arquivo "
+                    + "“…Performance_Detailed…docx” da mesma coleta.")));
+            return v;
+        }
+        Map<String, Object> comp = obj(ctx, "company"), rep = obj(ctx, "report"), nodes = obj(ctx, "nodes");
+        v.getChildren().add(text("Planta: " + str(comp, "Name of Plant") + "  ·  Empresa: " + str(comp, "Name")
+                + "  ·  Local: " + str(comp, "Location") + "  ·  " + str(comp, "SID")
+                + "  ·  Coletor: " + str(rep, "Data Collector")));
+        v.getChildren().add(tiles(
+                tile(str(nodes, "Analyzed nodes") + "/" + str(nodes, "Number of nodes"), "Nós analisados / total", "baixa"),
+                tile(str(nodes, "Devices not collected"), "Nós não coletados", "alta"),
+                tile(str(nodes, "Devices partially collected"), "Nós coletados parcialmente", "média"),
+                tile(str(rep, "Collection Date"), "Data da coleta · relatório de " + str(rep, "Report Date"), "baixa")));
+        if (!str(ctx, "summary").isEmpty()) v.getChildren().add(text(str(ctx, "summary")));
+        v.getChildren().add(table(maps(ctx, "sections"), 6, col("Seção do relatório", "section", 240),
+                numCol("Erros", "errors", 80), numCol("Avisos", "warnings", 80)));
+        List<Map<String, Object>> nc = maps(ctx, "not_collected");
+        if (!nc.isEmpty()) {
+            v.getChildren().add(h2("Nós não coletados"));
+            v.getChildren().add(table(nc, 8, col("Nó", "name", 200), col("Tipo", "type", 140), col("Situação", "state", 160)));
+        }
         return v;
     }
 

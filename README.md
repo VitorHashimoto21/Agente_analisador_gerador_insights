@@ -1,6 +1,8 @@
 # Agente analisador e gerador de insights para ABB System 800xA
 
-Programa desktop que lê as exportações de KPIs do **MCS Analyzer** (ABB System 800xA) e transforma centenas de verificações técnicas em **poucas áreas de atenção acionáveis**, com linguagem simples, prioridade e plano de ação. Também inclui um **modelo preditivo (rede neural)** de risco por computador.
+Programa desktop que recebe o **fingerprint** de cada coleta do **MCS Analyzer** (ABB System 800xA) — o **Excel** com os dados (“todos os KPIs”) e o **Word** com o contexto (“Performance Detailed”) — e transforma centenas de verificações técnicas em **poucas áreas de atenção acionáveis**.
+
+Fluxo automático a cada envio: **análise preditiva** (rede neural de risco por computador) → **insights** em linguagem simples → **dashboard** (7 páginas) → **roadmap de ações** (o que fazer agora, depois e como, de acordo com o contexto do cliente).
 
 - **Motor em Python:** análise de dados, agente e modelo.
 - **Interface em JavaFX:** robustez para o software final.
@@ -12,6 +14,9 @@ Programa desktop que lê as exportações de KPIs do **MCS Analyzer** (ABB Syste
 
 | Funcionalidade | Como foi implementada |
 |---|---|
+| Receber Excel + Word sem sobrescrever | `library.py`: cada envio vai para `biblioteca/<Cliente>/<data da coleta>/`. Excel e Word da mesma coleta ficam juntos; arquivo repetido é ignorado e versão diferente com o mesmo nome ganha sufixo `_v2`. Novos envios se somam aos anteriores. |
+| Usar o contexto do Word | `context.py` lê planta, nós analisados/não coletados, resumo por seção e, para cada KPI, o **achado, explicação, recomendação, impacto e referência da ABB**. |
+| Roadmap de ações | `roadmap.py` + `playbook.py`: fases Imediato (0–7 dias), Curto prazo (30 dias), Médio prazo (1–3 meses) e Planejamento (3–12 meses). Cada ação traz por que, ação imediata, **como fazer (passo a passo)**, responsável, se precisa de parada, ordem sugerida (clientes → servidores redundantes, backup → primário) e as recomendações do Word. Nós não coletados viram ação imediata; problemas recorrentes são antecipados. |
 | Ler automaticamente os KPIs com erro, aviso ou alerta | `ingest.py` lê todas as ~300 abas de cada planilha e usa só os resultados Error, Warning e Uncertain. |
 | Correlacionar KPIs relacionados e eliminar redundâncias | `catalog.py` liga cada KPI a uma **causa** (ex.: os KPIs de disco do sistema e de disco temporário do 800xA viram "Disco quase cheio"). O agente também descobre pelos dados **KPIs que falham exatamente nas mesmas máquinas** ("causa comum"), por exemplo 56 regras de segurança falhando nos mesmos 34 computadores, o que indica uma GPO não aplicada. |
 | Agrupar desvios por tema | 8 temas: Infraestrutura, Sistema operacional, Rede e domínio, 800xA, Controladores, Virtualização, Segurança e Atualizações. |
@@ -25,21 +30,27 @@ Programa desktop que lê as exportações de KPIs do **MCS Analyzer** (ABB Syste
 | Analisar equipamentos obsoletos | `obsolescence.py`: Windows fora do homologado ou sem suporte, data de fim de suporte, último patch e controladores AC 800M com upgrade de hardware disponível. |
 | Modelo **preditivo** (não preventivo) | `model.py`: rede neural MLP que estima o risco de cada computador e aponta o **risco se formando** (previsto bem acima do atual). |
 
-## As 5 páginas
+## As 7 páginas
 
 1. **Visão geral – prioridades:** índice de saúde, as 8 prioridades com ação, concentração por tema e por ativo, causas comuns, tendência e informações do modelo.
 2. **Saúde do sistema:** saúde por tema; problemas de recursos, Windows, rede, 800xA e controladores; tabela de computadores com risco previsto; tabela dos AC 800M.
 3. **Vulnerabilidades e riscos operacionais:** falhas de segurança por tipo, ativos mais expostos, causa comum, licenças, backup, redundância, sincronização de horário e domínio.
 4. **Atualizações tecnológicas:** patches, Windows Update, versão do Windows, rollups do 800xA, software de terceiros e tabela de obsolescência.
 5. **Oportunidades de manutenção:** ações ordenadas por impacto/esforço (com "ganho rápido"), gráfico risco previsto × situação atual, máquinas com risco se formando e controladores com carga alta.
+6. **Roadmap de ações:** o plano por fase, com passo a passo e recomendações da ABB.
+7. **Arquivos e contexto:** coletas na biblioteca (Excel/Word, situação do par) e o contexto do relatório Word do cliente.
 
 | Visão geral | Saúde | Riscos |
 |---|---|---|
 | ![](docs/screenshots/01_visao_geral.png) | ![](docs/screenshots/02_saude.png) | ![](docs/screenshots/03_riscos.png) |
 
-| Atualizações | Manutenção |
+| Atualizações | Manutenção | Roadmap |
+|---|---|---|
+| ![](docs/screenshots/04_atualizacoes.png) | ![](docs/screenshots/05_manutencao.png) | ![](docs/screenshots/06_roadmap.png) |
+
+| Arquivos e contexto | Analisando |
 |---|---|
-| ![](docs/screenshots/04_atualizacoes.png) | ![](docs/screenshots/05_manutencao.png) |
+| ![](docs/screenshots/07_arquivos.png) | ![](docs/screenshots/08_analisando.png) |
 
 ## Como rodar
 
@@ -49,9 +60,10 @@ Pré-requisito: **Python 3.10+**. No Windows, o `executar.bat` baixa Java 21 e M
 
 **Usar o app:**
 1. Clique em **Enviar arquivos…** (ou arraste os arquivos para a janela).
-2. Escolha uma ou mais planilhas `.xlsx` exportadas do MCS Analyzer (relatório “todos os KPIs”).
-3. O app mostra “Analisando…” enquanto o motor roda e, ao terminar, abre a Visão geral. Troque de cliente no topo.
-4. Para ver tendência, envie mais de uma coleta do mesmo cliente com datas diferentes.
+2. Escolha o **Excel** (`… - todos os KPIs.xlsx`) e o **Word** (`…_Performance_Detailed….docx`) da coleta. Pode enviar vários clientes de uma vez.
+3. O app mostra as etapas (arquivos → análise preditiva → insights → dashboard → roadmap) e, ao terminar, abre a Visão geral. Troque de cliente no topo.
+4. Novos envios são somados à biblioteca, sem sobrescrever. Enviar outra coleta do mesmo cliente (data diferente) ativa a tendência e a previsão no tempo.
+5. **Arquivos e contexto** lista tudo o que foi enviado; **Limpar biblioteca…** apaga tudo (pede confirmação).
 
 ![Tela inicial](docs/screenshots/00_inicio.png)
 
@@ -67,7 +79,8 @@ Motor sem interface (gera `output/analysis_<cliente>.json`):
 
 ```bash
 cd engine
-python -m agente800xa analyze --input "caminho/Cliente X - todos os KPIs.xlsx" --out ../output
+python -m agente800xa analyze --add "Cliente X - todos os KPIs.xlsx" "Cliente X_Performance_Detailed.docx" --library ../biblioteca --out ../output
+python -m agente800xa analyze --library ../biblioteca --out ../output     # reanalisa tudo o que já foi enviado
 ```
 
 - Na primeira análise o modelo é treinado com os arquivos enviados + a base de referência em `data/800xA/brutos` (~10 s).
@@ -77,14 +90,18 @@ python -m agente800xa analyze --input "caminho/Cliente X - todos os KPIs.xlsx" -
 ## Arquitetura
 
 ```
-planilhas .xlsx enviadas ──► engine (Python)                                  ──► output/*.json ──► app-javafx (JavaFX)
+Excel + Word enviados ──► biblioteca ──► engine (Python)                                  ──► output/*.json ──► app-javafx (JavaFX)
                               ingest → catalog/agrupamento → modelo (MLP)
                               → obsolescência → tendência → insights
 ```
 
 ```
 engine/agente800xa/
-  ingest.py        leitura das planilhas (com cache)
+  ingest.py        leitura das planilhas Excel (com cache)
+  context.py       leitura do relatório Word (planta, nós, achados e recomendações da ABB)
+  library.py       biblioteca de coletas: guarda Excel + Word por cliente/data, sem sobrescrever
+  roadmap.py       roadmap de ações em 4 fases
+  playbook.py      como fazer cada ação: passos, responsável, janela/parada
   catalog.py       temas, causas, textos simples, ações, criticidade e esforço
   features.py      features numéricas por computador e controlador
   model.py         rede neural MLP (scikit-learn): treino, validação e previsão de risco

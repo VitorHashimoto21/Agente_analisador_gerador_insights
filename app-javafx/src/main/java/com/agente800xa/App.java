@@ -43,8 +43,9 @@ import javafx.stage.Stage;
 /**
  * Agente 800xA – Insights.
  *
- * O app abre vazio. O usuário envia as planilhas (.xlsx "todos os KPIs" do MCS Analyzer) pelo botão
- * ou arrastando para a janela; o motor Python analisa e o app mostra os resultados.
+ * O app abre vazio. O usuário envia o Excel (dados) e o Word (contexto) de cada coleta pelo botão ou arrastando
+ * para a janela. Os arquivos vão para a biblioteca (sem sobrescrever) e o motor faz: análise preditiva -> insights
+ * -> dashboard -> roadmap.
  *
  * Execução: mvn javafx:run (na pasta app-javafx). A raiz do projeto é detectada automaticamente
  * (ou -Dagente.root=/caminho). Modo de captura de telas: --snapshot <pasta> (usa output/ existente).
@@ -57,6 +58,8 @@ public class App extends Application {
         PAGES.put("riscos", "Riscos");
         PAGES.put("atualizacoes", "Atualizações");
         PAGES.put("manutencao", "Manutenção");
+        PAGES.put("roadmap", "Roadmap de ações");
+        PAGES.put("arquivos", "Arquivos e contexto");
     }
 
     private File root;
@@ -73,6 +76,8 @@ public class App extends Application {
     private String currentPage = "visao_geral";
     private List<File> lastInputs = new ArrayList<>();
     private boolean busy = false;
+    private Object indexJson;
+    private static final String[] STEPS = {"Recebendo os arquivos", "Análise preditiva", "Gerando insights", "Montando o dashboard", "Roadmap de ações"};
 
     public static void main(String[] args) { launch(args); }
 
@@ -122,8 +127,8 @@ public class App extends Application {
         Button importBtn = new Button("Enviar arquivos…");
         importBtn.getStyleClass().add("primary");
         importBtn.setOnAction(e -> chooseFiles());
-        retrainBtn.setOnAction(e -> runEngine(lastInputs, true));
-        retrainBtn.setDisable(true);
+        retrainBtn.setOnAction(e -> runEngine(List.of(), true));
+        retrainBtn.setDisable(libraryCount() == 0);
         Region sp = new Region();
         HBox.setHgrow(sp, Priority.ALWAYS);
         Label cl = new Label("Cliente:");
@@ -162,10 +167,10 @@ public class App extends Application {
         shell.setLeft(null);
         clientBox.getItems().clear();
         collectedLabel.setText("");
-        Label h = Ui.h1("Envie as planilhas de KPIs para começar");
-        Label t = Ui.text("Selecione um ou mais arquivos .xlsx exportados do MCS Analyzer (relatório “todos os KPIs”), "
-                + "ou arraste os arquivos para esta janela. O agente analisa e mostra as prioridades, a saúde do sistema, "
-                + "os riscos, as atualizações e as oportunidades de manutenção de cada cliente.");
+        Label h = Ui.h1("Envie os arquivos da coleta (fingerprint) para começar");
+        Label t = Ui.text("Selecione o Excel com os dados (.xlsx “todos os KPIs”) e o Word com o contexto (.docx “Performance Detailed”) "
+                + "exportados do MCS Analyzer, ou arraste os arquivos para esta janela. O agente faz a análise preditiva, gera os insights, "
+                + "monta o dashboard e o roadmap de ações de cada cliente.");
         t.setMaxWidth(640);
         Label tip = Ui.muted("Dica: envie mais de uma coleta do mesmo cliente (datas diferentes) para ver a tendência entre avaliações.");
         tip.setMaxWidth(640);
@@ -173,6 +178,17 @@ public class App extends Application {
         b.getStyleClass().addAll("primary", "big");
         b.setOnAction(e -> chooseFiles());
         VBox box = new VBox(16, h, t, b, tip);
+        int n = libraryCount();
+        if (n > 0) {
+            Button open = new Button("Abrir análise da biblioteca");
+            open.setOnAction(e -> { if (!loadIndex()) runEngine(List.of(), false); });
+            Button clr = new Button("Limpar biblioteca…");
+            clr.getStyleClass().add("danger");
+            clr.setOnAction(e -> confirmClear());
+            HBox libBtns = new HBox(10, open, clr);
+            libBtns.setAlignment(Pos.CENTER);
+            box.getChildren().addAll(Ui.muted("Biblioteca: " + n + " arquivo(s) já enviado(s). Novos envios são somados a eles, sem sobrescrever."), libBtns);
+        }
         box.setAlignment(Pos.CENTER);
         box.getStyleClass().addAll("card", "drop-zone");
         box.setMaxWidth(760);
@@ -184,10 +200,21 @@ public class App extends Application {
     }
 
     /** Tela de espera enquanto o motor roda. */
+    private final List<Label> stepLabels = new ArrayList<>();
+
     private TextArea showProgress(List<File> inputs) {
         ProgressIndicator pi = new ProgressIndicator();
         pi.setPrefSize(64, 64);
-        Label h = Ui.h1("Analisando " + inputs.size() + " arquivo(s)…");
+        Label h = Ui.h1(inputs.isEmpty() ? "Analisando a biblioteca…" : "Recebendo e analisando " + inputs.size() + " arquivo(s)…");
+        stepLabels.clear();
+        HBox steps = new HBox(8);
+        steps.setAlignment(Pos.CENTER);
+        for (int i = 0; i < STEPS.length; i++) {
+            Label l = new Label((i + 1) + ". " + STEPS[i]);
+            l.getStyleClass().add("step");
+            stepLabels.add(l);
+            steps.getChildren().add(l);
+        }
         StringBuilder names = new StringBuilder();
         for (File f : inputs) names.append("• ").append(f.getName()).append('\n');
         Label n = Ui.muted(names.toString().trim());
@@ -196,7 +223,7 @@ public class App extends Application {
         log.setPrefRowCount(8);
         log.setMaxWidth(720);
         log.getStyleClass().add("log");
-        VBox box = new VBox(16, pi, h, n, Ui.muted("Isso leva de alguns segundos a 1 minuto por planilha."), log);
+        VBox box = new VBox(16, pi, h, steps, n, Ui.muted("Isso leva de alguns segundos a 1 minuto por planilha."), log);
         box.setAlignment(Pos.CENTER);
         box.setPadding(new Insets(60, 24, 24, 24));
         shell.setLeft(null);
@@ -213,10 +240,10 @@ public class App extends Application {
             List<File> files = new ArrayList<>();
             if (e.getDragboard().hasFiles())
                 for (File f : e.getDragboard().getFiles())
-                    if (f.isDirectory() || f.getName().toLowerCase().endsWith(".xlsx")) files.add(f);
+                    if (f.getName().toLowerCase().endsWith(".xlsx") || f.getName().toLowerCase().endsWith(".docx")) files.add(f);
             e.setDropCompleted(!files.isEmpty());
             e.consume();
-            if (files.isEmpty()) status.setText("Arraste arquivos .xlsx (exportação “todos os KPIs”).");
+            if (files.isEmpty()) status.setText("Arraste os arquivos .xlsx (dados) e .docx (contexto) do MCS Analyzer.");
             else runEngine(files, false);
         });
     }
@@ -228,6 +255,7 @@ public class App extends Application {
         if (!idx.exists()) return false;
         try {
             Object j = Json.parse(Files.readString(idx.toPath(), StandardCharsets.UTF_8));
+            indexJson = j;
             for (Map<String, Object> c : maps(j, "clients")) clientBox.getItems().add(str(c, "client"));
             if (clientBox.getItems().isEmpty()) return false;
             shell.setLeft(sideNav);
@@ -263,6 +291,8 @@ public class App extends Application {
             case "riscos" -> Pages::risks;
             case "atualizacoes" -> Pages::updates;
             case "manutencao" -> Pages::maintenance;
+            case "roadmap" -> Pages::roadmap;
+            case "arquivos" -> (x, y) -> Pages.files(x, indexJson, this::confirmClear);
             default -> Pages::overview;
         };
         content.setContent(b.apply(analysis, go));
@@ -273,8 +303,11 @@ public class App extends Application {
     private void chooseFiles() {
         if (busy) return;
         FileChooser fc = new FileChooser();
-        fc.setTitle("Selecione as planilhas de KPIs (.xlsx “todos os KPIs”)");
-        fc.getExtensionFilters().add(new FileChooser.ExtensionFilter("Planilhas Excel (*.xlsx)", "*.xlsx"));
+        fc.setTitle("Selecione o Excel (dados) e o Word (contexto) da coleta");
+        fc.getExtensionFilters().addAll(
+                new FileChooser.ExtensionFilter("Excel e Word do MCS Analyzer (*.xlsx, *.docx)", "*.xlsx", "*.docx"),
+                new FileChooser.ExtensionFilter("Excel – dados (*.xlsx)", "*.xlsx"),
+                new FileChooser.ExtensionFilter("Word – contexto (*.docx)", "*.docx"));
         if (!lastInputs.isEmpty() && lastInputs.get(0).getParentFile() != null)
             fc.setInitialDirectory(lastInputs.get(0).getParentFile());
         List<File> files = fc.showOpenMultipleDialog(shell.getScene().getWindow());
@@ -282,25 +315,30 @@ public class App extends Application {
     }
 
     private void runEngine(List<File> inputs, boolean retrain) {
-        if (busy || inputs.isEmpty()) return;
+        if (busy) return;
         busy = true;
         retrainBtn.setDisable(true);
         TextArea log = showProgress(inputs);
         status.setText("Analisando…");
         Task<Integer> t = new Task<>() {
             @Override protected Integer call() throws Exception {
-                return EngineRunner.analyze(root, inputs, retrain, line -> Platform.runLater(() -> log.appendText(line + "\n")));
+                return EngineRunner.analyze(root, inputs, retrain, line -> Platform.runLater(() -> {
+                    log.appendText(line + "\n");
+                    java.util.regex.Matcher m = java.util.regex.Pattern.compile("^\\[etapa (\\d)/5\\]").matcher(line);
+                    if (m.find()) markStep(Integer.parseInt(m.group(1)));
+                }));
             }
         };
         t.setOnSucceeded(e -> {
             busy = false;
             if (t.getValue() == 0) {
-                lastInputs = new ArrayList<>(inputs);
+                if (!inputs.isEmpty()) lastInputs = new ArrayList<>(inputs);
                 retrainBtn.setDisable(false);
                 currentPage = "visao_geral";
                 if (loadIndex()) status.setText("Análise concluída.");
                 else showError("O motor terminou, mas não gerou resultados.", log.getText());
             } else {
+                retrainBtn.setDisable(libraryCount() == 0);
                 showError("Não foi possível analisar os arquivos (código " + t.getValue() + ").", log.getText());
             }
         });
@@ -331,6 +369,45 @@ public class App extends Application {
         content.setContent(box);
     }
 
+    private void markStep(int n) {
+        for (int i = 0; i < stepLabels.size(); i++) {
+            Label l = stepLabels.get(i);
+            l.getStyleClass().removeAll("step-done", "step-now");
+            if (i < n - 1) l.getStyleClass().add("step-done");
+            else if (i == n - 1) l.getStyleClass().add("step-now");
+        }
+    }
+
+    /** Quantos arquivos já estão na biblioteca (manifest.json). */
+    private int libraryCount() {
+        File m = new File(EngineRunner.library(root == null ? findRoot() : root), "manifest.json");
+        if (!m.exists()) return 0;
+        try { return Json.list(Json.parse(Files.readString(m.toPath(), StandardCharsets.UTF_8))).size(); }
+        catch (Exception e) { return 0; }
+    }
+
+    private void confirmClear() {
+        if (busy) return;
+        javafx.scene.control.Alert al = new javafx.scene.control.Alert(javafx.scene.control.Alert.AlertType.CONFIRMATION,
+                "Apagar todos os arquivos enviados e as análises? Esta ação não pode ser desfeita.",
+                javafx.scene.control.ButtonType.CANCEL, javafx.scene.control.ButtonType.OK);
+        al.setHeaderText("Limpar biblioteca");
+        if (al.showAndWait().orElse(javafx.scene.control.ButtonType.CANCEL) != javafx.scene.control.ButtonType.OK) return;
+        busy = true;
+        Task<Integer> t = new Task<>() {
+            @Override protected Integer call() throws Exception {
+                int rc = EngineRunner.clear(root, line -> {});
+                File out = new File(root, "output");
+                File[] fs = out.listFiles((d, n) -> n.equals("index.json") || (n.startsWith("analysis_") && n.endsWith(".json")));
+                if (fs != null) for (File f : fs) f.delete();
+                return rc;
+            }
+        };
+        t.setOnSucceeded(e -> { busy = false; indexJson = null; retrainBtn.setDisable(true); status.setText("Biblioteca esvaziada."); showWelcome(); });
+        t.setOnFailed(e -> { busy = false; status.setText("Não foi possível limpar a biblioteca."); });
+        new Thread(t, "clear").start();
+    }
+
     // ---------------- capturas de tela (documentação / testes) ----------------
     private void snapshotAll(Stage stage, Scene scene, File dir) throws Exception {
         dir.mkdirs();
@@ -355,7 +432,8 @@ public class App extends Application {
         scene.getRoot().applyCss();
         scene.getRoot().layout();
         write(scene.snapshot(null), new File(dir, "inicio.png"));
-        showProgress(List.of(new File("Cliente Halliday - todos os KPIs.xlsx"), new File("Cliente Resnick - todos os KPIs.xlsx")));
+        showProgress(List.of(new File("Cliente Halliday - todos os KPIs.xlsx"), new File("Cliente Halliday_Performance_Detailed_AllResults_English.docx")));
+        markStep(3);
         scene.getRoot().applyCss();
         scene.getRoot().layout();
         write(scene.snapshot(null), new File(dir, "analisando.png"));
