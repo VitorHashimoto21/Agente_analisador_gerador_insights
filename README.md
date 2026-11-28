@@ -28,6 +28,7 @@ O agente combina **machine learning** (rede neural que estima o risco de cada at
 | Analisar as evidências (sem IA, instantâneo) | `findings.py` lê horários, contagens, nomes e versões dentro de cada KPI e escreve achados específicos do cliente. Ver [Análise das evidências](#análise-das-evidências). |
 | Direcionar visualmente a atenção | Cartões ordenados por prioridade, com cor **e** rótulo de severidade, mais gráficos por tema e por ativo. |
 | Ocultar a complexidade técnica | KPIs, ativos e evidências ficam no painel recolhido "Detalhes técnicos". |
+| Relatório para o cliente (PDF de 1 página) | Botão **Gerar relatório** (`report.py`): estado da planta, indicadores de saúde por tema, principais riscos e recomendações priorizadas, sempre numa única página A4. [Exemplo](docs/exemplo_relatorio_Resnick.pdf). |
 | Comparar avaliações anteriores (tendências e recorrências) | `trend.py`: o check roda sempre. Com uma só coleta do cliente, a tela avisa; com 2 ou mais, mostra o que é novo, o que foi resolvido, o que é recorrente e a variação do índice de saúde. |
 | Resumir centenas de KPIs em poucas áreas | Ex.: Halliday tem 1.367 ocorrências → 823 verificações com problema → 26 causas → 8 prioridades. |
 | Analisar equipamentos obsoletos | `obsolescence.py`: Windows fora do homologado ou sem suporte, data de fim de suporte, último patch e controladores AC 800M com upgrade de hardware disponível. |
@@ -89,6 +90,7 @@ Nas próximas vezes ele só confere e abre o app.
 3. O app mostra as etapas (arquivos → análise preditiva → insights → dashboard → roadmap) e, ao terminar, abre a Visão geral. Troque de cliente no topo.
 4. Novos envios são somados à biblioteca, sem sobrescrever. Enviar outra coleta do mesmo cliente (data diferente) ativa a tendência e a previsão no tempo.
 5. **Arquivos e contexto** lista tudo o que foi enviado; **Limpar biblioteca…** apaga tudo (pede confirmação).
+6. **Gerar relatório** (barra superior) salva o relatório executivo de uma página em PDF do cliente aberto e o abre em seguida. Pela linha de comando: `python -m agente800xa report --client Laplace --out Relatorio.pdf`.
 
 ![Tela inicial](docs/screenshots/00_inicio.png)
 
@@ -129,6 +131,7 @@ engine/agente800xa/
   playbook.py      como fazer cada ação: passos, responsável, janela/parada
   catalog.py       temas, causas, textos simples, ações, criticidade e esforço
   findings.py      análise das evidências: regras que cruzam horários, contagens, fontes de tempo e versões
+  report.py        relatório executivo de uma página em PDF (reportlab)
   features.py      features numéricas por computador e controlador
   model.py         rede neural MLP (scikit-learn): treino, validação e previsão de risco
   obsolescence.py  equipamentos e software obsoletos ou fora do homologado
@@ -151,7 +154,6 @@ src/EDA_800xA/     análise exploratória que fundamentou as escolhas (gráficos
 
 - Agendar coletas periódicas do MCS-DC para alimentar a tendência e treinar a previsão no tempo.
 - Revisar o catálogo de textos e ações com especialistas ABB.
-- Exportar relatório (PDF) de cada página para enviar ao cliente.
 - Persistir o histórico num banco (ex.: SQLite) em vez de pastas de planilhas.
 
 ---

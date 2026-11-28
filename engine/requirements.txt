@@ -7,3 +7,4 @@ scipy
 matplotlib
 pytest
 python-docx
+reportlab>=4.0

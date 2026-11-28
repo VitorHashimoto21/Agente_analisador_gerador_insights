@@ -71,6 +71,7 @@ public class App extends Application {
     private final ToggleGroup nav = new ToggleGroup();
     private final Map<String, ToggleButton> navButtons = new LinkedHashMap<>();
     private final Button retrainBtn = new Button("Reanalisar e retreinar");
+    private final Button reportBtn = new Button("Gerar relatório");
     private Node sideNav;
     private Map<String, Object> analysis;
     private String currentPage = "visao_geral";
@@ -130,10 +131,12 @@ public class App extends Application {
         retrainBtn.setText("Reanalisar");
         retrainBtn.setOnAction(e -> runEngine(List.of(), false));
         retrainBtn.setDisable(libraryCount() == 0);
+        reportBtn.setOnAction(e -> generateReport());
+        reportBtn.setDisable(analysis == null);
         Region sp = new Region();
         HBox.setHgrow(sp, Priority.ALWAYS);
         Label cl = new Label("Cliente:");
-        HBox bar = new HBox(12, brand, sp, status, collectedLabel, cl, clientBox, importBtn, retrainBtn);
+        HBox bar = new HBox(12, brand, sp, status, collectedLabel, cl, clientBox, importBtn, retrainBtn, reportBtn);
         bar.setAlignment(Pos.CENTER_LEFT);
         bar.setPadding(new Insets(10, 18, 10, 18));
         bar.getStyleClass().add("top-bar");
@@ -165,6 +168,7 @@ public class App extends Application {
     /** Tela inicial: nada analisado ainda. */
     private void showWelcome() {
         analysis = null;
+        reportBtn.setDisable(true);
         shell.setLeft(null);
         clientBox.getItems().clear();
         collectedLabel.setText("");
@@ -273,6 +277,7 @@ public class App extends Application {
         try {
             File f = new File(root, "output/analysis_" + client + ".json");
             analysis = obj(Json.parse(Files.readString(f.toPath(), StandardCharsets.UTF_8)));
+            reportBtn.setDisable(false);
             String when = str(analysis, "collected_at");
             collectedLabel.setText("Coleta: " + (when.length() >= 10 ? when.substring(0, 10) : "?")
                     + "  ·  " + str(analysis, "collections_found") + " avaliação(ões)");
@@ -298,6 +303,53 @@ public class App extends Application {
         };
         content.setContent(b.apply(analysis, go));
         content.setVvalue(0);
+    }
+
+    // ---------------- relatório PDF ----------------
+    /** Pergunta onde salvar e gera o relatório executivo de uma página do cliente aberto. */
+    private void generateReport() {
+        if (busy || analysis == null) return;
+        String client = str(analysis, "client");
+        String when = str(analysis, "collected_at");
+        FileChooser fc = new FileChooser();
+        fc.setTitle("Salvar relatório executivo (PDF)");
+        fc.getExtensionFilters().add(new FileChooser.ExtensionFilter("Relatório PDF (*.pdf)", "*.pdf"));
+        fc.setInitialFileName("Relatorio_" + client.replaceAll("[^A-Za-z0-9_-]", "_")
+                + (when.length() >= 10 ? "_" + when.substring(0, 10) : "") + ".pdf");
+        File downloads = new File(System.getProperty("user.home"), "Downloads");
+        if (downloads.isDirectory()) fc.setInitialDirectory(downloads);
+        File pdf = fc.showSaveDialog(shell.getScene().getWindow());
+        if (pdf == null) return;
+        if (!pdf.getName().toLowerCase().endsWith(".pdf")) pdf = new File(pdf.getParentFile(), pdf.getName() + ".pdf");
+        final File out = pdf;
+        busy = true;
+        reportBtn.setDisable(true);
+        status.setText("Gerando relatório…");
+        StringBuilder log = new StringBuilder();
+        Task<Integer> t = new Task<>() {
+            @Override protected Integer call() throws Exception {
+                return EngineRunner.report(root, client, out, line -> log.append(line).append('\n'));
+            }
+        };
+        t.setOnSucceeded(e -> {
+            busy = false;
+            reportBtn.setDisable(false);
+            if (t.getValue() == 0 && out.exists()) {
+                status.setText("Relatório salvo: " + out.getName());
+                getHostServices().showDocument(out.toURI().toString());
+            } else {
+                status.setText("Não foi possível gerar o relatório.");
+                showError("Não foi possível gerar o relatório (código " + t.getValue() + ").", log.toString());
+            }
+        });
+        t.setOnFailed(e -> {
+            busy = false;
+            reportBtn.setDisable(false);
+            status.setText("Não foi possível gerar o relatório: " + t.getException().getMessage());
+        });
+        Thread th = new Thread(t, "report");
+        th.setDaemon(true);
+        th.start();
     }
 
     // ---------------- motor ----------------

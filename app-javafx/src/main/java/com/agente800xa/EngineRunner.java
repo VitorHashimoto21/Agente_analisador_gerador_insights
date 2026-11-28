@@ -34,6 +34,12 @@ public final class EngineRunner {
         return run(root, cmd, log);
     }
 
+    /** Gera o relatório executivo de uma página (PDF) do cliente já analisado. */
+    public static int report(File root, String client, File pdf, Consumer<String> log) throws Exception {
+        return run(root, List.of(pythonCommand(), "-m", "agente800xa", "report", "--client", client,
+                "--out", pdf.getAbsolutePath(), "--output-dir", new File(root, "output").getAbsolutePath()), log);
+    }
+
     public static int clear(File root, Consumer<String> log) throws Exception {
         return run(root, List.of(pythonCommand(), "-m", "agente800xa", "clear", "--library", library(root).getAbsolutePath()), log);
     }
