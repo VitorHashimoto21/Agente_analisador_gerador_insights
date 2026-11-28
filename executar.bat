@@ -10,7 +10,7 @@ REM   - Python 3.12 (para o usuario, via winget ou instalador oficial)
 REM   - IA local: Ollama + modelo Qwen3 8B (~5 GB), ver instalar_ia_local.bat
 REM   - Java 21 e Maven portateis na pasta .tools (o PATH do sistema nao muda)
 REM   - bibliotecas do Python e o JavaFX
-REM  Para pular a IA local (ex.: vai usar o Claude): set AGENTE_SEM_IA_LOCAL=1
+REM  Para pular a IA local (o app usa so os textos das regras): set AGENTE_SEM_IA_LOCAL=1
 REM ============================================================================
 cd /d "%~dp0"
 set "TOOLS=%~dp0.tools"

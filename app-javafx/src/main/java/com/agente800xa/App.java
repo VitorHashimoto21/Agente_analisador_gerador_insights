@@ -445,59 +445,35 @@ public class App extends Application {
         Map<String, Object> cfg = readAiConfig();
         javafx.scene.control.Dialog<javafx.scene.control.ButtonType> d = new javafx.scene.control.Dialog<>();
         d.setTitle("IA generativa");
-        d.setHeaderText("Textos individuais por causa e contexto: Claude (nuvem) ou Qwen3 8B (local)");
+        d.setHeaderText("Textos individuais por causa e contexto com o Qwen3 8B local (Ollama)");
         javafx.scene.control.CheckBox on = new javafx.scene.control.CheckBox("Usar IA generativa nas análises");
         on.setSelected(!Boolean.FALSE.equals(cfg.get("enabled")));
-        final String CLAUDE = "Claude (Anthropic, nuvem)", LOCAL = "Qwen3 8B local (Ollama, sem internet)";
-        ComboBox<String> provider = new ComboBox<>();
-        provider.getItems().addAll(CLAUDE, LOCAL);
-        provider.setValue("local".equals(str(cfg, "provider")) ? LOCAL : CLAUDE);
-        javafx.scene.control.TextField localModel = new javafx.scene.control.TextField(
-                str(cfg, "local_model").isEmpty() ? "qwen3:8b" : str(cfg, "local_model"));
-        javafx.scene.control.TextField localUrl = new javafx.scene.control.TextField(
-                str(cfg, "local_url").isEmpty() ? "http://localhost:11434" : str(cfg, "local_url"));
-        Label localInfo = Ui.muted("Roda no próprio computador pelo Ollama (ollama.com): nada sai da máquina e não há custo por uso.\n"
-                + "Instalação: rode instalar_ia_local.bat (instala o Ollama e baixa o qwen3:8b, ~5 GB). Com GPU de 8 GB+ cada análise leva\n"
-                + "poucos minutos; só com CPU, bem mais. Os textos são mais simples que os do Claude.");
-        localInfo.setMaxWidth(520);
-        VBox localBox = new VBox(8, new Label("Modelo no Ollama:"), localModel, new Label("Endereço do Ollama:"), localUrl, localInfo);
-        javafx.scene.control.PasswordField key = new javafx.scene.control.PasswordField();
-        key.setPromptText(str(cfg, "api_key").isEmpty() ? "sk-ant-..." : "chave já salva (deixe em branco para manter)");
-        ComboBox<String> model = new ComboBox<>();
-        model.getItems().addAll("claude-sonnet-5-5", "claude-haiku-5-5", "claude-opus-5-5");
-        model.setValue(str(cfg, "model").isEmpty() ? "claude-sonnet-5-5" : str(cfg, "model"));
-        Label info = Ui.muted("Sonnet: equilíbrio entre qualidade e custo (recomendado). Haiku: mais rápido e barato. Opus: mais completo.\n"
-                + "A chave é salva só neste computador, em config/ia.json. A variável de ambiente ANTHROPIC_API_KEY também funciona.\n"
-                + "O que é enviado à API: um resumo da análise (causas, contagens, nomes de ativos e trechos do relatório ABB), não os arquivos.");
+        // aceita as chaves antigas (local_model/local_url) e ignora modelos de nuvem de versões anteriores
+        String savedModel = !str(cfg, "local_model").isEmpty() ? str(cfg, "local_model") : str(cfg, "model");
+        if (savedModel.isEmpty() || savedModel.startsWith("claude")) savedModel = "qwen3:8b";
+        String savedUrl = !str(cfg, "local_url").isEmpty() ? str(cfg, "local_url") : str(cfg, "url");
+        if (savedUrl.isEmpty()) savedUrl = "http://localhost:11434";
+        javafx.scene.control.TextField model = new javafx.scene.control.TextField(savedModel);
+        javafx.scene.control.TextField url = new javafx.scene.control.TextField(savedUrl);
+        Label info = Ui.muted("Roda no próprio computador pelo Ollama (ollama.com): nada sai da máquina, não há custo por uso e\n"
+                + "funciona sem internet. O executar.bat instala o Ollama e baixa o qwen3:8b (~5 GB) na primeira vez.\n"
+                + "Com GPU de 8 GB ou mais, cada análise leva poucos minutos; só com CPU, bem mais.\n"
+                + "Outro modelo do Ollama (ex.: qwen3:14b) pode ser usado: rode antes  ollama pull <modelo>.");
         info.setMaxWidth(520);
-        VBox claudeBox = new VBox(8, new Label("Chave da API (console.anthropic.com):"), key, new Label("Modelo:"), model, info);
-        Runnable sync = () -> {
-            boolean loc = LOCAL.equals(provider.getValue());
-            localBox.setVisible(loc); localBox.setManaged(loc);
-            claudeBox.setVisible(!loc); claudeBox.setManaged(!loc);
-            if (d.getDialogPane().getScene() != null) d.getDialogPane().getScene().getWindow().sizeToScene();
-        };
-        provider.setOnAction(e -> sync.run());
-        sync.run();
-        VBox box = new VBox(10, on, new Label("Provedor:"), provider, claudeBox, localBox);
+        VBox box = new VBox(10, on, new Label("Modelo no Ollama:"), model, new Label("Endereço do Ollama:"), url, info);
         box.setPadding(new Insets(10));
         d.getDialogPane().setContent(box);
         d.getDialogPane().getButtonTypes().addAll(javafx.scene.control.ButtonType.CANCEL, javafx.scene.control.ButtonType.OK);
         d.getDialogPane().getStylesheets().addAll(shell.getScene().getStylesheets());
         if (d.showAndWait().orElse(javafx.scene.control.ButtonType.CANCEL) != javafx.scene.control.ButtonType.OK) return;
-        String k = key.getText().isBlank() ? str(cfg, "api_key") : key.getText().trim();
-        boolean loc = LOCAL.equals(provider.getValue());
-        String lm = localModel.getText().isBlank() ? "qwen3:8b" : localModel.getText().trim();
-        String lu = localUrl.getText().isBlank() ? "http://localhost:11434" : localUrl.getText().trim();
-        String json = "{\n \"enabled\": " + on.isSelected() + ",\n \"provider\": " + jsonStr(loc ? "local" : "claude")
-                + ",\n \"api_key\": " + jsonStr(k) + ",\n \"model\": " + jsonStr(model.getValue())
-                + ",\n \"local_model\": " + jsonStr(lm) + ",\n \"local_url\": " + jsonStr(lu) + "\n}\n";
+        String m = model.getText().isBlank() ? "qwen3:8b" : model.getText().trim();
+        String u = url.getText().isBlank() ? "http://localhost:11434" : url.getText().trim();
+        String json = "{\n \"enabled\": " + on.isSelected() + ",\n \"model\": " + jsonStr(m) + ",\n \"url\": " + jsonStr(u) + "\n}\n";
         try {
             aiConfigFile().getParentFile().mkdirs();
             Files.writeString(aiConfigFile().toPath(), json, StandardCharsets.UTF_8);
             status.setText(!on.isSelected() ? "IA generativa desligada."
-                    : loc ? "IA local (" + lm + ") configurada. Deixe o Ollama aberto e use “Reanalisar” para gerar os textos."
-                    : k.isEmpty() ? "IA ligada, mas sem chave." : "IA generativa configurada. Use “Reanalisar” para gerar os textos.");
+                    : "IA local (" + m + ") configurada. Deixe o Ollama aberto e use “Reanalisar” para gerar os textos.");
         } catch (Exception ex) {
             status.setText("Não foi possível salvar a configuração: " + ex.getMessage());
         }

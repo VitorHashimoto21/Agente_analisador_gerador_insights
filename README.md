@@ -2,7 +2,7 @@
 
 Programa desktop que recebe o **fingerprint** de cada coleta do **MCS Analyzer** (ABB System 800xA) — o **Excel** com os dados (“todos os KPIs”) e o **Word** com o contexto (“Performance Detailed”) — e transforma centenas de verificações técnicas em **poucas áreas de atenção acionáveis**.
 
-Fluxo automático a cada envio: **análise preditiva** (rede neural de risco por computador) → **insights** escritos por **IA generativa** (Claude na nuvem ou **Qwen3 8B local**, sem internet) para cada causa e contexto → **dashboard** (7 páginas) → **roadmap de ações** (o que fazer agora, depois e como).
+Fluxo automático a cada envio: **análise preditiva** (rede neural de risco por computador) → **insights** escritos por **IA generativa local** (**Qwen3 8B** pelo Ollama, no próprio computador) para cada causa e contexto → **dashboard** (7 páginas) → **roadmap de ações** (o que fazer agora, depois e como).
 
 O agente combina três camadas de IA: **machine learning** (rede neural que estima o risco de cada ativo), **sistema especialista** (regras que agrupam KPIs por causa, detectam causa comum e priorizam) e **IA generativa** (textos individuais por causa, resumo executivo e passos adaptados ao cliente), com **memória de experiências e feedback** que alimenta as próximas análises.
 
@@ -37,12 +37,13 @@ O agente combina três camadas de IA: **machine learning** (rede neural que esti
 - **O que a IA escreve:** para cada causa do roadmap, um insight específico do cliente (com números e ativos), por que importa, ação imediata, passo a passo adaptado (servidores/clientes/controladores, parada, recomendação da ABB), risco de não agir e o nível de confiança. Também o **resumo executivo** da Visão geral e a introdução do roadmap. Os textos aparecem com o selo **✦ IA generativa**.
 - **Quem decide o quê:** o sistema especialista continua decidindo o que é problema, a gravidade, a prioridade e a fase. A IA redige e contextualiza, e recebe instruções para usar só os fatos fornecidos.
 - **Como o agente aprende:** `conhecimento/experiencias.jsonl` guarda o que cada análise encontrou e o que foi resolvido ou persistiu na coleta seguinte. `conhecimento/feedback.jsonl` guarda as avaliações 👍/👎 e os comentários feitos nos cards. Nas próximas análises, o agente busca as experiências e o feedback das mesmas causas e os envia à IA, que adapta os textos (por exemplo, não repete um passo que alguém disse que não se aplica). É aprendizado por memória e retorno do usuário; o modelo de linguagem em si não é retreinado.
-- **Dois provedores:** **Claude** (Anthropic, nuvem, melhor texto) ou **Qwen3 8B local** pelo [Ollama](https://ollama.com): roda no próprio computador, nada sai da máquina, sem custo por uso e funciona offline. O 8B escreve textos mais simples; o agente usa lotes menores (3 causas por chamada), pede JSON ao Ollama, desliga o modo de raciocínio do Qwen3 (`/no_think`) e padroniza respostas fora do formato. Com GPU de 8 GB ou mais, uma análise leva poucos minutos; só com CPU, bem mais.
-- **IA local, instalação:** é automática. Na primeira vez, o `executar.bat` instala o Ollama, baixa o `qwen3:8b` (~5 GB) e deixa o agente usando a IA local. Também dá para rodar só `instalar_ia_local.bat` ou, manualmente, instale o Ollama e rode `ollama pull qwen3:8b`. No app: **IA generativa…** → Provedor → *Qwen3 8B local*. Outro modelo do Ollama (ex.: `qwen3:14b`) pode ser digitado no campo do modelo. Se o Ollama estiver fechado, a análise continua com os textos das regras e a tela avisa.
-- **Configuração do Claude:** no app, **IA generativa…** → chave da API da Anthropic (console.anthropic.com) e modelo (`claude-sonnet-5-5` recomendado; `claude-haiku-5-5` mais barato; `claude-opus-5-5` mais completo). A chave fica só no computador, em `config/ia.json` (fora do Git); a variável `ANTHROPIC_API_KEY` também funciona. Por variável de ambiente: `AGENTE_LLM_PROVIDER=local|claude`, `AGENTE_LLM_MODEL` e `OLLAMA_HOST`.
-- **Sem chave ou sem internet:** a análise funciona normalmente com os textos das regras.
-- **Custo e cache:** uma análise faz cerca de 1 chamada a cada 6 causas, mais 1 do resumo, e custa cerca de R$ 0,70 com o Sonnet 5.5. Reanalisar sem mudanças usa o cache (`output/.cache/genai`) e não chama a API. Estimativa mensal e anual por cenário em [docs/custos_ia.md](docs/custos_ia.md).
-- **Privacidade:** com a IA local nada sai do computador. Com o Claude, vai para a API um resumo estruturado da análise (causas, contagens, nomes de ativos e trechos do relatório ABB). Os arquivos originais não são enviados.
+- **Modelo:** **Qwen3 8B** rodando no próprio computador pelo [Ollama](https://ollama.com). Nada sai da máquina, não há custo por uso e funciona sem internet depois da instalação. Para tirar o melhor de um modelo de 8B, o agente manda lotes pequenos (3 causas por chamada), pede a resposta em JSON, desliga o modo de raciocínio do Qwen3 (`/no_think`) e corrige respostas fora do formato.
+- **Instalação:** automática. Na primeira vez, o `executar.bat` instala o Ollama e baixa o `qwen3:8b` (~5 GB). Também dá para rodar só o `instalar_ia_local.bat` ou, à mão, instalar o Ollama e rodar `ollama pull qwen3:8b`.
+- **Configuração (opcional):** no app, **IA generativa…** liga/desliga a IA, troca o modelo (ex.: `qwen3:14b`, depois de `ollama pull`) e o endereço do Ollama. Fica em `config/ia.json` (fora do Git). Por variável de ambiente: `AGENTE_LLM_MODEL` e `OLLAMA_HOST`.
+- **Velocidade:** com GPU NVIDIA de 8 GB ou mais, uma análise leva poucos minutos. Se a GPU não for suportada (por exemplo, driver antigo), o agente repete automaticamente só no processador: funciona, mas é bem mais lento. Atualizar o driver da NVIDIA costuma resolver.
+- **Sem Ollama ou sem o modelo:** a análise funciona normalmente com os textos das regras, e a Visão geral avisa o motivo.
+- **Cache:** reanalisar sem mudanças usa o cache (`output/.cache/genai`) e não chama o modelo de novo.
+- **Custo:** nenhum por uso; só o hardware e a energia. Detalhes em [docs/custos_ia.md](docs/custos_ia.md).
 
 ## As 7 páginas
 
@@ -77,7 +78,7 @@ Pré-requisito: só **Windows 10/11 com internet na primeira vez**. O `executar.
 | Java 21 e Maven | portáteis, na pasta `.tools` (o PATH do sistema não muda) | ~200 MB |
 | Bibliotecas do Python e JavaFX | pip e Maven | ~300 MB |
 
-Nas próximas vezes ele só confere, inicia o Ollama se estiver fechado e abre o app. Quem configurou o Claude no app não recebe o Ollama; para pular a IA local de propósito, defina `AGENTE_SEM_IA_LOCAL=1`.
+Nas próximas vezes ele só confere, inicia o Ollama se estiver fechado e abre o app. Para pular a IA local de propósito (o app usa só os textos das regras), defina `AGENTE_SEM_IA_LOCAL=1`.
 
 **Windows:** dê dois cliques em `executar.bat`. Na primeira vez ele prepara tudo (pode levar de 10 a 30 minutos, quase todo o tempo é o download do modelo) e abre o app **vazio**, já com a IA local ligada.
 
@@ -124,7 +125,7 @@ engine/agente800xa/
   context.py       leitura do relatório Word (planta, nós, achados e recomendações da ABB)
   library.py       biblioteca de coletas: guarda Excel + Word por cliente/data, sem sobrescrever
   roadmap.py       roadmap de ações em 4 fases
-  genai.py         IA generativa (Claude ou Qwen3 8B local via Ollama): textos por causa, resumo executivo, cache
+  genai.py         IA generativa local (Qwen3 8B via Ollama): textos por causa, resumo executivo, cache
   memory.py        memória de experiências e feedback do usuário
   playbook.py      como fazer cada ação: passos, responsável, janela/parada
   catalog.py       temas, causas, textos simples, ações, criticidade e esforço

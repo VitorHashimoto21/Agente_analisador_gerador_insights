@@ -1,20 +1,14 @@
-"""IA generativa para escrever insights e o roadmap sob medida para cada causa e cliente.
+"""IA generativa LOCAL (Qwen3 8B pelo Ollama) para escrever insights e o roadmap sob medida para cada causa e cliente.
 
-Dois provedores:
-- "claude": Claude (Anthropic), na nuvem, com chave da API.
-- "local":  Qwen3 8B rodando no próprio computador pelo Ollama (https://ollama.com). Nada sai da máquina,
-            não há custo por uso e funciona sem internet depois de baixar o modelo (`ollama pull qwen3:8b`).
-
+- O modelo roda no próprio computador pelo Ollama (https://ollama.com): nada sai da máquina, não há custo por
+  uso e funciona sem internet depois de baixar o modelo (`ollama pull qwen3:8b`; o executar.bat faz isso).
 - O motor de regras continua decidindo O QUE é problema, a prioridade e a fase. A IA escreve o texto
   individual de cada causa (insight, por que importa, ação imediata, como fazer, risco de não agir)
   usando os dados da coleta, o contexto do relatório Word da ABB e a memória de experiências/feedback.
-- Configuração: config/ia.json {"enabled": true, "provider": "claude" | "local", "api_key": "...", "model": "...",
-  "local_model": "qwen3:8b", "local_url": "http://localhost:11434"}. Variáveis de ambiente: ANTHROPIC_API_KEY,
-  AGENTE_LLM_PROVIDER, AGENTE_LLM_MODEL e OLLAMA_HOST.
-- Sem chave ou Ollama, sem internet ou em caso de erro, o agente mantém os textos das regras (nunca quebra a análise).
+- Configuração: config/ia.json {"enabled": true, "model": "qwen3:8b", "url": "http://localhost:11434"}.
+  Variáveis de ambiente: AGENTE_LLM_MODEL e OLLAMA_HOST.
+- Sem Ollama, sem o modelo ou em caso de erro, o agente mantém os textos das regras (nunca quebra a análise).
 - Respostas ficam em cache (output/.cache/genai): reanalisar sem mudanças não chama a IA de novo.
-- O que vai para a API (só no provedor "claude"): um resumo estruturado da análise (causas, contagens, nomes de ativos, trechos do
-  relatório). Os arquivos originais não são enviados.
 """
 from __future__ import annotations
 
@@ -27,64 +21,56 @@ import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from types import SimpleNamespace
 
-DEFAULT_MODEL = "claude-sonnet-5-5"
-DEFAULT_LOCAL_MODEL = "qwen3:8b"
-DEFAULT_LOCAL_URL = "http://localhost:11434"
-CHUNK = 6          # causas por chamada no Claude
-CHUNK_LOCAL = 3    # modelo de 8B: lotes menores dão JSON mais confiável e cabem no contexto
+DEFAULT_MODEL = "qwen3:8b"
+DEFAULT_URL = "http://localhost:11434"
+CHUNK = 3          # causas por chamada: com um modelo de 8B, lotes pequenos dão JSON mais confiável e cabem no contexto
 LOCAL_CTX = 16384  # janela de contexto pedida ao Ollama (o padrão dele corta o prompt)
 
-SYSTEM = """Você é um engenheiro especialista em ABB System 800xA (servidores, clientes, AC 800M, redes RNRP, \
-segurança IEC 62443) que escreve para gestores de manutenção e técnicos de uma planta industrial.
+SYSTEM = """Você é um engenheiro especialista em ABB System 800xA (servidores, clientes, AC 800M, redes RNRP, segurança IEC 62443) que escreve para gestores de manutenção e técnicos de uma planta industrial.
 Regras:
 - Escreva em português do Brasil, claro e direto, sem jargão desnecessário.
 - Use SOMENTE os fatos fornecidos (contagens, nomes de ativos, KPIs, evidências, textos do relatório ABB).
   Não invente ativos, números, versões, datas nem resultados.
 - Seja específico para ESTE cliente: cite números, ativos ou padrões dos dados quando ajudarem.
 - Quando houver recomendação da ABB, use-a como base (traduzida e adaptada) e diga que vem do relatório ABB.
-- Considere os "aprendizados" (experiências anteriores e feedback dos usuários): evite repetir o que o \
-usuário disse que não ajudou e aproveite o que funcionou.
+- Considere os "aprendizados" (experiências anteriores e feedback dos usuários): evite repetir o que o usuário disse que não ajudou e aproveite o que funcionou.
 - Responda apenas com um objeto JSON válido, sem texto fora dele."""
 
 
 def load_config(root: str) -> dict:
-    cfg = {"enabled": True, "provider": "claude", "api_key": "", "model": DEFAULT_MODEL,
-           "local_model": DEFAULT_LOCAL_MODEL, "local_url": DEFAULT_LOCAL_URL}
+    cfg = {"enabled": True, "model": DEFAULT_MODEL, "url": DEFAULT_URL}
     p = os.path.join(root, "config", "ia.json")
     if os.path.exists(p):
         try:
             with open(p, encoding="utf-8") as fh:
-                cfg.update({k: v for k, v in json.load(fh).items() if v not in (None, "")})
+                saved = {k: v for k, v in json.load(fh).items() if v not in (None, "")}
         except (OSError, json.JSONDecodeError):
-            pass
-    if os.environ.get("ANTHROPIC_API_KEY"):
-        cfg["api_key"] = os.environ["ANTHROPIC_API_KEY"]
-    if os.environ.get("AGENTE_LLM_PROVIDER"):
-        cfg["provider"] = os.environ["AGENTE_LLM_PROVIDER"]
+            saved = {}
+        cfg["enabled"] = saved.get("enabled", True)
+        # aceita as chaves antigas (local_model/local_url) e ignora modelos de nuvem de versões anteriores
+        model = saved.get("local_model") or saved.get("model")
+        if model and not str(model).startswith("claude"):
+            cfg["model"] = model
+        cfg["url"] = saved.get("local_url") or saved.get("url") or DEFAULT_URL
     if os.environ.get("OLLAMA_HOST"):
         h = os.environ["OLLAMA_HOST"]
-        cfg["local_url"] = h if h.startswith("http") else "http://" + h
-    cfg["provider"] = "local" if str(cfg["provider"]).lower() in ("local", "ollama", "qwen") else "claude"
+        cfg["url"] = h if h.startswith("http") else "http://" + h
     if os.environ.get("AGENTE_LLM_MODEL"):
-        cfg["local_model" if cfg["provider"] == "local" else "model"] = os.environ["AGENTE_LLM_MODEL"]
+        cfg["model"] = os.environ["AGENTE_LLM_MODEL"]
     return cfg
 
 
-def active_model(cfg: dict) -> str:
-    return cfg["local_model"] if cfg.get("provider") == "local" else cfg["model"]
-
-
 def model_label(cfg: dict) -> str:
-    return f"{cfg['local_model']} (local, Ollama)" if cfg.get("provider") == "local" else cfg["model"]
+    return f"{cfg['model']} (local, Ollama)"
 
 
 class OllamaClient:
-    """Cliente mínimo do Ollama com a mesma interface usada do SDK da Anthropic (client.messages.create).
+    """Cliente mínimo do Ollama (client.messages.create(model, max_tokens, system, messages)).
 
     Usa só a biblioteca padrão (urllib): a IA local não exige nenhum pacote a mais no Python.
     """
 
-    def __init__(self, base_url: str = DEFAULT_LOCAL_URL, timeout: float = 1800, num_ctx: int = LOCAL_CTX):
+    def __init__(self, base_url: str = DEFAULT_URL, timeout: float = 1800, num_ctx: int = LOCAL_CTX):
         self.base_url, self.timeout, self.num_ctx = base_url.rstrip("/"), timeout, num_ctx
         self.messages = self
         self.cpu_only = False  # vira True se a GPU falhar; vale para as próximas chamadas desta análise
@@ -146,14 +132,10 @@ class Writer:
     def __init__(self, cfg: dict, cache_dir: str | None, client=None, log=print):
         self.cfg, self.cache_dir, self.log = cfg, cache_dir, log
         self.client = client
-        self.model = active_model(cfg)
+        self.model = cfg["model"]
         self.calls = 0
         if self.client is None:
-            if cfg.get("provider") == "local":
-                self.client = OllamaClient(cfg.get("local_url") or DEFAULT_LOCAL_URL)
-            else:
-                import anthropic  # importa só quando a IA está ligada
-                self.client = anthropic.Anthropic(api_key=cfg["api_key"], max_retries=2, timeout=180)
+            self.client = OllamaClient(cfg.get("url") or DEFAULT_URL)
 
     def ask(self, payload: dict, instruction: str, max_tokens: int) -> dict:
         body = json.dumps(payload, ensure_ascii=False, sort_keys=True)
@@ -227,28 +209,18 @@ def _cause_payload(item: dict, group_by_id: dict) -> dict:
 def enrich(analysis: dict, root: str, cache_dir: str, lessons: dict, log=print, client=None) -> dict:
     """Acrescenta textos da IA em analysis (campo "ai" nas causas/roadmap e analysis["genai"])."""
     cfg = load_config(root)
-    local = cfg.get("provider") == "local"
-    info = {"available": False, "model": model_label(cfg), "provider": cfg.get("provider")}
+    info = {"available": False, "model": model_label(cfg)}
     if not cfg.get("enabled", True):
         info["reason"] = "IA generativa desligada nas configurações."
         analysis["genai"] = info
         return analysis
-    if local and client is None:
-        reason = OllamaClient(cfg.get("local_url") or DEFAULT_LOCAL_URL).check(cfg["local_model"])
+    if client is None:
+        reason = OllamaClient(cfg.get("url") or DEFAULT_URL).check(cfg["model"])
         if reason:
             info["reason"] = reason + " Textos das regras mantidos."
             analysis["genai"] = info
             return analysis
-    if not local and not cfg.get("api_key") and client is None:
-        info["reason"] = "Sem chave da API da Anthropic. Configure em “IA generativa…” no app (ou escolha a IA local Qwen3 8B, sem chave) para ativar os textos da IA."
-        analysis["genai"] = info
-        return analysis
-    try:
-        w = Writer(cfg, os.path.join(cache_dir, "genai"), client=client, log=log)
-    except ImportError:
-        info["reason"] = "Biblioteca 'anthropic' não instalada (pip install anthropic)."
-        analysis["genai"] = info
-        return analysis
+    w = Writer(cfg, os.path.join(cache_dir, "genai"), client=client, log=log)
 
     rm = analysis["pages"]["roadmap"]
     items = [i for ph in rm["phases"] for i in ph["items"]]
@@ -266,12 +238,11 @@ def enrich(analysis: dict, root: str, cache_dir: str, lessons: dict, log=print, 
     for p in payloads:
         if p["id"] in lessons:
             p["aprendizados"] = lessons[p["id"]]
-    size = CHUNK_LOCAL if local else CHUNK
-    chunks = [payloads[k:k + size] for k in range(0, len(payloads), size)]
+    chunks = [payloads[k:k + CHUNK] for k in range(0, len(payloads), CHUNK)]
     log(f"[ia] gerando textos com {model_label(cfg)}: {len(items)} causas em {len(chunks)} lote(s)")
     try:
-        # local: uma chamada por vez (a GPU/CPU é uma só; em paralelo só enfileira e estoura o tempo)
-        with ThreadPoolExecutor(max_workers=1 if local else 3) as ex:
+        # uma chamada por vez: a GPU/CPU é uma só; em paralelo o Ollama só enfileira e estoura o tempo
+        with ThreadPoolExecutor(max_workers=1) as ex:
             fut_sum = ex.submit(w.ask, {**header, "fases": [{"fase": ph["title"], "acoes": [i["title"] for i in ph["items"]]}
                                                             for ph in rm["phases"]],
                                         "temas": analysis["pages"]["visao_geral"]["themes"][:6]}, SUMMARY_INSTR, 1500)
@@ -280,7 +251,7 @@ def enrich(analysis: dict, root: str, cache_dir: str, lessons: dict, log=print, 
             texts = {}
             for f in futs:
                 texts.update(f.result().get("causas", {}))
-    except Exception as exc:  # rede, chave inválida, limite, JSON inválido...
+    except Exception as exc:  # Ollama caiu, tempo esgotado, JSON inválido...
         info["reason"] = f"Não foi possível usar a IA ({type(exc).__name__}: {str(exc)[:200]}). Textos das regras mantidos."
         log("[ia] " + info["reason"])
         analysis["genai"] = info
@@ -309,5 +280,5 @@ def enrich(analysis: dict, root: str, cache_dir: str, lessons: dict, log=print, 
                  "highlights": summary.get("destaques", []),
                  "lessons_used": sum(1 for p in payloads if "aprendizados" in p)})
     analysis["genai"] = info
-    log(f"[ia] {n} causas com texto da IA ({w.calls} chamada(s) à API; o resto veio do cache)")
+    log(f"[ia] {n} causas com texto da IA ({w.calls} chamada(s) ao modelo; o resto veio do cache)")
     return analysis

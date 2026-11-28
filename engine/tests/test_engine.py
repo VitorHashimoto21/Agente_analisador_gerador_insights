@@ -124,8 +124,8 @@ from types import SimpleNamespace
 from agente800xa import genai, memory
 
 
-class FakeClaude:
-    """Imita anthropic.Anthropic().messages.create devolvendo JSON no formato pedido."""
+class FakeLLM:
+    """Imita OllamaClient.messages.create devolvendo JSON no formato pedido."""
     def __init__(self):
         self.messages = self
         self.prompts = []
@@ -150,9 +150,8 @@ def test_genai_enrich_and_memory(cols, tmp_path):
     ids = [i["id"] for ph in a["pages"]["roadmap"]["phases"] for i in ph["items"]]
     les = memory.lessons(kdir, ids, "Laplace", "2026-11-01")
     assert "dns" in les and "não se aplica" in les["dns"]["feedback"][0]
-    fake = FakeClaude()
+    fake = FakeLLM()
     root = str(tmp_path)
-    os.environ.pop("ANTHROPIC_API_KEY", None)
     out = genai.enrich(a, root, str(tmp_path / "cache"), les, log=lambda *_: None, client=fake)
     assert out["genai"]["available"] and out["genai"]["summary"] == "Resumo IA."
     items = [i for ph in out["pages"]["roadmap"]["phases"] for i in ph["items"]]
@@ -160,15 +159,9 @@ def test_genai_enrich_and_memory(cols, tmp_path):
     assert any("não se aplica" in p for p in fake.prompts)          # feedback chegou ao prompt
     n_calls = len(fake.prompts)
     genai.enrich(analyze_client([cols["Laplace"]]), root, str(tmp_path / "cache"), les, log=lambda *_: None, client=fake)
-    assert len(fake.prompts) == n_calls                              # segunda vez: cache, sem chamar a API
+    assert len(fake.prompts) == n_calls                              # segunda vez: cache, sem chamar o modelo
     memory.record_analysis(kdir, out)
     assert memory.stats(kdir)["analyses"] == 1
-
-
-def test_genai_without_key_falls_back(cols, tmp_path):
-    os.environ.pop("ANTHROPIC_API_KEY", None)
-    a = genai.enrich(analyze_client([cols["Laplace"]]), str(tmp_path), str(tmp_path / "c"), {}, log=lambda *_: None)
-    assert a["genai"]["available"] is False and "chave" in a["genai"]["reason"].lower()
 
 
 # ---------------- IA local (Qwen3 8B pelo Ollama), com um servidor Ollama simulado ----------------
@@ -228,16 +221,16 @@ def fake_ollama():
 def _local_root(tmp_path, url):
     os.makedirs(tmp_path / "config", exist_ok=True)
     with open(tmp_path / "config" / "ia.json", "w", encoding="utf-8") as fh:
-        _json.dump({"enabled": True, "provider": "local", "local_url": url}, fh)
+        _json.dump({"enabled": True, "url": url}, fh)
     return str(tmp_path)
 
 
 def test_genai_local_qwen(cols, tmp_path, fake_ollama, monkeypatch):
-    for v in ("AGENTE_LLM_PROVIDER", "AGENTE_LLM_MODEL", "OLLAMA_HOST", "ANTHROPIC_API_KEY"):
+    for v in ("AGENTE_LLM_MODEL", "OLLAMA_HOST"):
         monkeypatch.delenv(v, raising=False)
     root = _local_root(tmp_path, fake_ollama)
     cfg = genai.load_config(root)
-    assert cfg["provider"] == "local" and genai.active_model(cfg) == "qwen3:8b"
+    assert cfg["model"] == "qwen3:8b" and cfg["url"] == fake_ollama
     out = genai.enrich(analyze_client([cols["Laplace"]]), root, str(tmp_path / "cache"), {}, log=lambda *_: None)
     g = out["genai"]
     assert g["available"] and g["summary"] == "Resumo local." and "local" in g["model"]
@@ -246,11 +239,11 @@ def test_genai_local_qwen(cols, tmp_path, fake_ollama, monkeypatch):
     assert all(i["ai"]["como_fazer"] == ["1. a", "2. b", "3. c"] for i in items)   # texto virou lista
     chats = _FakeOllama.bodies
     assert all(b["model"] == "qwen3:8b" and b["format"] == "json" and b["options"]["num_ctx"] >= 8192 for b in chats)
-    assert len(chats) == 1 + -(-len(items) // genai.CHUNK_LOCAL)                    # resumo + lotes de 3
+    assert len(chats) == 1 + -(-len(items) // genai.CHUNK)                    # resumo + lotes de 3
 
 
 def test_genai_local_without_ollama_falls_back(cols, tmp_path, monkeypatch):
-    for v in ("AGENTE_LLM_PROVIDER", "AGENTE_LLM_MODEL", "OLLAMA_HOST"):
+    for v in ("AGENTE_LLM_MODEL", "OLLAMA_HOST"):
         monkeypatch.delenv(v, raising=False)
     root = _local_root(tmp_path, "http://127.0.0.1:9")   # porta fechada
     a = genai.enrich(analyze_client([cols["Laplace"]]), root, str(tmp_path / "c"), {}, log=lambda *_: None)
@@ -271,3 +264,14 @@ def test_genai_local_gpu_failure_falls_back_to_cpu(fake_ollama):
         assert "Resumo local." in r.content[0].text
     gpus = [b["options"].get("num_gpu") for b in _FakeOllama.bodies]
     assert gpus == [None, 0, 0]          # 1ª falha na GPU, repete na CPU e as seguintes já vão direto na CPU
+
+
+def test_genai_config_ignores_old_cloud_settings(tmp_path, monkeypatch):
+    """ia.json de versões antigas (com Claude) passa a usar o qwen3:8b local, sem quebrar."""
+    for v in ("AGENTE_LLM_MODEL", "OLLAMA_HOST"):
+        monkeypatch.delenv(v, raising=False)
+    os.makedirs(tmp_path / "config")
+    with open(tmp_path / "config" / "ia.json", "w", encoding="utf-8") as fh:
+        _json.dump({"enabled": True, "provider": "claude", "api_key": "x", "model": "claude-sonnet-5-5"}, fh)
+    cfg = genai.load_config(str(tmp_path))
+    assert cfg == {"enabled": True, "model": "qwen3:8b", "url": "http://localhost:11434"}
