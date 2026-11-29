@@ -7,7 +7,7 @@
   <groupId>com.agente800xa</groupId>
   <artifactId>agente-800xa-insights</artifactId>
   <version>0.1.0</version>
-  <name>Agente 800xA - Insights</name>
+  <name>ABB Attention Intelligence</name>
 
   <properties>
     <maven.compiler.release>21</maven.compiler.release>

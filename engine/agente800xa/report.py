@@ -296,7 +296,7 @@ def _page_chrome(c, W, H, margin, client, plant, a) -> float:
     c.line(margin + 6 * mm, 11.5 * mm, W - margin, 11.5 * mm)
     c.setFillColor(MUTED)
     c.setFont("Helvetica", 7)
-    c.drawString(margin + 6 * mm, 7.5 * mm, "Gerado pelo Agente 800xA a partir dos dados da coleta. "
+    c.drawString(margin + 6 * mm, 7.5 * mm, "Gerado pelo ABB Attention Intelligence a partir dos dados da coleta. "
                                             "Ativos e passo a passo completos no aplicativo.")
     c.drawRightString(W - margin, 7.5 * mm, f"Gerado em {datetime.now().strftime('%d/%m/%Y %H:%M')} - página 1 de 1")
     return band
@@ -318,7 +318,7 @@ def build(analysis: dict, path: str) -> str:
 
     c = canvas.Canvas(path, pagesize=A4)
     c.setTitle(f"Relatório executivo - {client}")
-    c.setAuthor("ABB - Agente 800xA")
+    c.setAuthor("ABB Attention Intelligence")
     band = _page_chrome(c, W, H, margin, client, plant, a)
 
     story = []

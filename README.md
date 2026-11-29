@@ -1,4 +1,6 @@
-# Agente analisador e gerador de insights para ABB System 800xA
+# ABB Attention Intelligence
+
+Agente analisador e gerador de insights para o ABB System 800xA.
 
 Programa desktop que recebe o **fingerprint** de cada coleta do **MCS Analyzer** (ABB System 800xA) — o **Excel** com os dados (“todos os KPIs”) e o **Word** com o contexto (“Performance Detailed”) — e transforma centenas de verificações técnicas em **poucas áreas de atenção acionáveis**.
 

@@ -44,7 +44,7 @@ import javafx.stage.FileChooser;
 import javafx.stage.Stage;
 
 /**
- * Agente 800xA – Insights.
+ * ABB Attention Intelligence – insights da coleta do System 800xA.
  *
  * O app abre vazio. O usuário envia o Excel (dados) e o Word (contexto) de cada coleta pelo botão ou arrastando
  * para a janela. Os arquivos vão para a biblioteca (sem sobrescrever) e o motor faz: análise preditiva -> insights
@@ -107,7 +107,7 @@ public class App extends Application {
         enableDragAndDrop();
         Scene scene = new Scene(shell, 1360, 860);
         scene.getStylesheets().add(getClass().getResource("/com/agente800xa/app.css").toExternalForm());
-        stage.setTitle("ABB Agente 800xA – Insights");
+        stage.setTitle("ABB Attention Intelligence");
         stage.getIcons().add(new Image(getClass().getResourceAsStream("/com/agente800xa/abb_logo.png")));
         stage.setScene(scene);
         if (snap >= 0) {
@@ -131,7 +131,7 @@ public class App extends Application {
         divider.getStyleClass().add("brand-divider");
         divider.setPrefHeight(34);
         divider.setMaxHeight(34);
-        Label title = new Label("Agente 800xA");
+        Label title = new Label("Attention Intelligence");
         title.getStyleClass().add("app-title");
         Label sub = new Label("Insights de KPIs do System 800xA");
         sub.getStyleClass().add("app-sub");

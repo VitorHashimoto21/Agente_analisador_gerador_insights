@@ -1,7 +1,7 @@
 @echo off
 setlocal
 REM ============================================================================
-REM  Agente 800xA - prepara o ambiente e abre a interface JavaFX (vazia).
+REM  ABB Attention Intelligence - prepara o ambiente e abre a interface JavaFX (vazia).
 REM  A analise so acontece quando voce envia as planilhas pelo app.
 REM  Pode ser executado de qualquer lugar (duplo clique).
 REM
@@ -10,6 +10,7 @@ REM   - Python 3.12 (para o usuario, via winget ou instalador oficial)
 REM   - Java 21 e Maven portateis na pasta .tools (o PATH do sistema nao muda)
 REM   - bibliotecas do Python e o JavaFX
 REM ============================================================================
+title ABB Attention Intelligence
 cd /d "%~dp0"
 set "TOOLS=%~dp0.tools"
 if not exist "%TOOLS%" mkdir "%TOOLS%"
@@ -75,7 +76,7 @@ echo [2/2] Abrindo a interface (na primeira vez o Maven baixa o JavaFX, aguarde)
 echo        No app, clique em "Enviar arquivos..." e escolha as planilhas .xlsx.
 pushd app-javafx
 set "AGENTE_PYTHON=%PY%"
-call "%MVN%" -q javafx:run
+call "%MVN%" -q clean javafx:run
 if errorlevel 1 ( popd & goto fim_erro )
 popd
 exit /b 0
